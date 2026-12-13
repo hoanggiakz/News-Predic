@@ -49,7 +49,7 @@
 
 ## R4 — Ranh giới phụ thuộc
 
-- [ ] **T4.1** ESLint riêng cho `packages/core/**`: `no-restricted-imports` (`@htr/*`, `@supabase/*`, `grammy`, `node:http`, `node:https`, `node:net`, `undici`, `axios`, `pg`, các SDK LLM) và `no-restricted-globals` (`fetch`, `XMLHttpRequest`, `WebSocket`).
+- [x] **T4.1** ESLint riêng cho `packages/core/**`: `no-restricted-imports` (`@htr/*`, `@supabase/*`, `grammy`, `node:http`, `node:https`, `node:net`, `undici`, `axios`, `pg`, các SDK LLM) và `no-restricted-globals` (`fetch`, `XMLHttpRequest`, `WebSocket`).
   - Kiểm tra: `pnpm lint` pass.
   - Commit: `chore(core): restrict network and db imports in core (spec 000)`
 - [ ] **T4.2** `.dependency-cruiser.cjs`: `no-circular`, `packages/**` không import `apps/**`, `packages/core/**` không import package workspace khác và các module mạng/DB. Thêm vào script `lint`. Cài `dependency-cruiser`.

@@ -51,6 +51,57 @@ export function createConfig({ rootDir }) {
       files: ['apps/worker/**'],
       rules: { 'no-console': 'off' },
     },
+    {
+      // packages/core holds pure business rules: no I/O, so every rule stays testable with fixtures.
+      files: ['packages/core/**'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: ['@htr/*'],
+                message: 'packages/core must not depend on other workspace packages.',
+              },
+              {
+                group: [
+                  '@supabase/*',
+                  'pg',
+                  'grammy',
+                  'undici',
+                  'axios',
+                  'node-fetch',
+                  'ky',
+                  'got',
+                  'openai',
+                  '@anthropic-ai/*',
+                  '@google/genai',
+                  '@google/generative-ai',
+                  'http',
+                  'https',
+                  'net',
+                  'tls',
+                  'dgram',
+                  'node:http',
+                  'node:https',
+                  'node:net',
+                  'node:tls',
+                  'node:dgram',
+                ],
+                message: 'packages/core must not do network or database I/O.',
+              },
+            ],
+          },
+        ],
+        'no-restricted-globals': [
+          'error',
+          ...['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'].map((name) => ({
+            name,
+            message: 'packages/core must not do network I/O.',
+          })),
+        ],
+      },
+    },
     prettier,
   );
 }
