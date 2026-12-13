@@ -1,0 +1,81 @@
+name: Scheduled jobs
+
+# ADR-002: GitHub Actions runs each apps/worker job as a CLI command.
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Worker job to run
+        required: true
+        type: choice
+        options:
+          - scan-trending
+          - scan-niche
+          - send-digest
+          - cleanup
+  # Spec 000 R8: schedules stay off until a later spec enables them. Cron is UTC and avoids
+  # minute 0, when GitHub's scheduler is busiest. Keep these strings in sync with `resolve`.
+  # schedule:
+  #   - cron: '17 */2 * * *' # scan-trending, every 2 hours (BR-104)
+  #   - cron: '37 */4 * * *' # scan-niche, every 4 hours (BR-104)
+  #   - cron: '7 1 * * *' # send-digest, 08:07 Asia/Ho_Chi_Minh (BR-403)
+  #   - cron: '7 13 * * *' # send-digest, 20:07 Asia/Ho_Chi_Minh (BR-403)
+  #   - cron: '47 19 * * *' # cleanup, 02:47 Asia/Ho_Chi_Minh (BR-502)
+
+permissions:
+  contents: read
+
+jobs:
+  # Scheduled runs carry no inputs, so the cron string is mapped back to a job name here.
+  resolve:
+    name: Resolve job
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      job: ${{ steps.pick.outputs.job }}
+    steps:
+      - id: pick
+        env:
+          INPUT_JOB: ${{ inputs.job }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          case "$SCHEDULE" in
+            '17 */2 * * *') job=scan-trending ;;
+            '37 */4 * * *') job=scan-niche ;;
+            '7 1 * * *' | '7 13 * * *') job=send-digest ;;
+            '47 19 * * *') job=cleanup ;;
+            *) job="$INPUT_JOB" ;;
+          esac
+          if [ -z "$job" ]; then
+            echo "No job for event '${GITHUB_EVENT_NAME}' and schedule '${SCHEDULE}'" >&2
+            exit 1
+          fi
+          echo "job=$job" >> "$GITHUB_OUTPUT"
+
+  run:
+    name: Run ${{ needs.resolve.outputs.job }}
+    needs: resolve
+    runs-on: ubuntu-latest
+    # ADR-002: aim for under 3 minutes per job; the limit only stops runaway runs.
+    timeout-minutes: 10
+    # One run per job name at a time; a new run waits instead of cancelling the current one.
+    concurrency:
+      group: job-${{ needs.resolve.outputs.job }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Run worker job
+        env:
+          JOB: ${{ needs.resolve.outputs.job }}
+        run: pnpm --silent --filter worker "job:$JOB"

@@ -121,7 +121,7 @@
 
 ## R8 — Workflow job theo lịch
 
-- [ ] **T10.1** `.github/workflows/jobs.yml`: `workflow_dispatch` với input `job` dạng `choice` (4 job); khối `schedule` để trong comment theo bảng cron ở plan 3.11; `concurrency: job-<tên job>` với `cancel-in-progress: false`; mỗi job gọi `pnpm --silent --filter worker job:<tên>`.
+- [x] **T10.1** `.github/workflows/jobs.yml`: `workflow_dispatch` với input `job` dạng `choice` (4 job); khối `schedule` để trong comment theo bảng cron ở plan 3.11; job `resolve` đổi chuỗi cron (khi lịch được bật) hoặc input thành tên job; job `run` có `concurrency: job-<tên job>` với `cancel-in-progress: false` và gọi `pnpm --silent --filter worker job:<tên>`. Đã chạy thử script `resolve` với cả 7 trường hợp trên máy.
   - Commit: `ci: add scheduled jobs workflow skeleton (spec 000)`
 - [ ] **T10.2** Kiểm tra `workflow_dispatch` chạy được. GitHub chỉ hiện workflow này sau khi file đã có trên nhánh mặc định, nên bước này làm sau khi PR được merge. Hỏi người dùng trước khi chạy.
 
