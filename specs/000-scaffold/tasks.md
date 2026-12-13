@@ -75,7 +75,7 @@
 - [x] **T5.2** `src/niche-config.ts`: `nicheSchema`, `nicheConfigSchema` (không import `node:fs`), các hằng có tên (Q3), các kiểm tra `superRefine` có comment mã BR.
   - Test (dữ liệu dạng object): `BR-603` slug trùng; `BR-603` slug không phải kebab-case; thiếu ngách `trending`; có hai ngách `trending`; `BR-103` 4 từ khóa `high`; `BR-103` vượt ngân sách quota; ngách `enabled: false` không tính vào ngân sách (Q4); URL RSS không phải `https`; `instant ≤ digest` ở `defaults` và ở ngưỡng hiệu lực của một ngách.
   - Commit: `feat(config): add niche config schema (spec 000, BR-103, BR-603)`
-- [ ] **T5.3** `loadNicheConfig(path)`: đọc bằng `yaml.parseDocument` + `LineCounter`, lỗi ghi rõ đường dẫn trường và số dòng. Fixture YAML hỏng trong `packages/config/tests/fixtures/`. Cài `yaml`.
+- [x] **T5.3** `loadNicheConfig(path)`: đọc bằng `yaml.parseDocument` + `LineCounter`, lỗi ghi rõ đường dẫn trường và số dòng. Fixture YAML hỏng trong `packages/config/tests/fixtures/` (nằm ngoài Prettier để giữ nguyên file hỏng). Cài `yaml`. Hàm đọc file export qua `@htr/config/node` để entry chính không kéo `node:fs` vào trình duyệt.
   - Test: `config/seed/niches.yaml` hiện tại hợp lệ; YAML sai cú pháp → lỗi; lỗi schema → thông báo có tên trường và số dòng đúng.
   - Commit: `feat(config): add niche config loader (spec 000, BR-601)`
 

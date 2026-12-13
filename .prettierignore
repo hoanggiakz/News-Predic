@@ -15,3 +15,6 @@ pnpm-lock.yaml
 
 # Local runtime files a VS Code extension writes; git-ignored and not project code
 .github/modernize/
+
+# Test fixtures are kept byte-for-byte, including deliberately broken files
+**/tests/fixtures/
