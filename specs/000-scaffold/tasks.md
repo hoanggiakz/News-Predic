@@ -139,6 +139,30 @@
 - [x] **T11.3** Rà lại toàn bộ tiêu chí nghiệm thu ở spec mục 5, đánh dấu từng mục. Viết ghi chú bàn giao cuối phiên.
   - Spec đã duyệt nên không đánh dấu trực tiếp trong `spec.md`. Kết quả rà soát ghi ở bảng *Nghiệm thu Spec 000* dưới đây.
 
+## Bổ sung `packages/format` (người dùng sửa spec R1, R4 ngày 2026-12-13)
+
+Người dùng chốt vấn đề ngoài phạm vi về vị trí `format.ts`: module định dạng dùng chung là package `@htr/format`. Người dùng đã sửa AGENTS.md, Spec 000 (R1, R4), `docs/architecture/overview.md`, `docs/design/tokens.md` và xác nhận Spec 000 vẫn ở trạng thái đã duyệt.
+
+- [x] **T12.1** Đưa bản sửa của người dùng vào repo: chép `overview.md`, `spec.md`, `tokens.md` từ thư mục gốc vào đúng vị trí rồi xóa bản ở gốc; giữ dòng trạng thái spec là "Đã duyệt (2026-12-13)". AGENTS.md giữ phần `packages/format` mới và khôi phục 3 dòng của T11.2 (dòng pipeline theo ADR-002, `packages/tsconfig`, `packages/eslint-config`) do bản sửa dựa trên AGENTS.md cũ.
+  - Commit: `docs: add packages/format to architecture docs (spec 000)`
+- [x] **T12.2** Khung `packages/format` (`@htr/format`) giống các package ở T1.3: `package.json` không có `dependencies`, `tsconfig.json`, `src/index.ts` chỉ export hằng tên package, `src/index.test.ts`. Thêm scope `format` vào `commitlint.config.js`. Rule dependency-cruiser `format-no-dependencies`: mã nguồn của `packages/format` (trừ file test) chỉ được import file trong chính nó, nên mọi package nội bộ, gói npm hay module Node đều bị chặn (R4).
+  - Kiểm tra: lint, typecheck, test pass. Thêm tạm import `@htr/core` và import `zod` vào `packages/format/src/index.ts` thì `pnpm lint` fail, rồi bỏ đi.
+  - Kết quả (2026-12-13): lint (51 module), typecheck, test (10 file, 50 test) pass. Thêm tạm `@htr/core`, `zod`, `node:fs` thì dependency-cruiser báo 3 lỗi `format-no-dependencies` và `pnpm lint` thoát mã 3; đã trả file về như cũ.
+  - Commit: `chore(format): scaffold format package (spec 000)`
+
+## Chốt các vấn đề ngoài phạm vi còn lại (2026-12-13)
+
+Người dùng giao agent tự chọn tên bảng RSS và nơi kiểm tra quota, và yêu cầu thêm rule lint cấm lấy giờ hiện tại trong core.
+
+- [x] **T12.3** Thống nhất tài liệu:
+  - Tên bảng RSS là `niche_rss_feeds`, vì `docs/architecture/data-model.md` và Spec 001 (đã duyệt) đều dùng tên này. Sửa sơ đồ ở PRD mục 7 (`docs/product/prd-mvp.md`, người dùng cho phép).
+  - Kiểm tra quota chia hai lớp, ghi vào bảng package ở `docs/architecture/overview.md`: `packages/core` kiểm tra lúc chạy (`getQuotaDate`, `canSpend`, `canSearchKeyword`, đúng Spec 001); `packages/config` chỉ ước tính ngân sách quota của từ khóa `high` khi nạp cấu hình ngách (BR-103, Spec 000 R9).
+  - Commit: `docs: settle rss table name and quota check placement (spec 000)`
+- [x] **T12.4** ESLint cho `packages/core/**`: `no-restricted-syntax` cấm `new Date()` không tham số, `Date()` và `Date.now()` (AGENTS.md mục 5). Vẫn cho phép `new Date(value)` để dựng ngày từ dữ liệu.
+  - Kiểm tra: lint, typecheck, test pass. Thêm tạm `new Date()` và `Date.now()` vào `packages/core/src/index.ts` thì `pnpm lint` fail; `new Date('2026-01-01T00:00:00Z')` vẫn qua.
+  - Kết quả (2026-12-13): thêm tạm `new Date()`, `Date.now()`, `Date()` thì ESLint báo 3 lỗi `no-restricted-syntax` và thoát mã 1; `new Date('2026-01-01T00:00:00Z')` không bị báo. Đã trả file về như cũ.
+  - Commit: `chore(core): forbid reading the clock in core (spec 000)`
+
 ## Nghiệm thu Spec 000 (rà ngày 2026-12-13)
 
 | Tiêu chí (spec mục 5) | Trạng thái | Bằng chứng |
@@ -176,8 +200,9 @@
   - Cài Node 26.15.0 LTS (winget, thay Node 24.13) và pnpm 12.29.0 (npm global) theo yêu cầu người dùng. npm cảnh báo bỏ qua install script của gói `pnpm` (`allowScripts`), nhưng `pnpm --version` vẫn chạy bình thường.
   - `git init`, một commit đầu trên `main` (Q2), thêm remote `origin` (chưa push, Q6). Mọi task còn lại commit trên nhánh `feat/000-scaffold`.
   - Toàn bộ task trừ T9.3 và T10.2. Kết quả rà soát ở bảng *Nghiệm thu Spec 000*.
+  - T12.1, T12.2: thêm `packages/format` theo bản sửa spec R1, R4 của người dùng.
 - **Đang dở:**
-  - T9.3: push `main` và `feat/000-scaffold`, mở PR thử, kiểm tra CI xanh và gitleaks bắt được khóa giả. Đang chờ người dùng đồng ý push.
+  - T9.3: người dùng đã cho phép push. Đã push `main`, `feat/000-scaffold` và nhánh tạm `test/gitleaks-probe` (một commit thêm `gitleaks-probe.txt` chứa khóa giả). Máy chưa có GitHub CLI nên người dùng tự mở 2 PR: `feat/000-scaffold` → `main` (CI phải xanh) và `test/gitleaks-probe` → `feat/000-scaffold` (gitleaks phải fail). Repo public nên xem kết quả qua `https://api.github.com/repos/hoanggiakz/News-Predic/actions/runs`. Xong thì đóng PR tạm, xóa nhánh `test/gitleaks-probe` ở remote và ở máy.
   - T10.2: chạy thử `workflow_dispatch` sau khi PR được merge vào `main`. Cũng cần hỏi người dùng trước.
 - **Lưu ý kỹ thuật cho agent sau:**
   - TypeScript ghim `~6.0.3`. Bản 7.x chưa dùng được vì `typescript-eslint` 8.75 và `eslint-config-next` 16.5.1 yêu cầu `<6.1.0`.
@@ -189,11 +214,12 @@
   - `apps/web` chưa có unit test Vitest vì chưa có logic; Playwright đã bao phủ trang chủ. Project `apps/web` trong Vitest hiện không có file test nào và `pnpm test` vẫn pass (9 file test, tất cả ở `packages/` và `apps/worker`).
   - Chưa thêm `transpilePackages` vào `next.config.ts` vì web chưa import gói `@htr/*` nào. Khi web bắt đầu dùng `@htr/config` thì cần thêm.
   - Hook `pre-push` chạy `pnpm typecheck && pnpm test`, mất khoảng 30 giây.
+  - `pnpm install` báo "unmet peer eslint" vì `eslint-plugin-import`, `eslint-plugin-jsx-a11y`, `eslint-plugin-react` (kéo theo bởi `eslint-config-next` 16.5.1) chưa khai báo hỗ trợ ESLint 10. Cảnh báo có từ T7.1, lint vẫn chạy đúng. Không tự hạ ESLint.
+  - `packages/format` chỉ có rule dependency-cruiser, chưa có rule ESLint riêng như `packages/core`.
 - **Vấn đề phát hiện ngoài phạm vi:**
-  - `docs/design/tokens.md` §7 nói `apps/web/lib/format.ts` được "dùng lại cho `packages/bot`". Như vậy một package phải import từ `apps/`, trái với nguyên tắc phụ thuộc (AGENTS.md mục 4, Spec 000 R4). Cần quyết định vị trí module định dạng dùng chung trước Spec 006.
-  - Tên bảng nguồn RSS không thống nhất: PRD mục 7 gọi là `niche_sources`, `docs/architecture/data-model.md` gọi là `niche_rss_feeds`. Cần thống nhất trước Spec 001.
-  - `docs/architecture/overview.md` giao việc "kiểm tra quota" cho `packages/core`, còn Spec 000 đặt kiểm tra ngân sách quota của file seed ở `packages/config`. Spec 000 vẫn làm theo spec; Spec 001 cần lưu ý khi viết `canSpend`/`canSearchKeyword` trong core.
-  - Rule lint cấm `new Date()` trong `packages/core` (AGENTS.md mục 5) chưa có trong spec nào.
+  - ~~Vị trí module định dạng dùng chung (`apps/web/lib/format.ts`)~~: người dùng đã chốt là `packages/format` (T12.1, T12.2).
+  - ~~Tên bảng nguồn RSS không thống nhất~~: chốt `niche_rss_feeds` (T12.3).
+  - ~~Nơi kiểm tra quota~~: core kiểm tra lúc chạy, config ước tính ngân sách khi nạp cấu hình (T12.3).
+  - ~~Rule lint cấm lấy giờ hiện tại trong core~~: đã thêm (T12.4).
 - **Câu hỏi cho người dùng:**
-  - Cho phép push `main` và `feat/000-scaffold` lên `origin` và mở PR thử để làm T9.3 không?
-  - Bốn vấn đề ngoài phạm vi ở trên (vị trí `format.ts`, tên bảng RSS, nơi kiểm tra quota, rule cấm `new Date()` trong core) cần quyết định trước Spec 001 hoặc Spec 006.
+  - Mở 2 PR của T9.3 (xem *Đang dở*).

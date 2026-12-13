@@ -345,6 +345,12 @@ importers:
         specifier: ^8.75.0
         version: 8.75.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
 
+  packages/format:
+    devDependencies:
+      '@htr/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+
   packages/sources:
     devDependencies:
       '@htr/tsconfig':

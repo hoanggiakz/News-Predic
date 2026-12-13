@@ -149,7 +149,7 @@ Ghi chú: trước khi có dashboard (spec 006), cấu hình được nạp từ
 
 ```
 niches ─< niche_keywords
-niches ─< niche_sources
+niches ─< niche_rss_feeds
 creators ─< subscriptions >─ niches
 scans ─< items >─ topics
 topics ─< topic_niches >─ niches

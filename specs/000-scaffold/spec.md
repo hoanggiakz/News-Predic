@@ -38,7 +38,7 @@ Spec này thành công khi một agent mới mở repo, chạy `pnpm install && 
 ### R1 — Monorepo
 ```
 apps/web, apps/worker
-packages/core, packages/sources, packages/ai, packages/bot, packages/db, packages/config
+packages/core, packages/sources, packages/ai, packages/bot, packages/db, packages/config, packages/format
 packages/tsconfig      (cấu hình TS dùng chung)
 packages/eslint-config (cấu hình ESLint dùng chung)
 prompts/, config/seed/, docs/, specs/
@@ -59,6 +59,7 @@ prompts/, config/seed/, docs/, specs/
 ### R4 — Ranh giới phụ thuộc
 Kiểm tra tự động (chạy trong `pnpm lint`):
 - `packages/core` không import bất kỳ package nào khác trong repo, và không import module mạng hay DB (`fetch` wrapper, `@supabase/*`, `grammy`, SDK LLM).
+- `packages/format` không import package nội bộ nào và không có dependency runtime.
 - `packages/*` không import từ `apps/*`.
 - Không có phụ thuộc vòng.
 

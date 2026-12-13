@@ -59,6 +59,7 @@ packages/ai/         Gọi LLM, load prompt, validate đầu ra.
 packages/bot/        Telegram: định dạng và gửi tin, nhận phản hồi.
 packages/db/         Schema, migration, truy vấn.
 packages/config/     Đọc và validate cấu hình (Zod).
+packages/format/     Định dạng số, ngày giờ, thời gian tương đối cho web và bot. Hàm thuần.
 packages/tsconfig/   tsconfig dùng chung (base.json, nextjs.json).
 packages/eslint-config/  Cấu hình ESLint dùng chung, gồm rule chặn import sai chiều cho core.
 prompts/             Prompt có phiên bản: enrich-v1.md, …
@@ -67,7 +68,7 @@ docs/                Tài liệu sản phẩm, kiến trúc, ADR, design.
 specs/               Spec theo từng tính năng.
 ```
 
-Nguyên tắc phụ thuộc: `apps/*` → `packages/*`. `packages/core` không phụ thuộc package nào khác trong repo. Không import ngược chiều.
+Nguyên tắc phụ thuộc: `apps/*` → `packages/*`. `packages/core` và `packages/format` không phụ thuộc package nào khác trong repo. Không import ngược chiều. Code cần dùng chung giữa `apps/web` và một package thì đặt trong `packages/*`, không bao giờ đặt trong `apps/*`.
 
 ## 5. Quy tắc code
 

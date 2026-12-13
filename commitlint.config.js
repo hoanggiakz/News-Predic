@@ -6,7 +6,7 @@ export default {
     'scope-enum': [
       1,
       'always',
-      ['web', 'worker', 'core', 'sources', 'ai', 'bot', 'db', 'config', 'docs', 'ci'],
+      ['web', 'worker', 'core', 'sources', 'ai', 'bot', 'db', 'config', 'format', 'docs', 'ci'],
     ],
   },
 };

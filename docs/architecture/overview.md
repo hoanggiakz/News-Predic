@@ -36,12 +36,13 @@
 
 | Package | Làm gì | Không được làm |
 |---|---|---|
-| `core` | Logic nghiệp vụ thuần: chuẩn hóa, so khớp từ khóa, điểm hot, gom chủ đề, khung giờ, kiểm tra quota | Gọi mạng, truy cập DB, đọc biến môi trường, gọi `new Date()` bên trong |
+| `core` | Logic nghiệp vụ thuần: chuẩn hóa, so khớp từ khóa, điểm hot, gom chủ đề, khung giờ, kiểm tra quota lúc chạy (`getQuotaDate`, `canSpend`, `canSearchKeyword`; BR-102, BR-103) | Gọi mạng, truy cập DB, đọc biến môi trường, gọi `new Date()` bên trong |
 | `sources` | Gọi YouTube, Threads, RSS; validate phản hồi; trả về `Item[]` | Chấm điểm, ghi DB |
 | `ai` | Load prompt, gọi LLM, validate đầu ra (BR-301, BR-302) | Quyết định gửi hay không |
 | `bot` | Định dạng tin nhắn, gửi Telegram, xử lý callback | Tính điểm, truy vấn nguồn |
 | `db` | Schema, migration, hàm truy vấn có kiểu | Chứa business rule |
-| `config` | Validate env và cấu hình ngách | Logic nghiệp vụ |
+| `config` | Validate env và cấu hình ngách, gồm ước tính ngân sách quota của từ khóa `high` khi nạp cấu hình (BR-103) | Logic nghiệp vụ |
+| `format` | Định dạng số, ngày giờ để hiển thị (web, bot) | Import package nội bộ, quyết định nghiệp vụ (ví dụ có gửi tin hay không) |
 | `apps/worker` | Điều phối job: gọi các package theo thứ tự, ghi log | Chứa business rule (phải nằm trong `core`) |
 | `apps/web` | Giao diện, route handler | Chứa business rule |
 
