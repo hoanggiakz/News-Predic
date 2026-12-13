@@ -35,3 +35,24 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm --filter web build
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # BR-503: a committed secret fails the build. gitleaks-action reads the PR's commits.
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Full history so a secret added and then removed in a later commit is still caught.
+          fetch-depth: 0
+
+      # Free for repositories owned by a personal account; no GITLEAKS_LICENSE needed (plan Q7).
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Commenting on PRs would need write access; the failed check and job summary suffice.
+          GITLEAKS_ENABLE_COMMENTS: false

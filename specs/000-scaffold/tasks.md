@@ -114,7 +114,7 @@
 
 - [x] **T9.1** `.github/workflows/ci.yml`: chạy khi có `pull_request` và khi `push` vào `main`; `concurrency` hủy lần chạy cũ; job `checks`: `pnpm/action-setup` → `setup-node` (`.nvmrc`, cache pnpm) → `pnpm install --frozen-lockfile` → lint → typecheck → test → `pnpm --filter web build`.
   - Commit: `ci: add ci workflow (spec 000)`
-- [ ] **T9.2** Job `secrets` dùng `gitleaks/gitleaks-action` với `fetch-depth: 0` (Q7).
+- [x] **T9.2** Job `secrets` dùng `gitleaks/gitleaks-action` với `fetch-depth: 0` (Q7).
   - Commit: `ci: add gitleaks secret scan (spec 000)`
 - [ ] **T9.3** **Hỏi người dùng trước**, rồi push `main` và `feat/000-scaffold`, mở PR thử. CI phải xanh. Trên nhánh tạm, thêm một chuỗi giả dạng API key, mở PR: gitleaks phải fail. Đóng PR đó và xóa nhánh tạm.
   - Không có commit trên nhánh chính.
