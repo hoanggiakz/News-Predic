@@ -93,7 +93,7 @@
 - [x] **T7.1** Đọc hướng dẫn hiện hành của Next.js, rồi khởi tạo `apps/web` bằng `create-next-app@16.5.1` (App Router, TS, Tailwind, ESLint, không `src/`, tắt `--agents-md` để không có AGENTS.md thứ hai). Đổi tên thành `@htr/web`, kế thừa `packages/tsconfig/nextjs.json` (tạo ở task này) và eslint-config dùng chung. `eslint-config-next/core-web-vitals` nằm trong `@htr/eslint-config` và chỉ áp cho `apps/web` (Q5). Bỏ `README.md`, `.gitignore`, `pnpm-workspace.yaml`, `eslint.config.mjs` mẫu của web; `allowBuilds` gộp lên `pnpm-workspace.yaml` gốc (thêm `esbuild: true` cho `tsx`).
   - Kiểm tra: `pnpm --filter web build`, `pnpm lint`, `pnpm typecheck` pass.
   - Commit: `feat(web): init next.js app (spec 000)`
-- [ ] **T7.2** Đọc hướng dẫn hiện hành của shadcn/ui, rồi chạy `shadcn init` và `shadcn add button`. Giữ token mặc định; thêm comment ở khối `@theme` trỏ tới `docs/design/tokens.md`.
+- [x] **T7.2** Đọc hướng dẫn hiện hành của shadcn/ui, rồi chạy `shadcn@4.24.1 init --defaults` (preset `base-nova`, dùng Base UI); bản này tự tạo `button` nên không cần `shadcn add button`. Giữ token mặc định; thêm comment ở khối `@theme` trỏ tới `docs/design/tokens.md`. Bước "Updating fonts" của shadcn không sửa được `layout.tsx`, nên đổi tay biến font Geist thành `--font-sans`.
   - Kiểm tra: build, lint, typecheck pass, kể cả với `exactOptionalPropertyTypes`.
   - Commit: `feat(web): init shadcn/ui with button (spec 000)`
 - [ ] **T7.3** `lib/messages/vi.ts` chứa tên dự án và "Đang xây dựng". `app/page.tsx` chỉ đọc chuỗi từ file này. Script gốc `dev`.
