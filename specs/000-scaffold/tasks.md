@@ -25,8 +25,8 @@
   - `.nvmrc` (`26`), `.editorconfig` (UTF-8, LF, 2 dấu cách), `.gitignore` (theo R12), `.gitattributes` (`* text=auto eol=lf`, Q8)
   - Kiểm tra: `pnpm install` không lỗi.
   - Commit: `chore: init pnpm workspace (spec 000)`
-- [ ] **T1.2** `packages/tsconfig` gồm `base.json` (strict, `noUncheckedIndexedAccess`, `noImplicitOverride`, `exactOptionalPropertyTypes`, `skipLibCheck`, `isolatedModules`, `verbatimModuleSyntax`) và `nextjs.json`. Cài `typescript`, `@types/node`.
-  - Kiểm tra: `pnpm exec tsc -p packages/tsconfig/base.json --showConfig` hiện đủ các cờ.
+- [x] **T1.2** `packages/tsconfig` gồm `base.json` (strict, `noUncheckedIndexedAccess`, `noImplicitOverride`, `exactOptionalPropertyTypes`, `skipLibCheck`, `isolatedModules`, `verbatimModuleSyntax`). Cài `typescript@6.0.3` (không dùng 7.x vì `typescript-eslint` và `eslint-config-next` yêu cầu `<6.1.0`), `@types/node@^26`. `nextjs.json` chuyển sang T7.1 để dựa trên cấu hình do `create-next-app` sinh ra.
+  - Kiểm tra: chuyển sang T1.3 (`base.json` chưa có file nguồn nên `--showConfig` báo TS18003).
   - Commit: `chore(config): add shared tsconfig (spec 000)`
 - [ ] **T1.3** Khung 6 package `core`, `sources`, `ai`, `bot`, `db`, `config`: mỗi package có `package.json` (`@htr/<tên>`, `exports` trỏ vào `src/index.ts`, script `typecheck`), `tsconfig.json`, `src/index.ts` chỉ export hằng tên package. Script gốc `typecheck` = `pnpm -r --parallel typecheck`.
   - Kiểm tra: `pnpm typecheck` pass. Thêm tạm một lỗi kiểu vào một package thì fail, rồi bỏ đi.
