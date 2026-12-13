@@ -52,7 +52,7 @@
 - [x] **T4.1** ESLint riêng cho `packages/core/**`: `no-restricted-imports` (`@htr/*`, `@supabase/*`, `grammy`, `node:http`, `node:https`, `node:net`, `undici`, `axios`, `pg`, các SDK LLM) và `no-restricted-globals` (`fetch`, `XMLHttpRequest`, `WebSocket`).
   - Kiểm tra: `pnpm lint` pass.
   - Commit: `chore(core): restrict network and db imports in core (spec 000)`
-- [ ] **T4.2** `.dependency-cruiser.cjs`: `no-circular`, `packages/**` không import `apps/**`, `packages/core/**` không import package workspace khác và các module mạng/DB. Thêm vào script `lint`. Cài `dependency-cruiser`.
+- [x] **T4.2** `.dependency-cruiser.cjs`: `no-circular`, `packages/**` không import `apps/**`, `packages/core/**` không import package workspace khác và các module mạng/DB. Thêm vào script `lint`. Cài `dependency-cruiser`.
   - Kiểm tra: `pnpm lint` pass.
   - Commit: `chore: add dependency-cruiser boundary rules (spec 000)`
 - [ ] **T4.3** Thử vi phạm trên nhánh tạm `tmp/guardrail-check` (không merge): import `@supabase/supabase-js` vào core; gọi `fetch` trong core; một package import từ `apps/`; tạo phụ thuộc vòng giữa hai package. Mỗi trường hợp `pnpm lint` phải fail. Ghi kết quả vào ghi chú bàn giao, xóa nhánh tạm.

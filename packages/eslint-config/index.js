@@ -48,6 +48,14 @@ export function createConfig({ rootDir }) {
       extends: [tseslint.configs.disableTypeChecked],
     },
     {
+      // Declared by hand to avoid adding the `globals` package for a few tool config files.
+      files: ['**/*.cjs'],
+      languageOptions: {
+        sourceType: 'commonjs',
+        globals: { module: 'writable', require: 'readonly', __dirname: 'readonly' },
+      },
+    },
+    {
       files: ['apps/worker/**'],
       rules: { 'no-console': 'off' },
     },
