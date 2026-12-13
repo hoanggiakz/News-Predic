@@ -60,6 +60,15 @@ module.exports = {
       from: { path: '^packages/core/' },
       to: { dependencyTypes: ['core'], path: '^(node:)?(http|https|http2|net|tls|dgram)$' },
     },
+    {
+      name: 'format-no-dependencies',
+      comment:
+        'packages/format imports no workspace package and has no runtime dependency: only Intl, ' +
+        'so web and bot render identical text (spec 000 R4, docs/design/tokens.md). Tests may use vitest.',
+      severity: 'error',
+      from: { path: '^packages/format/', pathNot: '(\\.test\\.ts$|^packages/format/tests/)' },
+      to: { pathNot: '^packages/format/' },
+    },
   ],
   options: {
     doNotFollow: { path: 'node_modules' },

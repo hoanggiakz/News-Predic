@@ -145,8 +145,9 @@ Người dùng chốt vấn đề ngoài phạm vi về vị trí `format.ts`: m
 
 - [x] **T12.1** Đưa bản sửa của người dùng vào repo: chép `overview.md`, `spec.md`, `tokens.md` từ thư mục gốc vào đúng vị trí rồi xóa bản ở gốc; giữ dòng trạng thái spec là "Đã duyệt (2026-12-13)". AGENTS.md giữ phần `packages/format` mới và khôi phục 3 dòng của T11.2 (dòng pipeline theo ADR-002, `packages/tsconfig`, `packages/eslint-config`) do bản sửa dựa trên AGENTS.md cũ.
   - Commit: `docs: add packages/format to architecture docs (spec 000)`
-- [ ] **T12.2** Khung `packages/format` (`@htr/format`) giống các package ở T1.3: `package.json` không có `dependencies`, `tsconfig.json`, `src/index.ts` chỉ export hằng tên package, `src/index.test.ts`. Rule dependency-cruiser `format-no-dependencies`: mã nguồn của `packages/format` (trừ file test) chỉ được import file trong chính nó, nên mọi package nội bộ, gói npm hay module Node đều bị chặn (R4).
+- [x] **T12.2** Khung `packages/format` (`@htr/format`) giống các package ở T1.3: `package.json` không có `dependencies`, `tsconfig.json`, `src/index.ts` chỉ export hằng tên package, `src/index.test.ts`. Thêm scope `format` vào `commitlint.config.js`. Rule dependency-cruiser `format-no-dependencies`: mã nguồn của `packages/format` (trừ file test) chỉ được import file trong chính nó, nên mọi package nội bộ, gói npm hay module Node đều bị chặn (R4).
   - Kiểm tra: lint, typecheck, test pass. Thêm tạm import `@htr/core` và import `zod` vào `packages/format/src/index.ts` thì `pnpm lint` fail, rồi bỏ đi.
+  - Kết quả (2026-12-13): lint (51 module), typecheck, test (10 file, 50 test) pass. Thêm tạm `@htr/core`, `zod`, `node:fs` thì dependency-cruiser báo 3 lỗi `format-no-dependencies` và `pnpm lint` thoát mã 3; đã trả file về như cũ.
   - Commit: `chore(format): scaffold format package (spec 000)`
 
 ## Nghiệm thu Spec 000 (rà ngày 2026-12-13)
@@ -186,8 +187,9 @@ Người dùng chốt vấn đề ngoài phạm vi về vị trí `format.ts`: m
   - Cài Node 26.15.0 LTS (winget, thay Node 24.13) và pnpm 12.29.0 (npm global) theo yêu cầu người dùng. npm cảnh báo bỏ qua install script của gói `pnpm` (`allowScripts`), nhưng `pnpm --version` vẫn chạy bình thường.
   - `git init`, một commit đầu trên `main` (Q2), thêm remote `origin` (chưa push, Q6). Mọi task còn lại commit trên nhánh `feat/000-scaffold`.
   - Toàn bộ task trừ T9.3 và T10.2. Kết quả rà soát ở bảng *Nghiệm thu Spec 000*.
+  - T12.1, T12.2: thêm `packages/format` theo bản sửa spec R1, R4 của người dùng.
 - **Đang dở:**
-  - T9.3: push `main` và `feat/000-scaffold`, mở PR thử, kiểm tra CI xanh và gitleaks bắt được khóa giả. Đang chờ người dùng đồng ý push.
+  - T9.3: người dùng đã cho phép push. Đã push `main`, `feat/000-scaffold` và nhánh tạm `test/gitleaks-probe` (một commit thêm `gitleaks-probe.txt` chứa khóa giả). Máy chưa có GitHub CLI nên người dùng tự mở 2 PR: `feat/000-scaffold` → `main` (CI phải xanh) và `test/gitleaks-probe` → `feat/000-scaffold` (gitleaks phải fail). Repo public nên xem kết quả qua `https://api.github.com/repos/hoanggiakz/News-Predic/actions/runs`. Xong thì đóng PR tạm, xóa nhánh `test/gitleaks-probe` ở remote và ở máy.
   - T10.2: chạy thử `workflow_dispatch` sau khi PR được merge vào `main`. Cũng cần hỏi người dùng trước.
 - **Lưu ý kỹ thuật cho agent sau:**
   - TypeScript ghim `~6.0.3`. Bản 7.x chưa dùng được vì `typescript-eslint` 8.75 và `eslint-config-next` 16.5.1 yêu cầu `<6.1.0`.
@@ -199,11 +201,13 @@ Người dùng chốt vấn đề ngoài phạm vi về vị trí `format.ts`: m
   - `apps/web` chưa có unit test Vitest vì chưa có logic; Playwright đã bao phủ trang chủ. Project `apps/web` trong Vitest hiện không có file test nào và `pnpm test` vẫn pass (9 file test, tất cả ở `packages/` và `apps/worker`).
   - Chưa thêm `transpilePackages` vào `next.config.ts` vì web chưa import gói `@htr/*` nào. Khi web bắt đầu dùng `@htr/config` thì cần thêm.
   - Hook `pre-push` chạy `pnpm typecheck && pnpm test`, mất khoảng 30 giây.
+  - `pnpm install` báo "unmet peer eslint" vì `eslint-plugin-import`, `eslint-plugin-jsx-a11y`, `eslint-plugin-react` (kéo theo bởi `eslint-config-next` 16.5.1) chưa khai báo hỗ trợ ESLint 10. Cảnh báo có từ T7.1, lint vẫn chạy đúng. Không tự hạ ESLint.
+  - `packages/format` chỉ có rule dependency-cruiser, chưa có rule ESLint riêng như `packages/core`.
 - **Vấn đề phát hiện ngoài phạm vi:**
-  - `docs/design/tokens.md` §7 nói `apps/web/lib/format.ts` được "dùng lại cho `packages/bot`". Như vậy một package phải import từ `apps/`, trái với nguyên tắc phụ thuộc (AGENTS.md mục 4, Spec 000 R4). Cần quyết định vị trí module định dạng dùng chung trước Spec 006.
+  - ~~Vị trí module định dạng dùng chung (`apps/web/lib/format.ts`)~~: người dùng đã chốt là `packages/format` (T12.1, T12.2).
   - Tên bảng nguồn RSS không thống nhất: PRD mục 7 gọi là `niche_sources`, `docs/architecture/data-model.md` gọi là `niche_rss_feeds`. Cần thống nhất trước Spec 001.
   - `docs/architecture/overview.md` giao việc "kiểm tra quota" cho `packages/core`, còn Spec 000 đặt kiểm tra ngân sách quota của file seed ở `packages/config`. Spec 000 vẫn làm theo spec; Spec 001 cần lưu ý khi viết `canSpend`/`canSearchKeyword` trong core.
   - Rule lint cấm `new Date()` trong `packages/core` (AGENTS.md mục 5) chưa có trong spec nào.
 - **Câu hỏi cho người dùng:**
-  - Cho phép push `main` và `feat/000-scaffold` lên `origin` và mở PR thử để làm T9.3 không?
-  - Bốn vấn đề ngoài phạm vi ở trên (vị trí `format.ts`, tên bảng RSS, nơi kiểm tra quota, rule cấm `new Date()` trong core) cần quyết định trước Spec 001 hoặc Spec 006.
+  - Mở 2 PR của T9.3 (xem *Đang dở*).
+  - Ba vấn đề ngoài phạm vi còn lại (tên bảng RSS, nơi kiểm tra quota, rule cấm `new Date()` trong core) cần quyết định trước Spec 001.
