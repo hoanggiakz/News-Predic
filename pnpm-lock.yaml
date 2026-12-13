@@ -192,6 +192,42 @@ importers:
         specifier: ~6.0.3
         version: 6.0.3
 
+  packages/ai:
+    devDependencies:
+      '@htr/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+
+  packages/bot:
+    devDependencies:
+      '@htr/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+
+  packages/config:
+    devDependencies:
+      '@htr/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+
+  packages/core:
+    devDependencies:
+      '@htr/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+
+  packages/db:
+    devDependencies:
+      '@htr/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+
+  packages/sources:
+    devDependencies:
+      '@htr/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+
   packages/tsconfig: {}
 
 packages:
