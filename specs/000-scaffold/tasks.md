@@ -84,7 +84,7 @@
 - [x] **T6.1** Khung `apps/worker` (`@htr/worker`). Hàm thuần: `parseCliArgs(argv)` dùng `node:util` `parseArgs`, trả `{ job, flags }`; mảng hằng `JOB_NAMES`; `buildJobLog(...)` tạo object log `{ job, status, startedAt, durationMs }`.
   - Test: 4 job hợp lệ; tên sai → lỗi kèm danh sách job hợp lệ; cờ lạ → lỗi; log đủ 4 trường, `startedAt` dạng ISO 8601 UTC (BR-504).
   - Commit: `feat(worker): add job arg parsing and log shape (spec 000)`
-- [ ] **T6.2** `src/cli.ts`: nạp `loadNicheConfig` khi khởi động (cấu hình sai thì ghi JSON lỗi ra stderr, thoát mã 1), job hợp lệ ghi đúng một dòng JSON ra stdout và thoát 0, tên sai thoát khác 0. Script `job:scan-trending`, `job:scan-niche`, `job:send-digest`, `job:cleanup` dùng `tsx`. Cài `tsx`. Thêm dòng `job` vào `docs/product/glossary.md` (Q10).
+- [x] **T6.2** `src/cli.ts`: nạp `loadNicheConfig` khi khởi động (cấu hình sai thì ghi JSON lỗi ra stderr, thoát mã 1), job hợp lệ ghi đúng một dòng JSON ra stdout và thoát 0, tên sai thoát khác 0. Script `job:scan-trending`, `job:scan-niche`, `job:send-digest`, `job:cleanup` dùng `tsx`. Cài `tsx`. Thêm dòng `job` vào `docs/product/glossary.md` (Q10).
   - Kiểm tra: `pnpm --filter worker job:scan-trending` in một dòng JSON và thoát 0; `pnpm --filter worker exec tsx src/cli.ts foo` thoát khác 0.
   - Commit: `feat(worker): add job cli entrypoint (spec 000)`
 

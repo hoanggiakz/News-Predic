@@ -4,9 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "job:scan-trending": "tsx src/cli.ts scan-trending",
+    "job:scan-niche": "tsx src/cli.ts scan-niche",
+    "job:send-digest": "tsx src/cli.ts send-digest",
+    "job:cleanup": "tsx src/cli.ts cleanup"
   },
   "devDependencies": {
-    "@htr/tsconfig": "workspace:*"
+    "@htr/tsconfig": "workspace:*",
+    "tsx": "^4.23.15"
+  },
+  "dependencies": {
+    "@htr/config": "workspace:*"
   }
 }
