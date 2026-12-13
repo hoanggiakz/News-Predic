@@ -136,7 +136,35 @@
   - Commit: `docs: add readme and env example (spec 000)`
 - [x] **T11.2** `AGENTS.md` mục 4: đổi dòng "Pipeline thu thập" theo ADR-002 (đã chấp nhận); thêm `packages/tsconfig`, `packages/eslint-config` vào sơ đồ thư mục.
   - Commit: `docs: update agents stack for adr-002 (spec 000)`
-- [ ] **T11.3** Rà lại toàn bộ tiêu chí nghiệm thu ở spec mục 5, đánh dấu từng mục. Viết ghi chú bàn giao cuối phiên.
+- [x] **T11.3** Rà lại toàn bộ tiêu chí nghiệm thu ở spec mục 5, đánh dấu từng mục. Viết ghi chú bàn giao cuối phiên.
+  - Spec đã duyệt nên không đánh dấu trực tiếp trong `spec.md`. Kết quả rà soát ghi ở bảng *Nghiệm thu Spec 000* dưới đây.
+
+## Nghiệm thu Spec 000 (rà ngày 2026-12-13)
+
+| Tiêu chí (spec mục 5) | Trạng thái | Bằng chứng |
+|---|---|---|
+| Clone sạch, `pnpm install` không lỗi | Đạt | T11.1 |
+| `pnpm lint`, `pnpm typecheck`, `pnpm test` pass | Đạt | Chạy lại sau T11.2: lint (49 module), typecheck, 49 test |
+| `pnpm test:e2e` pass ở máy local | Đạt | T7.4: 4 test (desktop, mobile-375) |
+| `pnpm --filter web build` thành công | Đạt | T7.3, T11.1 |
+| `job:scan-trending` in đúng một dòng JSON, thoát 0 | Đạt | T6.x, T11.1 |
+| Tên job sai thì thoát mã khác 0 | Đạt | Thoát 2, kèm danh sách job hợp lệ |
+| Thử vi phạm: `any` → lint fail | Đạt | T4.3 (nhánh tạm `tmp/guardrail-check`, đã xóa) |
+| Thử vi phạm: import `@supabase/supabase-js` vào core → lint fail | Đạt | T4.3 |
+| Thử vi phạm: commit `update stuff` bị chặn | Đạt | T8.1 |
+| Thử vi phạm: chuỗi giống API key → gitleaks trên CI fail | **Chưa** | T9.3, cần push lên GitHub |
+| Test `packages/config`: seed hợp lệ | Đạt | `niche-config-loader.test.ts` (BR-601) |
+| Slug trùng → lỗi | Đạt | `niche-config.test.ts` (BR-603) |
+| Slug không phải kebab-case → lỗi | Đạt | `niche-config.test.ts`, 6 trường hợp (BR-603) |
+| Thiếu ngách `trending` → lỗi | Đạt | `niche-config.test.ts` |
+| 4 từ khóa `high` → lỗi (BR-103) | Đạt | `niche-config.test.ts` |
+| Vượt ngân sách quota → lỗi | Đạt | `niche-config.test.ts` (BR-103) |
+| `instant ≤ digest` → lỗi | Đạt | `niche-config.test.ts` (BR-205) |
+| Thiếu biến bắt buộc → lỗi có tên, không có giá trị (BR-503) | Đạt | `env.test.ts` |
+| CI chạy xanh trên PR thử | **Chưa** | T9.3, cần push lên GitHub |
+| `jobs.yml` chạy bằng `workflow_dispatch`, `schedule` tắt | **Một phần** | Khối `schedule` đang tắt (T10.1). Chạy thật là T10.2, sau khi merge |
+| README đủ để chạy trong 10 phút | Đạt | T11.1: 107 giây |
+| AGENTS.md mục 4 đã cập nhật | Đạt | T11.2 |
 
 ---
 
@@ -146,11 +174,26 @@
   - Sắp xếp tài liệu vào `docs/`, `specs/`, `config/seed/` từ `hot-topic-radar-docs_1.zip`; xóa bản sao phẳng ở gốc và hai file zip (người dùng xác nhận).
   - Ghi trạng thái: ADR-002 đã chấp nhận, Spec 000 và Spec 001 đã duyệt, plan đã duyệt.
   - Cài Node 26.15.0 LTS (winget, thay Node 24.13) và pnpm 12.29.0 (npm global) theo yêu cầu người dùng. npm cảnh báo bỏ qua install script của gói `pnpm` (`allowScripts`), nhưng `pnpm --version` vẫn chạy bình thường.
-  - Viết `tasks.md` này.
-- **Đang dở:** chưa bắt đầu task nào. Chưa `git init`.
+  - `git init`, một commit đầu trên `main` (Q2), thêm remote `origin` (chưa push, Q6). Mọi task còn lại commit trên nhánh `feat/000-scaffold`.
+  - Toàn bộ task trừ T9.3 và T10.2. Kết quả rà soát ở bảng *Nghiệm thu Spec 000*.
+- **Đang dở:**
+  - T9.3: push `main` và `feat/000-scaffold`, mở PR thử, kiểm tra CI xanh và gitleaks bắt được khóa giả. Đang chờ người dùng đồng ý push.
+  - T10.2: chạy thử `workflow_dispatch` sau khi PR được merge vào `main`. Cũng cần hỏi người dùng trước.
+- **Lưu ý kỹ thuật cho agent sau:**
+  - TypeScript ghim `~6.0.3`. Bản 7.x chưa dùng được vì `typescript-eslint` 8.75 và `eslint-config-next` 16.5.1 yêu cầu `<6.1.0`.
+  - pnpm 12 dùng khóa `allowBuilds` trong `pnpm-workspace.yaml`. Gói có build script mà chưa khai báo thì `pnpm install` báo `ERR_PNPM_IGNORED_BUILDS`. Hiện chỉ cho phép `esbuild`; `sharp` và `unrs-resolver` để `false`.
+  - `next dev` tự sinh `apps/web/AGENTS.md`. Đã tắt bằng `agentRules: false` và `experimental.agentUpgrade: false` trong `next.config.ts`. Đừng bật lại, AGENTS.md gốc là nguồn duy nhất.
+  - shadcn khởi tạo với preset `base-nova` (dùng Base UI, không dùng Radix). Component mới thêm bằng `pnpm dlx shadcn add` trong `apps/web`.
+  - `.github/modernize/` do một extension VS Code tạo ra, không thuộc dự án. Chỉ được bỏ qua trong ESLint và Prettier, không sửa nội dung.
+  - `packages/db/supabase/` do Supabase CLI sinh (CLI tạo `config.jsonc`, không phải `config.toml`), đã bỏ qua trong Prettier. Khi `supabase init` chạy, CLI có gợi ý bật local stack thử nghiệm. Tôi không bật; nếu cần thì hỏi người dùng ở Spec 001.
+  - `apps/web` chưa có unit test Vitest vì chưa có logic; Playwright đã bao phủ trang chủ. Project `apps/web` trong Vitest hiện không có file test nào và `pnpm test` vẫn pass (9 file test, tất cả ở `packages/` và `apps/worker`).
+  - Chưa thêm `transpilePackages` vào `next.config.ts` vì web chưa import gói `@htr/*` nào. Khi web bắt đầu dùng `@htr/config` thì cần thêm.
+  - Hook `pre-push` chạy `pnpm typecheck && pnpm test`, mất khoảng 30 giây.
 - **Vấn đề phát hiện ngoài phạm vi:**
   - `docs/design/tokens.md` §7 nói `apps/web/lib/format.ts` được "dùng lại cho `packages/bot`". Như vậy một package phải import từ `apps/`, trái với nguyên tắc phụ thuộc (AGENTS.md mục 4, Spec 000 R4). Cần quyết định vị trí module định dạng dùng chung trước Spec 006.
   - Tên bảng nguồn RSS không thống nhất: PRD mục 7 gọi là `niche_sources`, `docs/architecture/data-model.md` gọi là `niche_rss_feeds`. Cần thống nhất trước Spec 001.
   - `docs/architecture/overview.md` giao việc "kiểm tra quota" cho `packages/core`, còn Spec 000 đặt kiểm tra ngân sách quota của file seed ở `packages/config`. Spec 000 vẫn làm theo spec; Spec 001 cần lưu ý khi viết `canSpend`/`canSearchKeyword` trong core.
   - Rule lint cấm `new Date()` trong `packages/core` (AGENTS.md mục 5) chưa có trong spec nào.
-- **Câu hỏi cho người dùng:** chưa có.
+- **Câu hỏi cho người dùng:**
+  - Cho phép push `main` và `feat/000-scaffold` lên `origin` và mở PR thử để làm T9.3 không?
+  - Bốn vấn đề ngoài phạm vi ở trên (vị trí `format.ts`, tên bảng RSS, nơi kiểm tra quota, rule cấm `new Date()` trong core) cần quyết định trước Spec 001 hoặc Spec 006.
