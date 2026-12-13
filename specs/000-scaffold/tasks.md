@@ -37,7 +37,7 @@
 - [x] **T2.1** `packages/eslint-config`: flat config, `typescript-eslint` type-aware (`projectService`), `@eslint/js` (Q5), `eslint-config-prettier`. Rule: `no-explicit-any`, `ban-ts-comment` (cho phép `ts-expect-error` kèm mô tả), `no-floating-promises`, `no-console` (tắt riêng cho `apps/worker`). Tạo `eslint.config.js` ở gốc.
   - Kiểm tra: `pnpm exec eslint .` pass trên code hiện có.
   - Commit: `chore(config): add shared eslint config (spec 000)`
-- [ ] **T2.2** Prettier: `.prettierrc`, `.prettierignore` (bỏ qua lockfile, thư mục build, coverage, báo cáo Playwright). Script gốc `lint` = ESLint + `prettier --check`.
+- [x] **T2.2** Prettier: `.prettierrc.json`, `.prettierignore` (bỏ qua lockfile, thư mục build, coverage, báo cáo Playwright). Script gốc `lint` = ESLint + `prettier --check`. Tài liệu Markdown do người viết (`docs/`, `specs/`, `AGENTS.md`, `CLAUDE.md`) nằm ngoài Prettier để không định dạng lại `docs/product/`. YAML giữ nháy kép để `niches.yaml` không đổi.
   - Kiểm tra: `pnpm lint` pass. Thêm tạm `const x: any = 1` thì fail, rồi bỏ đi.
   - Commit: `chore: add prettier and lint script (spec 000)`
 

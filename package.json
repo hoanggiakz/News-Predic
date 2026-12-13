@@ -8,12 +8,14 @@
   },
   "packageManager": "pnpm@12.29.0",
   "scripts": {
-    "typecheck": "pnpm -r --parallel typecheck"
+    "typecheck": "pnpm -r --parallel typecheck",
+    "lint": "eslint --cache . && prettier --check ."
   },
   "devDependencies": {
     "@htr/eslint-config": "workspace:*",
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
+    "prettier": "^3.10.2",
     "typescript": "~6.0.3"
   }
 }
