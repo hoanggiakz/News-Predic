@@ -8,14 +8,17 @@
   },
   "packageManager": "pnpm@12.29.0",
   "scripts": {
-    "typecheck": "pnpm -r --parallel typecheck",
-    "lint": "eslint --cache . && prettier --check ."
+    "typecheck": "tsc --noEmit && pnpm -r --parallel typecheck",
+    "lint": "eslint --cache . && prettier --check .",
+    "test": "vitest run --coverage"
   },
   "devDependencies": {
     "@htr/eslint-config": "workspace:*",
     "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "prettier": "^3.10.2",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   }
 }

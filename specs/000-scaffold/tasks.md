@@ -43,7 +43,7 @@
 
 ## R5 — Test
 
-- [ ] **T3.1** `vitest.config.ts` ở gốc dùng `test.projects`, coverage `v8` chưa đặt ngưỡng. Mỗi package có `src/index.test.ts` mẫu. Script gốc `test`. Cài `vitest`, `@vitest/coverage-v8`. Xem tài liệu Vitest hiện hành trước khi viết cấu hình.
+- [x] **T3.1** `vitest.config.ts` ở gốc dùng `test.projects`, coverage `v8` chưa đặt ngưỡng. Mỗi package có `src/index.test.ts` mẫu. Script gốc `test`. Cài `vitest`, `@vitest/coverage-v8`. Xem tài liệu Vitest hiện hành trước khi viết cấu hình.
   - Kiểm tra: `pnpm test` pass và in báo cáo coverage.
   - Commit: `test: set up vitest workspace (spec 000)`
 
