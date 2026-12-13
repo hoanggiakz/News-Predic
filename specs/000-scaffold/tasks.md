@@ -119,14 +119,19 @@
   - Commit: `ci: add ci workflow (spec 000)`
 - [x] **T9.2** Job `secrets` dùng `gitleaks/gitleaks-action` với `fetch-depth: 0` (Q7).
   - Commit: `ci: add gitleaks secret scan (spec 000)`
-- [ ] **T9.3** **Hỏi người dùng trước**, rồi push `main` và `feat/000-scaffold`, mở PR thử. CI phải xanh. Trên nhánh tạm, thêm một chuỗi giả dạng API key, mở PR: gitleaks phải fail. Đóng PR đó và xóa nhánh tạm.
+- [x] **T9.3** **Hỏi người dùng trước**, rồi push `main` và `feat/000-scaffold`, mở PR thử. CI phải xanh. Trên nhánh tạm, thêm một chuỗi giả dạng API key, mở PR: gitleaks phải fail. Đóng PR đó và xóa nhánh tạm.
   - Không có commit trên nhánh chính.
+  - Kết quả (2026-12-13): người dùng cho phép push và tự mở PR (máy chưa có GitHub CLI).
+    - PR #1 và #3 (`feat/000-scaffold` → `main`): CI xanh, đã merge; CI trên `main` sau merge cũng xanh.
+    - PR #2 (`test/gitleaks-probe` → `main`): ở commit `4a366d5` (thêm `gitleaks-probe.txt` có khóa giả dạng `API_KEY="..."`), job **Secret scan** fail ở bước gitleaks, job lint/typecheck/test/build vẫn xanh.
+    - Khác kế hoạch: người dùng thêm commit `f82d88c` xóa file khóa giả rồi merge PR #2 vào `main` thay vì đóng. Cây thư mục của `main` không đổi so với `005420a`, nhưng khóa giả còn trong lịch sử `main`. Không sửa lịch sử (AGENTS.md mục 7). Đã xóa nhánh `test/gitleaks-probe` ở remote và ở máy.
 
 ## R8 — Workflow job theo lịch
 
 - [x] **T10.1** `.github/workflows/jobs.yml`: `workflow_dispatch` với input `job` dạng `choice` (4 job); khối `schedule` để trong comment theo bảng cron ở plan 3.11; job `resolve` đổi chuỗi cron (khi lịch được bật) hoặc input thành tên job; job `run` có `concurrency: job-<tên job>` với `cancel-in-progress: false` và gọi `pnpm --silent --filter worker job:<tên>`. Đã chạy thử script `resolve` với cả 7 trường hợp trên máy.
   - Commit: `ci: add scheduled jobs workflow skeleton (spec 000)`
-- [ ] **T10.2** Kiểm tra `workflow_dispatch` chạy được. GitHub chỉ hiện workflow này sau khi file đã có trên nhánh mặc định, nên bước này làm sau khi PR được merge. Hỏi người dùng trước khi chạy.
+- [x] **T10.2** Kiểm tra `workflow_dispatch` chạy được. GitHub chỉ hiện workflow này sau khi file đã có trên nhánh mặc định, nên bước này làm sau khi PR được merge. Hỏi người dùng trước khi chạy.
+  - Kết quả (2026-12-13): người dùng bấm *Run workflow* với job `scan-trending` trên `main` (`99f545e`). Run `49112921294` thành công: job `Resolve job` và `Run scan-trending` (gồm `pnpm install --frozen-lockfile` và `Run worker job`) đều xanh. Log CI cần đăng nhập mới tải được nên chưa đọc dòng JSON trên CI; job thoát 0, dòng JSON đã kiểm tra ở máy (T6.2, T11.1).
 
 ## R12 — Tài liệu và file gốc
 
@@ -176,7 +181,7 @@ Người dùng giao agent tự chọn tên bảng RSS và nơi kiểm tra quota,
 | Thử vi phạm: `any` → lint fail | Đạt | T4.3 (nhánh tạm `tmp/guardrail-check`, đã xóa) |
 | Thử vi phạm: import `@supabase/supabase-js` vào core → lint fail | Đạt | T4.3 |
 | Thử vi phạm: commit `update stuff` bị chặn | Đạt | T8.1 |
-| Thử vi phạm: chuỗi giống API key → gitleaks trên CI fail | **Chưa** | T9.3, cần push lên GitHub |
+| Thử vi phạm: chuỗi giống API key → gitleaks trên CI fail | Đạt | T9.3: PR #2, job Secret scan fail ở commit `4a366d5` |
 | Test `packages/config`: seed hợp lệ | Đạt | `niche-config-loader.test.ts` (BR-601) |
 | Slug trùng → lỗi | Đạt | `niche-config.test.ts` (BR-603) |
 | Slug không phải kebab-case → lỗi | Đạt | `niche-config.test.ts`, 6 trường hợp (BR-603) |
@@ -185,8 +190,8 @@ Người dùng giao agent tự chọn tên bảng RSS và nơi kiểm tra quota,
 | Vượt ngân sách quota → lỗi | Đạt | `niche-config.test.ts` (BR-103) |
 | `instant ≤ digest` → lỗi | Đạt | `niche-config.test.ts` (BR-205) |
 | Thiếu biến bắt buộc → lỗi có tên, không có giá trị (BR-503) | Đạt | `env.test.ts` |
-| CI chạy xanh trên PR thử | **Chưa** | T9.3, cần push lên GitHub |
-| `jobs.yml` chạy bằng `workflow_dispatch`, `schedule` tắt | **Một phần** | Khối `schedule` đang tắt (T10.1). Chạy thật là T10.2, sau khi merge |
+| CI chạy xanh trên PR thử | Đạt | T9.3: PR #1, #3 và `main` sau merge |
+| `jobs.yml` chạy bằng `workflow_dispatch`, `schedule` tắt | Đạt | T10.1 (lịch tắt), T10.2 (run `49112921294` xanh) |
 | README đủ để chạy trong 10 phút | Đạt | T11.1: 107 giây |
 | AGENTS.md mục 4 đã cập nhật | Đạt | T11.2 |
 
@@ -198,20 +203,21 @@ Người dùng giao agent tự chọn tên bảng RSS và nơi kiểm tra quota,
   - Sắp xếp tài liệu vào `docs/`, `specs/`, `config/seed/` từ `hot-topic-radar-docs_1.zip`; xóa bản sao phẳng ở gốc và hai file zip (người dùng xác nhận).
   - Ghi trạng thái: ADR-002 đã chấp nhận, Spec 000 và Spec 001 đã duyệt, plan đã duyệt.
   - Cài Node 26.15.0 LTS (winget, thay Node 24.13) và pnpm 12.29.0 (npm global) theo yêu cầu người dùng. npm cảnh báo bỏ qua install script của gói `pnpm` (`allowScripts`), nhưng `pnpm --version` vẫn chạy bình thường.
-  - `git init`, một commit đầu trên `main` (Q2), thêm remote `origin` (chưa push, Q6). Mọi task còn lại commit trên nhánh `feat/000-scaffold`.
-  - Toàn bộ task trừ T9.3 và T10.2. Kết quả rà soát ở bảng *Nghiệm thu Spec 000*.
+  - `git init`, một commit đầu trên `main` (Q2), thêm remote `origin` và push khi người dùng cho phép (Q6). Mọi task còn lại commit trên nhánh `feat/000-scaffold`.
+  - Toàn bộ task của Spec 000, kể cả T9.3 và T10.2. Mọi tiêu chí trong bảng *Nghiệm thu Spec 000* đều đạt.
   - T12.1, T12.2: thêm `packages/format` theo bản sửa spec R1, R4 của người dùng.
-- **Đang dở:**
-  - T9.3: người dùng đã cho phép push. Đã push `main`, `feat/000-scaffold` và nhánh tạm `test/gitleaks-probe` (một commit thêm `gitleaks-probe.txt` chứa khóa giả). Máy chưa có GitHub CLI nên người dùng tự mở 2 PR: `feat/000-scaffold` → `main` (CI phải xanh) và `test/gitleaks-probe` → `feat/000-scaffold` (gitleaks phải fail). Repo public nên xem kết quả qua `https://api.github.com/repos/hoanggiakz/News-Predic/actions/runs`. Xong thì đóng PR tạm, xóa nhánh `test/gitleaks-probe` ở remote và ở máy.
-  - T10.2: chạy thử `workflow_dispatch` sau khi PR được merge vào `main`. Cũng cần hỏi người dùng trước.
+  - T12.3, T12.4: chốt tên bảng `niche_rss_feeds`, nơi kiểm tra quota, rule cấm đọc đồng hồ trong core.
+- **Đang dở:** không có. Commit cập nhật tasks.md này nằm trên `feat/000-scaffold` (đã fast-forward theo `main`), cần một PR nữa để vào `main`.
 - **Lưu ý kỹ thuật cho agent sau:**
+  - Máy chưa có GitHub CLI. Repo public nên đọc được trạng thái PR và run qua `https://api.github.com/repos/hoanggiakz/News-Predic/...` không cần đăng nhập, nhưng tải log run, mở PR hay chạy `workflow_dispatch` thì cần người dùng làm.
+  - Lịch sử `main` có commit `4a366d5` chứa khóa giả `gitleaks-probe.txt` (PR #2 được merge). gitleaks trên PR và push chỉ quét các commit mới nên CI không bị ảnh hưởng; nếu sau này chạy gitleaks quét toàn bộ lịch sử thì sẽ gặp lại khóa này.
   - TypeScript ghim `~6.0.3`. Bản 7.x chưa dùng được vì `typescript-eslint` 8.75 và `eslint-config-next` 16.5.1 yêu cầu `<6.1.0`.
   - pnpm 12 dùng khóa `allowBuilds` trong `pnpm-workspace.yaml`. Gói có build script mà chưa khai báo thì `pnpm install` báo `ERR_PNPM_IGNORED_BUILDS`. Hiện chỉ cho phép `esbuild`; `sharp` và `unrs-resolver` để `false`.
   - `next dev` tự sinh `apps/web/AGENTS.md`. Đã tắt bằng `agentRules: false` và `experimental.agentUpgrade: false` trong `next.config.ts`. Đừng bật lại, AGENTS.md gốc là nguồn duy nhất.
   - shadcn khởi tạo với preset `base-nova` (dùng Base UI, không dùng Radix). Component mới thêm bằng `pnpm dlx shadcn add` trong `apps/web`.
   - `.github/modernize/` do một extension VS Code tạo ra, không thuộc dự án. Chỉ được bỏ qua trong ESLint và Prettier, không sửa nội dung.
   - `packages/db/supabase/` do Supabase CLI sinh (CLI tạo `config.jsonc`, không phải `config.toml`), đã bỏ qua trong Prettier. Khi `supabase init` chạy, CLI có gợi ý bật local stack thử nghiệm. Tôi không bật; nếu cần thì hỏi người dùng ở Spec 001.
-  - `apps/web` chưa có unit test Vitest vì chưa có logic; Playwright đã bao phủ trang chủ. Project `apps/web` trong Vitest hiện không có file test nào và `pnpm test` vẫn pass (9 file test, tất cả ở `packages/` và `apps/worker`).
+  - `apps/web` chưa có unit test Vitest vì chưa có logic; Playwright đã bao phủ trang chủ. Project `apps/web` trong Vitest hiện không có file test nào và `pnpm test` vẫn pass (10 file test, tất cả ở `packages/` và `apps/worker`).
   - Chưa thêm `transpilePackages` vào `next.config.ts` vì web chưa import gói `@htr/*` nào. Khi web bắt đầu dùng `@htr/config` thì cần thêm.
   - Hook `pre-push` chạy `pnpm typecheck && pnpm test`, mất khoảng 30 giây.
   - `pnpm install` báo "unmet peer eslint" vì `eslint-plugin-import`, `eslint-plugin-jsx-a11y`, `eslint-plugin-react` (kéo theo bởi `eslint-config-next` 16.5.1) chưa khai báo hỗ trợ ESLint 10. Cảnh báo có từ T7.1, lint vẫn chạy đúng. Không tự hạ ESLint.
@@ -222,4 +228,5 @@ Người dùng giao agent tự chọn tên bảng RSS và nơi kiểm tra quota,
   - ~~Nơi kiểm tra quota~~: core kiểm tra lúc chạy, config ước tính ngân sách khi nạp cấu hình (T12.3).
   - ~~Rule lint cấm lấy giờ hiện tại trong core~~: đã thêm (T12.4).
 - **Câu hỏi cho người dùng:**
-  - Mở 2 PR của T9.3 (xem *Đang dở*).
+  - Mở PR `feat/000-scaffold` → `main` cho commit ghi kết quả T9.3, T10.2.
+  - Có muốn thêm `.gitleaksignore` ghi fingerprint của khóa giả trong `4a366d5`, để một lần quét toàn bộ lịch sử sau này không báo nhầm không?
