@@ -1,0 +1,4 @@
+version: 1
+defaults:
+  thresholds: { instant: 80, digest: 50
+niches: []

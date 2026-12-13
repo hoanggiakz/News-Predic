@@ -46,7 +46,7 @@ Trước khi làm bất kỳ task nào, đọc theo thứ tự:
 | Validate dữ liệu | Zod |
 | Telegram | grammY |
 | Test | Vitest (unit/integration), Playwright (E2E) |
-| Pipeline thu thập | Theo ADR-002 (n8n hoặc worker Node) |
+| Pipeline thu thập | Worker TypeScript (`apps/worker`) chạy bằng GitHub Actions theo lịch (ADR-002, đã chấp nhận) |
 
 Cấu trúc thư mục:
 ```
@@ -59,6 +59,8 @@ packages/ai/         Gọi LLM, load prompt, validate đầu ra.
 packages/bot/        Telegram: định dạng và gửi tin, nhận phản hồi.
 packages/db/         Schema, migration, truy vấn.
 packages/config/     Đọc và validate cấu hình (Zod).
+packages/tsconfig/   tsconfig dùng chung (base.json, nextjs.json).
+packages/eslint-config/  Cấu hình ESLint dùng chung, gồm rule chặn import sai chiều cho core.
 prompts/             Prompt có phiên bản: enrich-v1.md, …
 config/seed/         Dữ liệu cấu hình khởi tạo (niches.yaml).
 docs/                Tài liệu sản phẩm, kiến trúc, ADR, design.

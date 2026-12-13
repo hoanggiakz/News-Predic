@@ -1,0 +1,20 @@
+version: 1
+defaults:
+  thresholds: { instant: 80, digest: 50 }
+  relevanceMin: 0.7
+  excludeKeywords: []
+niches:
+  - slug: trending
+    name: Hot
+    enabled: true
+    youtube: { categoryIds: [] }
+    keywords: []
+    excludeKeywords: []
+    rss: []
+  - slug: Real_Estate
+    name: Bất động sản
+    enabled: true
+    youtube: { categoryIds: [] }
+    keywords: []
+    excludeKeywords: []
+    rss: []

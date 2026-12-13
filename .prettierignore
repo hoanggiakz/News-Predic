@@ -1,0 +1,23 @@
+# Human-authored docs are reviewed as written; formatting them would rewrite docs/product (AGENTS.md section 7).
+docs/
+specs/
+AGENTS.md
+CLAUDE.md
+
+# Generated
+pnpm-lock.yaml
+**/.next/
+**/dist/
+**/coverage/
+**/playwright-report/
+**/test-results/
+**/next-env.d.ts
+
+# Local runtime files a VS Code extension writes; git-ignored and not project code
+.github/modernize/
+
+# Test fixtures are kept byte-for-byte, including deliberately broken files
+**/tests/fixtures/
+
+# Generated and maintained by the Supabase CLI
+packages/db/supabase/

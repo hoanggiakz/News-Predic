@@ -1,0 +1,12 @@
+version: 1
+defaults:
+  thresholds: { instant: 80, digest: 50 }
+  relevanceMin: 0.7
+  excludeKeywords: []
+niches:
+  - slug: trending
+    enabled: true
+    youtube: { categoryIds: [] }
+    keywords: []
+    excludeKeywords: []
+    rss: []
