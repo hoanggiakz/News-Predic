@@ -1,0 +1,130 @@
+# Cấu hình ngách khởi tạo cho MVP.
+# Được validate bằng schema Zod trong packages/config. Sai schema thì lệnh seed và test đều fail.
+#
+# Quy tắc:
+# - slug: viết thường, tiếng Anh, kebab-case, KHÔNG ĐỔI sau khi tạo (BR-603).
+# - keywords.priority:
+#     high   → được dùng cho YouTube search.list (100 đơn vị quota/lần) và Google News RSS.
+#     normal → chỉ dùng cho Google News RSS, Threads và lọc từ khóa.
+#   Tối đa 3 từ khóa `high` mỗi ngách để giữ quota (BR-103).
+#   Ước tính: 5 ngách × 2 từ khóa high × 2 lần/ngày × 100 = 2.000 / 10.000 đơn vị/ngày.
+# - youtube.categoryIds: category dùng cho danh sách thịnh hành VN. Rỗng = toàn bộ thịnh hành.
+#   Một số category có thể không hỗ trợ danh sách thịnh hành; code phải log và bỏ qua.
+# - rss: RSS chuyên mục của báo. Google News RSS được code tự sinh từ keywords, không khai báo ở đây.
+# - thresholds: ghi đè ngưỡng mặc định (BR-205) cho riêng ngách. Bỏ trống = dùng mặc định.
+# - Từ khóa và nguồn dưới đây là bản khởi điểm, cần tinh chỉnh dựa trên dữ liệu thật.
+
+version: 1
+
+defaults:
+  thresholds:
+    instant: 80
+    digest: 50
+  relevanceMin: 0.7
+  # Áp dụng cho mọi ngách, cộng thêm với excludeKeywords riêng của từng ngách.
+  excludeKeywords:
+    - cá cược
+    - nhà cái
+    - casino
+    - "18+"
+
+niches:
+  - slug: trending
+    name: "🔥 Hot tổng hợp"
+    enabled: true
+    youtube:
+      categoryIds: []
+    keywords: []
+    excludeKeywords: []
+    rss:
+      - name: VnExpress - Tin nổi bật
+        url: https://vnexpress.net/rss/tin-noi-bat.rss
+      - name: VnExpress - Tin xem nhiều
+        url: https://vnexpress.net/rss/tin-xem-nhieu.rss
+
+  - slug: auto
+    name: Xe
+    enabled: true
+    youtube:
+      categoryIds: ["2"] # Autos & Vehicles
+    keywords:
+      - { term: xe điện, priority: high }
+      - { term: giá xe, priority: high }
+      - { term: đánh giá xe, priority: normal }
+      - { term: VinFast, priority: normal }
+      - { term: xe máy điện, priority: normal }
+      - { term: ra mắt xe mới, priority: normal }
+      - { term: thuế phí trước bạ, priority: normal }
+    excludeKeywords:
+      - xe đạp trẻ em
+      - xe đồ chơi
+    rss:
+      - name: VnExpress - Xe
+        url: https://vnexpress.net/rss/oto-xe-may.rss
+
+  - slug: beauty
+    name: Làm đẹp
+    enabled: true
+    youtube:
+      categoryIds: ["26"] # Howto & Style (rộng, AI sẽ lọc lại theo độ liên quan)
+    keywords:
+      - { term: skincare, priority: high }
+      - { term: review mỹ phẩm, priority: high }
+      - { term: trang điểm, priority: normal }
+      - { term: son môi, priority: normal }
+      - { term: chăm sóc da, priority: normal }
+      - { term: kem chống nắng, priority: normal }
+      - { term: mỹ phẩm giả, priority: normal }
+    excludeKeywords:
+      - làm đẹp cho xe
+    rss: [] # Chưa có chuyên mục RSS phù hợp; dựa vào Google News theo từ khóa.
+
+  - slug: real-estate
+    name: Bất động sản
+    enabled: true
+    youtube:
+      categoryIds: [] # Không có category riêng; dùng tìm kiếm theo từ khóa và phân loại AI từ trending.
+    keywords:
+      - { term: giá chung cư, priority: high }
+      - { term: thị trường bất động sản, priority: high }
+      - { term: đất nền, priority: normal }
+      - { term: lãi suất vay mua nhà, priority: normal }
+      - { term: nhà ở xã hội, priority: normal }
+      - { term: sốt đất, priority: normal }
+    excludeKeywords: []
+    rss:
+      - name: VnExpress - Bất động sản
+        url: https://vnexpress.net/rss/bat-dong-san.rss
+
+  - slug: tech
+    name: Công nghệ
+    enabled: true
+    youtube:
+      categoryIds: ["28"] # Science & Technology
+    keywords:
+      - { term: điện thoại mới, priority: high }
+      - { term: trí tuệ nhân tạo, priority: high }
+      - { term: iPhone, priority: normal }
+      - { term: Samsung Galaxy, priority: normal }
+      - { term: laptop, priority: normal }
+      - { term: ChatGPT, priority: normal }
+    excludeKeywords: []
+    rss:
+      - name: VnExpress - Khoa học công nghệ
+        url: https://vnexpress.net/rss/khoa-hoc-cong-nghe.rss
+
+  - slug: entertainment
+    name: Giải trí
+    enabled: true
+    youtube:
+      categoryIds: ["24"] # Entertainment
+    keywords:
+      - { term: showbiz, priority: high }
+      - { term: phim chiếu rạp, priority: high }
+      - { term: ca sĩ, priority: normal }
+      - { term: MV mới, priority: normal }
+      - { term: gameshow, priority: normal }
+    excludeKeywords: []
+    rss:
+      - name: VnExpress - Giải trí
+        url: https://vnexpress.net/rss/giai-tri.rss

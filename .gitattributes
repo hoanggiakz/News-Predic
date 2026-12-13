@@ -1,0 +1,2 @@
+# Enforce LF everywhere so Prettier checks agree across Windows and CI.
+* text=auto eol=lf

@@ -1,0 +1,224 @@
+# Mô hình dữ liệu
+
+> Toàn bộ bảng dự kiến cho MVP. **Mỗi spec chỉ tạo migration cho những bảng nó cần**, ghi ở cột "Spec".
+> Quy ước: tên bảng `snake_case` số nhiều; khóa chính `id uuid default gen_random_uuid()`; mọi bảng có `created_at timestamptz default now()`; bảng sửa được có thêm `updated_at`.
+> Đổi cấu trúc bảng đã tồn tại: tạo migration mới, không sửa migration cũ.
+
+## Sơ đồ quan hệ
+
+```
+niches 1─< niche_keywords
+niches 1─< niche_rss_feeds
+niches 1─< subscriptions >─1 creators
+scans  1─< item_metrics >─1 items
+items  1─< item_niche_candidates >─1 niches
+topics 1─< topic_items >─1 items
+topics 1─< topic_niches >─1 niches
+topics 1─1 enrichments
+topics 1─< deliveries >─1 creators
+deliveries 1─0..1 feedback
+quota_usage, source_health (độc lập)
+```
+
+## Cấu hình — spec 001
+
+### `niches`
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | uuid PK | |
+| slug | text unique not null | kebab-case, bất biến (BR-603) |
+| name | text not null | Tên hiển thị |
+| enabled | boolean not null default true | |
+| youtube_category_ids | text[] not null default '{}' | |
+| threshold_instant | smallint null | null = dùng mặc định |
+| threshold_digest | smallint null | |
+| relevance_min | numeric(3,2) null | |
+
+### `niche_keywords`
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | uuid PK | |
+| niche_id | uuid FK → niches | on delete cascade |
+| term | text not null | |
+| kind | text not null | `include` \| `exclude` |
+| priority | text not null default 'normal' | `high` \| `normal` (chỉ cho include) |
+| | | unique (niche_id, term, kind) |
+
+Từ khóa loại trừ chung (`defaults.excludeKeywords` trong YAML) không lưu ở bảng này mà ở `app_settings` (bên dưới).
+
+### `niche_rss_feeds`
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | uuid PK | |
+| niche_id | uuid FK → niches | |
+| name | text not null | |
+| url | text not null | unique (niche_id, url) |
+| enabled | boolean default true | |
+
+### `app_settings`
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| key | text PK | ví dụ `thresholds.instant`, `excludeKeywords` |
+| value | jsonb not null | |
+| updated_at | timestamptz | |
+
+## Thu thập — spec 001
+
+### `scans`
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | uuid PK | |
+| job | text not null | `scan-trending` \| `scan-niche` |
+| status | text not null | `running` \| `succeeded` \| `partial` \| `failed` |
+| started_at | timestamptz not null | |
+| finished_at | timestamptz null | |
+| stats | jsonb not null default '{}' | số tin lấy được, mới, lỗi… theo nguồn |
+| error_summary | text null | không chứa bí mật |
+
+### `items`
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | uuid PK | |
+| source_type | text not null | `youtube` \| `threads` \| `rss` |
+| source_id | text not null | unique (source_type, source_id) — BR-202 |
+| url | text not null | |
+| title | text not null | |
+| description | text null | cắt tối đa 500 ký tự |
+| author_name | text null | công khai (BR-501) |
+| author_id | text null | id kênh/tài khoản công khai |
+| published_at | timestamptz not null | |
+| youtube_category_id | text null | |
+| duration_seconds | integer null | |
+| thumbnail_url | text null | |
+| metrics_available | boolean not null | BR-206 |
+| first_seen_scan_id | uuid FK → scans | |
+| last_seen_at | timestamptz not null | |
+| raw | jsonb null | dữ liệu gốc, xóa sau 30 ngày (BR-502) |
+
+### `item_metrics`
+Snapshot số liệu mỗi lần quét, để tính tốc độ theo thời gian thực sự (không chỉ chia trung bình).
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | uuid PK | |
+| item_id | uuid FK → items | |
+| scan_id | uuid FK → scans | unique (item_id, scan_id) |
+| captured_at | timestamptz not null | |
+| views | bigint null | |
+| likes | bigint null | null khi bị ẩn hoặc không có |
+| comments | bigint null | |
+
+### `item_niche_candidates`
+Ngách ứng viên trước khi AI xác nhận.
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| item_id | uuid FK → items | PK (item_id, niche_id) |
+| niche_id | uuid FK → niches | |
+| reason | text not null | `category` \| `keyword` \| `search` \| `rss_feed` |
+| matched_term | text null | |
+
+### `quota_usage`
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | uuid PK | |
+| source_type | text not null | |
+| quota_date | date not null | ngày theo `America/Los_Angeles` với YouTube (BR-102) |
+| operation | text not null | `videos.list`, `search.list`… |
+| units | integer not null | |
+| keyword | text null | để đếm số lần tìm mỗi từ khóa (BR-103) |
+| scan_id | uuid FK → scans null | |
+
+### `source_health`
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| source_key | text PK | ví dụ `youtube:mostPopular`, `rss:<url>` |
+| consecutive_failures | integer not null default 0 | BR-105 |
+| last_success_at | timestamptz null | |
+| last_failure_at | timestamptz null | |
+| last_error | text null | |
+| alerted_at | timestamptz null | lần cảnh báo gần nhất (spec 006) |
+
+## Chấm điểm và chủ đề — spec 003, 004
+
+### `topics`
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | uuid PK | |
+| title | text not null | |
+| hot_score | smallint not null | 0–100 |
+| hot_level | text not null | `instant` \| `digest` \| `ignore` |
+| score_breakdown | jsonb not null | velocityScore, coverageScore, recencyScore, formulaVersion |
+| source_coverage | smallint not null | |
+| first_seen_at | timestamptz not null | |
+| last_updated_at | timestamptz not null | |
+
+### `topic_items`
+PK (topic_id, item_id).
+
+### `topic_niches`
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| topic_id, niche_id | PK | |
+| relevance_score | numeric(3,2) not null | BR-303 |
+
+## AI — spec 005
+
+### `enrichments`
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| topic_id | uuid PK FK → topics | |
+| summary | text not null | |
+| content_angles | text[] not null | đúng 3 phần tử (BR-304) |
+| unverified_claims | boolean not null | |
+| prompt_version | text not null | BR-306 |
+| model | text not null | |
+| created_at | timestamptz | |
+
+## Gửi tin — spec 006
+
+### `creators`
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | uuid PK | |
+| name | text not null | |
+| telegram_chat_id | text unique not null | |
+| active | boolean default true | |
+| paused_reason | text null | ví dụ `bot_blocked` (BR-406) |
+
+### `subscriptions`
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| creator_id, niche_id | PK | |
+| instant_enabled | boolean default true | |
+| threshold_instant | smallint null | ghi đè riêng cho creator |
+
+### `deliveries`
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | uuid PK | |
+| creator_id | uuid FK | unique (creator_id, topic_id) — BR-401 |
+| topic_id | uuid FK | |
+| type | text not null | `instant` \| `digest` |
+| status | text not null | `pending` \| `sent` \| `failed` \| `skipped` |
+| attempts | smallint default 0 | |
+| telegram_message_id | text null | |
+| sent_at | timestamptz null | |
+| error | text null | |
+
+### `feedback`
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| delivery_id | uuid PK FK → deliveries | |
+| value | text not null | `up` \| `down` |
+| created_at | timestamptz | |
+
+## Chỉ mục quan trọng
+
+- `items (published_at desc)`, `items (last_seen_at)`
+- `item_metrics (item_id, captured_at desc)`
+- `quota_usage (source_type, quota_date)`, `quota_usage (quota_date, keyword)`
+- `topics (hot_level, last_updated_at desc)`
+- `deliveries (creator_id, sent_at desc)`
+
+## RLS
+
+Bật RLS cho tất cả bảng. Policy: chỉ người dùng đã đăng nhập và có trong danh sách quản trị (`app_settings.admins` hoặc bảng riêng ở spec 007) được đọc và ghi. Worker dùng `service_role`, bỏ qua RLS.
