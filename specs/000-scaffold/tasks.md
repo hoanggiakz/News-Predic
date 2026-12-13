@@ -112,7 +112,7 @@
 
 ## R7 — CI
 
-- [ ] **T9.1** `.github/workflows/ci.yml`: chạy khi có `pull_request` và khi `push` vào `main`; `concurrency` hủy lần chạy cũ; job `checks`: `pnpm/action-setup` → `setup-node` (`.nvmrc`, cache pnpm) → `pnpm install --frozen-lockfile` → lint → typecheck → test → `pnpm --filter web build`.
+- [x] **T9.1** `.github/workflows/ci.yml`: chạy khi có `pull_request` và khi `push` vào `main`; `concurrency` hủy lần chạy cũ; job `checks`: `pnpm/action-setup` → `setup-node` (`.nvmrc`, cache pnpm) → `pnpm install --frozen-lockfile` → lint → typecheck → test → `pnpm --filter web build`.
   - Commit: `ci: add ci workflow (spec 000)`
 - [ ] **T9.2** Job `secrets` dùng `gitleaks/gitleaks-action` với `fetch-depth: 0` (Q7).
   - Commit: `ci: add gitleaks secret scan (spec 000)`
