@@ -9,7 +9,7 @@
   "packageManager": "pnpm@12.29.0",
   "scripts": {
     "typecheck": "tsc --noEmit && pnpm -r --parallel typecheck",
-    "lint": "eslint --cache . && prettier --check . && depcruise packages --config .dependency-cruiser.cjs",
+    "lint": "eslint --cache . && prettier --check . && depcruise apps packages --config .dependency-cruiser.cjs",
     "test": "vitest run --coverage"
   },
   "devDependencies": {
