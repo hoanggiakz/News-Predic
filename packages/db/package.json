@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@htr/tsconfig": "workspace:*"
+    "@htr/tsconfig": "workspace:*",
+    "supabase": "^3.6.0"
   }
 }

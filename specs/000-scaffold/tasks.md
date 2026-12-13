@@ -31,6 +31,9 @@
 - [x] **T1.3** Khung 6 package `core`, `sources`, `ai`, `bot`, `db`, `config`: mỗi package có `package.json` (`@htr/<tên>`, `exports` trỏ vào `src/index.ts`, script `typecheck`), `tsconfig.json`, `src/index.ts` chỉ export hằng tên package. Script gốc `typecheck` = `pnpm -r --parallel typecheck`.
   - Kiểm tra: `pnpm typecheck` pass. Thêm tạm một lỗi kiểu vào một package thì fail, rồi bỏ đi.
   - Commit: `chore: scaffold workspace packages (spec 000)`
+- [x] **T1.4** *(bổ sung muộn: R1 mục 11 và plan 3.9 có yêu cầu nhưng lúc lập danh sách bị sót)* `packages/db`: cài Supabase CLI (`supabase@^3`, devDependency của `@htr/db`), chạy `supabase init`, thêm `supabase/migrations/.gitkeep`. Chưa tạo bảng. Thư mục `packages/db/supabase/` do CLI sinh và quản lý nên được thêm vào `.prettierignore`. Không bật local stack thử nghiệm mà CLI gợi ý.
+  - Kiểm tra: `pnpm exec supabase --version` in 3.6.0. lint, typecheck, test pass.
+  - Commit: `chore(db): init supabase cli (spec 000)`
 
 ## R3 — Lint và format
 
@@ -127,8 +130,9 @@
 
 ## R12 — Tài liệu và file gốc
 
-- [ ] **T11.1** `.env.example`: đủ 11 biến của R9, để trống, có comment. `README.md`: giới thiệu, yêu cầu môi trường (Node 26, pnpm 12), các bước chạy local, danh sách lệnh, link tới `docs/` và `AGENTS.md`.
+- [x] **T11.1** `.env.example`: đủ 11 biến của R9, để trống, có comment. `README.md`: giới thiệu, yêu cầu môi trường (Node 26, pnpm 12), các bước chạy local, danh sách lệnh, link tới `docs/` và `AGENTS.md`.
   - Kiểm tra: làm theo README từ một bản clone sạch trong thư mục tạm, chạy được trong 10 phút.
+  - Kết quả (2026-12-13): clone sạch → `pnpm install` → lint → typecheck → test → build web → `job:scan-trending` đều pass trong 107 giây (cài gói mất 75 giây).
   - Commit: `docs: add readme and env example (spec 000)`
 - [ ] **T11.2** `AGENTS.md` mục 4: đổi dòng "Pipeline thu thập" theo ADR-002 (đã chấp nhận); thêm `packages/tsconfig`, `packages/eslint-config` vào sơ đồ thư mục.
   - Commit: `docs: update agents stack for adr-002 (spec 000)`
