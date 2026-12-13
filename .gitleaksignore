@@ -1,0 +1,3 @@
+# Fake key added on purpose to prove the secret scan fails CI (spec 000, T9.3).
+# PR #2 merged it into main's history; history is never rewritten (AGENTS.md section 7).
+4a366d5547606a2fccf4a4c0430c790182cdabdf:gitleaks-probe.txt:generic-api-key:2

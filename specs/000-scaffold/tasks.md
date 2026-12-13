@@ -167,6 +167,9 @@ Người dùng giao agent tự chọn tên bảng RSS và nơi kiểm tra quota,
   - Kiểm tra: lint, typecheck, test pass. Thêm tạm `new Date()` và `Date.now()` vào `packages/core/src/index.ts` thì `pnpm lint` fail; `new Date('2026-01-01T00:00:00Z')` vẫn qua.
   - Kết quả (2026-12-13): thêm tạm `new Date()`, `Date.now()`, `Date()` thì ESLint báo 3 lỗi `no-restricted-syntax` và thoát mã 1; `new Date('2026-01-01T00:00:00Z')` không bị báo. Đã trả file về như cũ.
   - Commit: `chore(core): forbid reading the clock in core (spec 000)`
+- [x] **T12.5** `.gitleaksignore` ở gốc, ghi fingerprint `4a366d5547606a2fccf4a4c0430c790182cdabdf:gitleaks-probe.txt:generic-api-key:2` của khóa giả mà PR #2 đưa vào lịch sử `main` (người dùng yêu cầu). gitleaks-action tự đọc file này ở gốc repo.
+  - Kiểm tra: chưa kiểm tra được bằng chạy thật. CI trên PR và push chỉ quét commit mới nên không chạm tới `4a366d5`. Muốn kiểm tra thì chạy `gitleaks git` quét toàn bộ lịch sử: có file này thì không báo lỗi, bỏ file thì báo đúng 1 lỗi `generic-api-key`. Fingerprint dựng theo định dạng `<commit>:<file>:<rule-id>:<dòng>` của gitleaks.
+  - Commit: `ci: ignore fake gitleaks probe key in history (spec 000)`
 
 ## Nghiệm thu Spec 000 (rà ngày 2026-12-13)
 
@@ -207,10 +210,10 @@ Người dùng giao agent tự chọn tên bảng RSS và nơi kiểm tra quota,
   - Toàn bộ task của Spec 000, kể cả T9.3 và T10.2. Mọi tiêu chí trong bảng *Nghiệm thu Spec 000* đều đạt.
   - T12.1, T12.2: thêm `packages/format` theo bản sửa spec R1, R4 của người dùng.
   - T12.3, T12.4: chốt tên bảng `niche_rss_feeds`, nơi kiểm tra quota, rule cấm đọc đồng hồ trong core.
-- **Đang dở:** không có. Commit cập nhật tasks.md này nằm trên `feat/000-scaffold` (đã fast-forward theo `main`), cần một PR nữa để vào `main`.
+- **Đang dở:** không có. Commit T12.5 nằm trên `feat/000-scaffold` (đã fast-forward theo `main` sau PR #4), cần một PR nữa để vào `main`.
 - **Lưu ý kỹ thuật cho agent sau:**
   - Máy chưa có GitHub CLI. Repo public nên đọc được trạng thái PR và run qua `https://api.github.com/repos/hoanggiakz/News-Predic/...` không cần đăng nhập, nhưng tải log run, mở PR hay chạy `workflow_dispatch` thì cần người dùng làm.
-  - Lịch sử `main` có commit `4a366d5` chứa khóa giả `gitleaks-probe.txt` (PR #2 được merge). gitleaks trên PR và push chỉ quét các commit mới nên CI không bị ảnh hưởng; nếu sau này chạy gitleaks quét toàn bộ lịch sử thì sẽ gặp lại khóa này.
+  - Lịch sử `main` có commit `4a366d5` chứa khóa giả `gitleaks-probe.txt` (PR #2 được merge). gitleaks trên PR và push chỉ quét các commit mới nên CI không bị ảnh hưởng. `.gitleaksignore` (T12.5) bỏ qua khóa này khi quét toàn bộ lịch sử, nhưng fingerprint chưa được kiểm tra bằng chạy thật.
   - TypeScript ghim `~6.0.3`. Bản 7.x chưa dùng được vì `typescript-eslint` 8.75 và `eslint-config-next` 16.5.1 yêu cầu `<6.1.0`.
   - pnpm 12 dùng khóa `allowBuilds` trong `pnpm-workspace.yaml`. Gói có build script mà chưa khai báo thì `pnpm install` báo `ERR_PNPM_IGNORED_BUILDS`. Hiện chỉ cho phép `esbuild`; `sharp` và `unrs-resolver` để `false`.
   - `next dev` tự sinh `apps/web/AGENTS.md`. Đã tắt bằng `agentRules: false` và `experimental.agentUpgrade: false` trong `next.config.ts`. Đừng bật lại, AGENTS.md gốc là nguồn duy nhất.
@@ -228,5 +231,5 @@ Người dùng giao agent tự chọn tên bảng RSS và nơi kiểm tra quota,
   - ~~Nơi kiểm tra quota~~: core kiểm tra lúc chạy, config ước tính ngân sách khi nạp cấu hình (T12.3).
   - ~~Rule lint cấm lấy giờ hiện tại trong core~~: đã thêm (T12.4).
 - **Câu hỏi cho người dùng:**
-  - Mở PR `feat/000-scaffold` → `main` cho commit ghi kết quả T9.3, T10.2.
-  - Có muốn thêm `.gitleaksignore` ghi fingerprint của khóa giả trong `4a366d5`, để một lần quét toàn bộ lịch sử sau này không báo nhầm không?
+  - Mở PR `feat/000-scaffold` → `main` cho commit T12.5.
+  - Có cho phép chạy gitleaks trên máy (bản binary chính thức hoặc image Docker) để kiểm tra fingerprint trong `.gitleaksignore` không?
