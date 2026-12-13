@@ -96,8 +96,8 @@
 - [x] **T7.2** Đọc hướng dẫn hiện hành của shadcn/ui, rồi chạy `shadcn@4.24.1 init --defaults` (preset `base-nova`, dùng Base UI); bản này tự tạo `button` nên không cần `shadcn add button`. Giữ token mặc định; thêm comment ở khối `@theme` trỏ tới `docs/design/tokens.md`. Bước "Updating fonts" của shadcn không sửa được `layout.tsx`, nên đổi tay biến font Geist thành `--font-sans`.
   - Kiểm tra: build, lint, typecheck pass, kể cả với `exactOptionalPropertyTypes`.
   - Commit: `feat(web): init shadcn/ui with button (spec 000)`
-- [ ] **T7.3** `lib/messages/vi.ts` chứa tên dự án và "Đang xây dựng". `app/page.tsx` chỉ đọc chuỗi từ file này. Script gốc `dev`.
-  - Kiểm tra: `pnpm dev` hiện đúng trang; xem ở độ rộng 375px.
+- [x] **T7.3** `lib/messages/vi.ts` chứa tên dự án và "Đang xây dựng". `app/page.tsx` và metadata của `layout.tsx` chỉ đọc chuỗi từ file này; `<html lang="vi">`. Bỏ các SVG mẫu không còn dùng. Script gốc `dev`.
+  - Kiểm tra: HTML prerender của `/` có `lang="vi"`, tiêu đề và "Đang xây dựng". Kiểm tra trên trình duyệt ở 375px làm bằng Playwright ở T7.4.
   - Commit: `feat(web): add placeholder home page (spec 000)`
 - [ ] **T7.4** Playwright: `playwright.config.ts` (Chromium, `webServer` chạy `next dev`), `e2e/home.spec.ts` kiểm tra trang chủ hiện tên dự án; thư mục `e2e` loại khỏi Vitest. Script `test:e2e` ở `apps/web` và ở gốc. Cài `@playwright/test` và trình duyệt Chromium.
   - Kiểm tra: `pnpm test:e2e` pass trên máy; `pnpm test` không chạy file e2e.
