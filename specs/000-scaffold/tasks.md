@@ -99,7 +99,7 @@
 - [x] **T7.3** `lib/messages/vi.ts` chứa tên dự án và "Đang xây dựng". `app/page.tsx` và metadata của `layout.tsx` chỉ đọc chuỗi từ file này; `<html lang="vi">`. Bỏ các SVG mẫu không còn dùng. Script gốc `dev`.
   - Kiểm tra: HTML prerender của `/` có `lang="vi"`, tiêu đề và "Đang xây dựng". Kiểm tra trên trình duyệt ở 375px làm bằng Playwright ở T7.4.
   - Commit: `feat(web): add placeholder home page (spec 000)`
-- [ ] **T7.4** Playwright: `playwright.config.ts` (Chromium, `webServer` chạy `next dev`), `e2e/home.spec.ts` kiểm tra trang chủ hiện tên dự án; thư mục `e2e` loại khỏi Vitest. Script `test:e2e` ở `apps/web` và ở gốc. Cài `@playwright/test` và trình duyệt Chromium.
+- [x] **T7.4** Playwright: `playwright.config.ts` (Chromium, 2 project `desktop` và `mobile-375`, `webServer` chạy `next dev`), `e2e/home.spec.ts` kiểm tra trang chủ hiện tên dự án và không cuộn ngang ở 375px; thư mục `e2e` loại khỏi Vitest qua `apps/web/vitest.config.ts`. Script `test:e2e` ở `apps/web` và ở gốc. Cài `@playwright/test` và trình duyệt Chromium. `next dev` tự ghi `apps/web/AGENTS.md`, nên đặt `agentRules: false` và `experimental.agentUpgrade: false` trong `next.config.ts` để giữ AGENTS.md gốc là nguồn duy nhất.
   - Kiểm tra: `pnpm test:e2e` pass trên máy; `pnpm test` không chạy file e2e.
   - Commit: `test(web): add playwright smoke test (spec 000)`
 

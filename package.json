@@ -11,7 +11,8 @@
     "dev": "pnpm --filter web dev",
     "typecheck": "tsc --noEmit && pnpm -r --parallel typecheck",
     "lint": "eslint --cache . && prettier --check . && depcruise apps packages --config .dependency-cruiser.cjs",
-    "test": "vitest run --coverage"
+    "test": "vitest run --coverage",
+    "test:e2e": "pnpm --filter web test:e2e"
   },
   "devDependencies": {
     "@htr/eslint-config": "workspace:*",
