@@ -11,7 +11,9 @@
     "typecheck": "pnpm -r --parallel typecheck"
   },
   "devDependencies": {
+    "@htr/eslint-config": "workspace:*",
     "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
     "typescript": "~6.0.3"
   }
 }
