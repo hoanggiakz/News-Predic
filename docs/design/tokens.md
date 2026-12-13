@@ -122,4 +122,11 @@ Nội dung tối đa 1280px, căn giữa.
 | Thời gian đầy đủ | `dd/MM/yyyy HH:mm`, giờ Việt Nam | `13/12/2026 08:07` |
 | Tốc độ | Số compact + `/giờ` | `40 N lượt xem/giờ` |
 
-Tất cả hàm định dạng đặt trong một module dùng chung (`apps/web/lib/format.ts` và dùng lại cho `packages/bot`), không tự định dạng trong component.
+Tất cả hàm định dạng nằm trong package **`@htr/format`** (`packages/format`), dùng chung cho `apps/web` và `packages/bot`. Không tự định dạng trong component hay trong code gửi tin.
+
+Quy tắc của `packages/format`:
+- Hàm thuần, **không import package nội bộ nào** và không có dependency ngoài (chỉ dùng `Intl` có sẵn).
+- Hàm phụ thuộc thời gian nhận `now: Date` làm tham số (ví dụ `formatRelativeTime(date, now)`).
+- Múi giờ hiển thị truyền vào hoặc mặc định `Asia/Ho_Chi_Minh` (BR-504).
+- **Định dạng số rút gọn tự viết** (`120 N`, `1,2 Tr`) thay vì dựa vào `notation: 'compact'` của `Intl`, vì kết quả của `Intl` có thể khác nhau giữa Node và trình duyệt, gây lệch nội dung giữa server và client (hydration mismatch) và làm test không ổn định.
+- Trong `apps/web`, ưu tiên định dạng ở Server Component. Thời gian tương đối hiển thị ở client thì truyền `now` từ server xuống.

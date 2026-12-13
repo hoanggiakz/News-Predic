@@ -139,6 +139,16 @@
 - [x] **T11.3** Rà lại toàn bộ tiêu chí nghiệm thu ở spec mục 5, đánh dấu từng mục. Viết ghi chú bàn giao cuối phiên.
   - Spec đã duyệt nên không đánh dấu trực tiếp trong `spec.md`. Kết quả rà soát ghi ở bảng *Nghiệm thu Spec 000* dưới đây.
 
+## Bổ sung `packages/format` (người dùng sửa spec R1, R4 ngày 2026-12-13)
+
+Người dùng chốt vấn đề ngoài phạm vi về vị trí `format.ts`: module định dạng dùng chung là package `@htr/format`. Người dùng đã sửa AGENTS.md, Spec 000 (R1, R4), `docs/architecture/overview.md`, `docs/design/tokens.md` và xác nhận Spec 000 vẫn ở trạng thái đã duyệt.
+
+- [x] **T12.1** Đưa bản sửa của người dùng vào repo: chép `overview.md`, `spec.md`, `tokens.md` từ thư mục gốc vào đúng vị trí rồi xóa bản ở gốc; giữ dòng trạng thái spec là "Đã duyệt (2026-12-13)". AGENTS.md giữ phần `packages/format` mới và khôi phục 3 dòng của T11.2 (dòng pipeline theo ADR-002, `packages/tsconfig`, `packages/eslint-config`) do bản sửa dựa trên AGENTS.md cũ.
+  - Commit: `docs: add packages/format to architecture docs (spec 000)`
+- [ ] **T12.2** Khung `packages/format` (`@htr/format`) giống các package ở T1.3: `package.json` không có `dependencies`, `tsconfig.json`, `src/index.ts` chỉ export hằng tên package, `src/index.test.ts`. Rule dependency-cruiser `format-no-dependencies`: mã nguồn của `packages/format` (trừ file test) chỉ được import file trong chính nó, nên mọi package nội bộ, gói npm hay module Node đều bị chặn (R4).
+  - Kiểm tra: lint, typecheck, test pass. Thêm tạm import `@htr/core` và import `zod` vào `packages/format/src/index.ts` thì `pnpm lint` fail, rồi bỏ đi.
+  - Commit: `chore(format): scaffold format package (spec 000)`
+
 ## Nghiệm thu Spec 000 (rà ngày 2026-12-13)
 
 | Tiêu chí (spec mục 5) | Trạng thái | Bằng chứng |

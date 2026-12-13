@@ -42,6 +42,7 @@
 | `bot` | Định dạng tin nhắn, gửi Telegram, xử lý callback | Tính điểm, truy vấn nguồn |
 | `db` | Schema, migration, hàm truy vấn có kiểu | Chứa business rule |
 | `config` | Validate env và cấu hình ngách | Logic nghiệp vụ |
+| `format` | Định dạng số, ngày giờ để hiển thị (web, bot) | Import package nội bộ, quyết định nghiệp vụ (ví dụ có gửi tin hay không) |
 | `apps/worker` | Điều phối job: gọi các package theo thứ tự, ghi log | Chứa business rule (phải nằm trong `core`) |
 | `apps/web` | Giao diện, route handler | Chứa business rule |
 
