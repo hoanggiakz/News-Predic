@@ -158,8 +158,9 @@ Người dùng giao agent tự chọn tên bảng RSS và nơi kiểm tra quota,
   - Tên bảng RSS là `niche_rss_feeds`, vì `docs/architecture/data-model.md` và Spec 001 (đã duyệt) đều dùng tên này. Sửa sơ đồ ở PRD mục 7 (`docs/product/prd-mvp.md`, người dùng cho phép).
   - Kiểm tra quota chia hai lớp, ghi vào bảng package ở `docs/architecture/overview.md`: `packages/core` kiểm tra lúc chạy (`getQuotaDate`, `canSpend`, `canSearchKeyword`, đúng Spec 001); `packages/config` chỉ ước tính ngân sách quota của từ khóa `high` khi nạp cấu hình ngách (BR-103, Spec 000 R9).
   - Commit: `docs: settle rss table name and quota check placement (spec 000)`
-- [ ] **T12.4** ESLint cho `packages/core/**`: `no-restricted-syntax` cấm `new Date()` không tham số và `Date.now()` (AGENTS.md mục 5). Vẫn cho phép `new Date(value)` để dựng ngày từ dữ liệu.
+- [x] **T12.4** ESLint cho `packages/core/**`: `no-restricted-syntax` cấm `new Date()` không tham số, `Date()` và `Date.now()` (AGENTS.md mục 5). Vẫn cho phép `new Date(value)` để dựng ngày từ dữ liệu.
   - Kiểm tra: lint, typecheck, test pass. Thêm tạm `new Date()` và `Date.now()` vào `packages/core/src/index.ts` thì `pnpm lint` fail; `new Date('2026-01-01T00:00:00Z')` vẫn qua.
+  - Kết quả (2026-12-13): thêm tạm `new Date()`, `Date.now()`, `Date()` thì ESLint báo 3 lỗi `no-restricted-syntax` và thoát mã 1; `new Date('2026-01-01T00:00:00Z')` không bị báo. Đã trả file về như cũ.
   - Commit: `chore(core): forbid reading the clock in core (spec 000)`
 
 ## Nghiệm thu Spec 000 (rà ngày 2026-12-13)

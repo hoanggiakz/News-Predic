@@ -131,6 +131,19 @@ export function createConfig({ rootDir, nextApps = [] }) {
             message: 'packages/core must not do network I/O.',
           })),
         ],
+        // Core functions take `now: Date` as a parameter (AGENTS.md section 5) so tests pin the time.
+        // `new Date(value)` stays allowed: it builds a date from data, not from the clock.
+        'no-restricted-syntax': [
+          'error',
+          ...[
+            "NewExpression[callee.name='Date'][arguments.length=0]",
+            "CallExpression[callee.type='Identifier'][callee.name='Date']",
+            "CallExpression[callee.object.name='Date'][callee.property.name='now']",
+          ].map((selector) => ({
+            selector,
+            message: 'packages/core must not read the clock; take `now: Date` as a parameter.',
+          })),
+        ],
       },
     },
     prettier,
