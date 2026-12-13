@@ -1,0 +1,2 @@
+# Fake credential to verify that gitleaks fails CI (spec 000, T9.3). Not a real key.
+API_KEY="q7Vt2mXr9LpZ4wKs8NbY3cHd6FjGe1Ua"
