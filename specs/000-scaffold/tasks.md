@@ -55,8 +55,17 @@
 - [x] **T4.2** `.dependency-cruiser.cjs`: `no-circular`, `packages/**` không import `apps/**`, `packages/core/**` không import package workspace khác và các module mạng/DB. Thêm vào script `lint`. Cài `dependency-cruiser`.
   - Kiểm tra: `pnpm lint` pass.
   - Commit: `chore: add dependency-cruiser boundary rules (spec 000)`
-- [ ] **T4.3** Thử vi phạm trên nhánh tạm `tmp/guardrail-check` (không merge): import `@supabase/supabase-js` vào core; gọi `fetch` trong core; một package import từ `apps/`; tạo phụ thuộc vòng giữa hai package. Mỗi trường hợp `pnpm lint` phải fail. Ghi kết quả vào ghi chú bàn giao, xóa nhánh tạm.
+- [x] **T4.3** Thử vi phạm trên nhánh tạm `tmp/guardrail-check` (không merge): import `@supabase/supabase-js` vào core; gọi `fetch` trong core; một package import từ `apps/`; tạo phụ thuộc vòng giữa hai package. Mỗi trường hợp `pnpm lint` phải fail. Ghi kết quả vào ghi chú bàn giao, xóa nhánh tạm.
   - Không có commit trên nhánh chính.
+  - Kết quả (2026-12-13), mọi trường hợp `pnpm lint` đều thoát mã 1:
+
+    | Vi phạm | Tầng chặn |
+    |---|---|
+    | `const x: any = 1` | ESLint `no-explicit-any` |
+    | import `@supabase/supabase-js` vào core | ESLint `no-restricted-imports` (dependency-cruiser `core-not-to-network-or-db` cũng chặn, đã thử ở T4.2) |
+    | gọi `fetch` trong core | ESLint `no-restricted-globals` |
+    | `packages/sources` import từ `apps/` | dependency-cruiser `packages-not-to-apps` |
+    | vòng `packages/config` ↔ `packages/db` | dependency-cruiser `no-circular` |
 
 ## R9 — `packages/config`
 
