@@ -150,6 +150,18 @@ Người dùng chốt vấn đề ngoài phạm vi về vị trí `format.ts`: m
   - Kết quả (2026-12-13): lint (51 module), typecheck, test (10 file, 50 test) pass. Thêm tạm `@htr/core`, `zod`, `node:fs` thì dependency-cruiser báo 3 lỗi `format-no-dependencies` và `pnpm lint` thoát mã 3; đã trả file về như cũ.
   - Commit: `chore(format): scaffold format package (spec 000)`
 
+## Chốt các vấn đề ngoài phạm vi còn lại (2026-12-13)
+
+Người dùng giao agent tự chọn tên bảng RSS và nơi kiểm tra quota, và yêu cầu thêm rule lint cấm lấy giờ hiện tại trong core.
+
+- [x] **T12.3** Thống nhất tài liệu:
+  - Tên bảng RSS là `niche_rss_feeds`, vì `docs/architecture/data-model.md` và Spec 001 (đã duyệt) đều dùng tên này. Sửa sơ đồ ở PRD mục 7 (`docs/product/prd-mvp.md`, người dùng cho phép).
+  - Kiểm tra quota chia hai lớp, ghi vào bảng package ở `docs/architecture/overview.md`: `packages/core` kiểm tra lúc chạy (`getQuotaDate`, `canSpend`, `canSearchKeyword`, đúng Spec 001); `packages/config` chỉ ước tính ngân sách quota của từ khóa `high` khi nạp cấu hình ngách (BR-103, Spec 000 R9).
+  - Commit: `docs: settle rss table name and quota check placement (spec 000)`
+- [ ] **T12.4** ESLint cho `packages/core/**`: `no-restricted-syntax` cấm `new Date()` không tham số và `Date.now()` (AGENTS.md mục 5). Vẫn cho phép `new Date(value)` để dựng ngày từ dữ liệu.
+  - Kiểm tra: lint, typecheck, test pass. Thêm tạm `new Date()` và `Date.now()` vào `packages/core/src/index.ts` thì `pnpm lint` fail; `new Date('2026-01-01T00:00:00Z')` vẫn qua.
+  - Commit: `chore(core): forbid reading the clock in core (spec 000)`
+
 ## Nghiệm thu Spec 000 (rà ngày 2026-12-13)
 
 | Tiêu chí (spec mục 5) | Trạng thái | Bằng chứng |
@@ -205,9 +217,8 @@ Người dùng chốt vấn đề ngoài phạm vi về vị trí `format.ts`: m
   - `packages/format` chỉ có rule dependency-cruiser, chưa có rule ESLint riêng như `packages/core`.
 - **Vấn đề phát hiện ngoài phạm vi:**
   - ~~Vị trí module định dạng dùng chung (`apps/web/lib/format.ts`)~~: người dùng đã chốt là `packages/format` (T12.1, T12.2).
-  - Tên bảng nguồn RSS không thống nhất: PRD mục 7 gọi là `niche_sources`, `docs/architecture/data-model.md` gọi là `niche_rss_feeds`. Cần thống nhất trước Spec 001.
-  - `docs/architecture/overview.md` giao việc "kiểm tra quota" cho `packages/core`, còn Spec 000 đặt kiểm tra ngân sách quota của file seed ở `packages/config`. Spec 000 vẫn làm theo spec; Spec 001 cần lưu ý khi viết `canSpend`/`canSearchKeyword` trong core.
-  - Rule lint cấm `new Date()` trong `packages/core` (AGENTS.md mục 5) chưa có trong spec nào.
+  - ~~Tên bảng nguồn RSS không thống nhất~~: chốt `niche_rss_feeds` (T12.3).
+  - ~~Nơi kiểm tra quota~~: core kiểm tra lúc chạy, config ước tính ngân sách khi nạp cấu hình (T12.3).
+  - ~~Rule lint cấm lấy giờ hiện tại trong core~~: đã thêm (T12.4).
 - **Câu hỏi cho người dùng:**
   - Mở 2 PR của T9.3 (xem *Đang dở*).
-  - Ba vấn đề ngoài phạm vi còn lại (tên bảng RSS, nơi kiểm tra quota, rule cấm `new Date()` trong core) cần quyết định trước Spec 001.
