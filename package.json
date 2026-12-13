@@ -12,14 +12,19 @@
     "typecheck": "tsc --noEmit && pnpm -r --parallel typecheck",
     "lint": "eslint --cache . && prettier --check . && depcruise apps packages --config .dependency-cruiser.cjs",
     "test": "vitest run --coverage",
-    "test:e2e": "pnpm --filter web test:e2e"
+    "test:e2e": "pnpm --filter web test:e2e",
+    "prepare": "husky"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@htr/eslint-config": "workspace:*",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "dependency-cruiser": "^18.9.1",
     "eslint": "^10.17.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"

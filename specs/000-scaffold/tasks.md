@@ -105,8 +105,9 @@
 
 ## R6 — Git hooks
 
-- [ ] **T8.1** Husky v9: `pre-commit` → `lint-staged` (ESLint `--fix` + Prettier); `commit-msg` → commitlint; `pre-push` → `pnpm typecheck && pnpm test`. Tạo `commitlint.config.ts` (`config-conventional`, `scope-enum` mức cảnh báo) và `.lintstagedrc.json`. Cài `husky`, `lint-staged`, `@commitlint/cli`, `@commitlint/config-conventional`.
+- [x] **T8.1** Husky v9: `pre-commit` → `lint-staged` (ESLint `--fix` + Prettier); `commit-msg` → commitlint; `pre-push` → `pnpm typecheck && pnpm test`. Tạo `commitlint.config.js` (`config-conventional`, `scope-enum` mức cảnh báo; dùng `.js` để không cần thêm `@commitlint/types`) và `.lintstagedrc.json`. Cài `husky`, `lint-staged`, `@commitlint/cli`, `@commitlint/config-conventional`.
   - Kiểm tra: commit message `update stuff` bị chặn; commit hợp lệ qua được; file sai format được sửa khi commit. Ghi kết quả vào ghi chú bàn giao.
+  - Kết quả (2026-12-13, nhánh tạm `tmp/hook-check`, đã xóa): `update stuff` bị chặn (`subject-empty`, `type-empty`); file `export const   y = "a"` được commit thành `export const y = 'a';`; file có `any` làm commit bị hủy và khôi phục trạng thái; scope lạ `chore(foo)` chỉ cảnh báo; `pre-push` chạy typecheck và 49 test, thoát 0.
   - Commit: `chore: add git hooks and commitlint (spec 000)` (commit này đi qua hook thật)
 
 ## R7 — CI
