@@ -134,7 +134,7 @@
   - Kiểm tra: làm theo README từ một bản clone sạch trong thư mục tạm, chạy được trong 10 phút.
   - Kết quả (2026-12-13): clone sạch → `pnpm install` → lint → typecheck → test → build web → `job:scan-trending` đều pass trong 107 giây (cài gói mất 75 giây).
   - Commit: `docs: add readme and env example (spec 000)`
-- [ ] **T11.2** `AGENTS.md` mục 4: đổi dòng "Pipeline thu thập" theo ADR-002 (đã chấp nhận); thêm `packages/tsconfig`, `packages/eslint-config` vào sơ đồ thư mục.
+- [x] **T11.2** `AGENTS.md` mục 4: đổi dòng "Pipeline thu thập" theo ADR-002 (đã chấp nhận); thêm `packages/tsconfig`, `packages/eslint-config` vào sơ đồ thư mục.
   - Commit: `docs: update agents stack for adr-002 (spec 000)`
 - [ ] **T11.3** Rà lại toàn bộ tiêu chí nghiệm thu ở spec mục 5, đánh dấu từng mục. Viết ghi chú bàn giao cuối phiên.
 
