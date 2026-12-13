@@ -12,14 +12,14 @@
 
 ## Bước 0 — Tiền đề
 
-- [ ] **T0.1** `git init` với nhánh mặc định `main`, thêm remote `origin` (Q6). Tạo commit khởi đầu chỉ chứa tài liệu hiện có (`AGENTS.md`, `CLAUDE.md`, `docs/`, `specs/`, `config/seed/`) (Q2).
+- [x] **T0.1** `git init` với nhánh mặc định `main`, thêm remote `origin` (Q6). Tạo commit khởi đầu chỉ chứa tài liệu hiện có (`AGENTS.md`, `CLAUDE.md`, `docs/`, `specs/`, `config/seed/`) (Q2). Đã đưa luôn `.gitattributes` (Q8) vào commit này vì git hệ thống đặt `core.autocrlf=true`.
   - Kiểm tra: `git log` có đúng 1 commit; `git remote -v` đúng URL.
   - Commit: `docs: import initial project docs`
-- [ ] **T0.2** Tạo nhánh `feat/000-scaffold` từ `main`. Từ đây mọi commit nằm trên nhánh này.
+- [x] **T0.2** Tạo nhánh `feat/000-scaffold` từ `main`. Từ đây mọi commit nằm trên nhánh này.
 
 ## R1 + R2 — Monorepo và TypeScript
 
-- [ ] **T1.1** File gốc của workspace:
+- [x] **T1.1** File gốc của workspace:
   - `package.json`: `private`, `engines.node: ">=26"`, `packageManager: "pnpm@12.29.0"`
   - `pnpm-workspace.yaml`: `apps/*`, `packages/*`, danh sách gói được phép chạy build script (kiểm tra tên khóa theo tài liệu pnpm 12)
   - `.nvmrc` (`26`), `.editorconfig` (UTF-8, LF, 2 dấu cách), `.gitignore` (theo R12), `.gitattributes` (`* text=auto eol=lf`, Q8)

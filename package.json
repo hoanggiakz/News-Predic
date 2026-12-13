@@ -1,0 +1,11 @@
+{
+  "name": "hot-topic-radar",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {}
+}
