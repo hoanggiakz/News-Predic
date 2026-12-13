@@ -1,13 +1,32 @@
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier/flat';
+import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
+const NEXT_SOURCE_FILES = '**/*.{js,jsx,mjs,ts,tsx,mts,cts}';
+
+/**
+ * Scopes eslint-config-next to one app directory. Its own global ignores are dropped because the
+ * shared ignores already cover build output.
+ * @param {string} appDir e.g. 'apps/web'
+ */
+function scopeNextConfig(appDir) {
+  return nextCoreWebVitals
+    .filter((config) => !(config.ignores && Object.keys(config).length === 1))
+    .map((config) => ({
+      ...config,
+      files: (config.files ?? [NEXT_SOURCE_FILES]).map((glob) => `${appDir}/${glob}`),
+      settings: { ...config.settings, next: { rootDir: appDir } },
+    }));
+}
+
 /**
  * Shared flat config for the whole monorepo.
- * @param {{ rootDir: string }} options rootDir anchors the TypeScript project service.
+ * @param {{ rootDir: string, nextApps?: string[] }} options rootDir anchors the TypeScript
+ *   project service; nextApps lists Next.js app directories that get eslint-config-next.
  */
-export function createConfig({ rootDir }) {
+export function createConfig({ rootDir, nextApps = [] }) {
   return defineConfig(
     globalIgnores([
       '**/.next/',
@@ -19,6 +38,8 @@ export function createConfig({ rootDir }) {
       // Local runtime files a VS Code extension writes; git-ignored and not project code.
       '.github/modernize/',
     ]),
+    // Next's parser settings come first so the type-aware TypeScript setup below overrides them.
+    ...nextApps.flatMap(scopeNextConfig),
     js.configs.recommended,
     tseslint.configs.recommendedTypeChecked,
     {

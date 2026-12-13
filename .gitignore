@@ -4,6 +4,10 @@ node_modules/
 # Secrets (BR-503): only .env.example is committed
 .env*
 !.env.example
+*.pem
+
+# Deployment
+.vercel/
 
 # Build output
 .next/

@@ -90,7 +90,7 @@
 
 ## R10 — `apps/web`
 
-- [ ] **T7.1** Đọc hướng dẫn hiện hành của Next.js, rồi khởi tạo `apps/web` bằng `create-next-app` (App Router, TS, Tailwind, ESLint, không `src/`). Đổi tên thành `@htr/web`, kế thừa `nextjs.json` và eslint-config dùng chung (kèm `eslint-config-next`, Q5).
+- [x] **T7.1** Đọc hướng dẫn hiện hành của Next.js, rồi khởi tạo `apps/web` bằng `create-next-app@16.5.1` (App Router, TS, Tailwind, ESLint, không `src/`, tắt `--agents-md` để không có AGENTS.md thứ hai). Đổi tên thành `@htr/web`, kế thừa `packages/tsconfig/nextjs.json` (tạo ở task này) và eslint-config dùng chung. `eslint-config-next/core-web-vitals` nằm trong `@htr/eslint-config` và chỉ áp cho `apps/web` (Q5). Bỏ `README.md`, `.gitignore`, `pnpm-workspace.yaml`, `eslint.config.mjs` mẫu của web; `allowBuilds` gộp lên `pnpm-workspace.yaml` gốc (thêm `esbuild: true` cho `tsx`).
   - Kiểm tra: `pnpm --filter web build`, `pnpm lint`, `pnpm typecheck` pass.
   - Commit: `feat(web): init next.js app (spec 000)`
 - [ ] **T7.2** Đọc hướng dẫn hiện hành của shadcn/ui, rồi chạy `shadcn init` và `shadcn add button`. Giữ token mặc định; thêm comment ở khối `@theme` trỏ tới `docs/design/tokens.md`.
