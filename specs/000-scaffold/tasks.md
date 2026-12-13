@@ -69,7 +69,7 @@
 
 ## R9 — `packages/config`
 
-- [ ] **T5.1** `src/env.ts`: registry 11 biến của R9 (schema, app dùng, `required` đều là `false`), `loadEnv(app, source, options?)`, thông báo lỗi dựng từ `issue.path` và không bao giờ chứa giá trị (BR-503). `APP_TIMEZONE` mặc định `Asia/Ho_Chi_Minh`, kiểm tra bằng `Intl`. Cài `zod`.
+- [x] **T5.1** `src/env.ts`: registry 11 biến của R9 (schema, app dùng, `required` đều là `false`), `loadEnv(app, source, options?)`, thông báo lỗi dựng từ `issue.path` và không bao giờ chứa giá trị (BR-503). `APP_TIMEZONE` mặc định `Asia/Ho_Chi_Minh`, kiểm tra bằng `Intl`. Cài `zod`.
   - Test: mỗi app chỉ nhận biến của mình; mặc định timezone; timezone sai → lỗi; `BR-503: thông báo thiếu biến bắt buộc chứa tên biến và không chứa giá trị của biến nào`.
   - Commit: `feat(config): add env schema (spec 000, BR-503)`
 - [ ] **T5.2** `src/niche-config.ts`: `nicheSchema`, `nicheConfigSchema` (không import `node:fs`), các hằng có tên (Q3), các kiểm tra `superRefine` có comment mã BR.

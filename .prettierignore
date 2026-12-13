@@ -12,3 +12,6 @@ pnpm-lock.yaml
 **/playwright-report/
 **/test-results/
 **/next-env.d.ts
+
+# Local runtime files a VS Code extension writes; git-ignored and not project code
+.github/modernize/

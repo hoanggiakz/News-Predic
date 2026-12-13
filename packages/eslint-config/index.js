@@ -16,6 +16,8 @@ export function createConfig({ rootDir }) {
       '**/playwright-report/',
       '**/test-results/',
       '**/next-env.d.ts',
+      // Local runtime files a VS Code extension writes; git-ignored and not project code.
+      '.github/modernize/',
     ]),
     js.configs.recommended,
     tseslint.configs.recommendedTypeChecked,
