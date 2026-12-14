@@ -1,7 +1,8 @@
 name: Database migration
 
-# Manual only: changing the schema of the shared Supabase project is a deliberate act, never a side
-# effect of a push or a merge. There is deliberately no push, pull_request or schedule trigger.
+# Spec 000 R8b. Manual only: changing the schema of the shared Supabase project is a deliberate act,
+# never a side effect of a push or a merge. There is deliberately no push, pull_request or schedule
+# trigger, and ci.yml never connects to the database.
 on:
   workflow_dispatch:
 
@@ -16,16 +17,17 @@ concurrency:
 jobs:
   migrate:
     name: Push migrations
-    # Only main holds reviewed migrations. From any other branch the job is skipped and the database
-    # is never touched.
+    # Only main holds reviewed migrations. First of two gates (R8b): from any other branch the job is
+    # skipped and the database is never touched.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Secrets live in this environment; its protection rules (reviewers, deployment branch main) are
-    # set in the repository settings and apply before any step runs.
+    # Second gate (R8b), set in the repository settings: the environment allows only the main branch
+    # and requires a reviewer before the job starts. The three admin variables (R9b) are secrets of
+    # this environment, not repository secrets, so other workflows and pull requests cannot read them.
     environment: production
     # with-env.mjs prefers variables already in the environment, so no .env.local is needed here.
-    # BR-503: values come only from secrets and are never echoed.
+    # BR-503: values come only from secrets and are never echoed. The CLI's --debug stays off.
     env:
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -45,7 +47,7 @@ jobs:
 
       # Links the project, then lists the migrations a push would apply without applying them. Fails
       # here, before any change, on a bad credential or a migration history that does not match.
-      - name: Dry run
+      - name: Link project and dry run
         run: pnpm --filter @htr/db exec node scripts/with-env.mjs db push --dry-run
 
       - name: Push migrations
