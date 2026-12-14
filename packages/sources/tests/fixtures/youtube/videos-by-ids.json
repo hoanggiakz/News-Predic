@@ -1,0 +1,79 @@
+{
+  "kind": "youtube#videoListResponse",
+  "etag": "fixture-etag-ids",
+  "items": [
+    {
+      "kind": "youtube#video",
+      "etag": "fixture-etag-sv1",
+      "id": "searchVid01",
+      "snippet": {
+        "publishedAt": "2026-12-12T08:00:00Z",
+        "channelId": "UCfixtureChannel00000006",
+        "title": "Xe điện giá rẻ đáng mua nhất",
+        "description": "Tổng hợp các mẫu xe điện giá dưới 300 triệu.",
+        "thumbnails": {
+          "high": { "url": "https://i.ytimg.com/vi/searchVid01/hqdefault.jpg", "width": 480, "height": 360 }
+        },
+        "channelTitle": "Kênh Xe Thử Nghiệm 2",
+        "categoryId": "2",
+        "liveBroadcastContent": "none",
+        "defaultAudioLanguage": "vi"
+      },
+      "contentDetails": { "duration": "PT9M41S" },
+      "statistics": {
+        "viewCount": "88200",
+        "likeCount": "1900",
+        "favoriteCount": "0",
+        "commentCount": "305"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "fixture-etag-sv2",
+      "id": "searchVid02",
+      "snippet": {
+        "publishedAt": "2026-12-11T14:20:00Z",
+        "channelId": "UCfixtureChannel00000007",
+        "title": "So sánh 3 mẫu xe điện",
+        "description": "",
+        "thumbnails": {
+          "high": { "url": "https://i.ytimg.com/vi/searchVid02/hqdefault.jpg", "width": 480, "height": 360 }
+        },
+        "channelTitle": "Kênh Xe Thử Nghiệm 3",
+        "categoryId": "2",
+        "liveBroadcastContent": "none"
+      },
+      "contentDetails": { "duration": "PT21M3S" },
+      "statistics": {
+        "viewCount": "51000",
+        "favoriteCount": "0",
+        "commentCount": "97"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "fixture-etag-sv3",
+      "id": "searchVid03",
+      "snippet": {
+        "publishedAt": "2026-12-10T09:45:00Z",
+        "channelId": "UCfixtureChannel00000008",
+        "title": "Chi phí sạc xe điện mỗi tháng",
+        "description": "Tính toán chi phí thực tế.",
+        "thumbnails": {
+          "high": { "url": "https://i.ytimg.com/vi/searchVid03/hqdefault.jpg", "width": 480, "height": 360 }
+        },
+        "channelTitle": "Kênh Xe Thử Nghiệm 4",
+        "categoryId": "2",
+        "liveBroadcastContent": "none"
+      },
+      "contentDetails": { "duration": "PT6M" },
+      "statistics": {
+        "viewCount": "12500",
+        "likeCount": "300",
+        "favoriteCount": "0",
+        "commentCount": "41"
+      }
+    }
+  ],
+  "pageInfo": { "totalResults": 3, "resultsPerPage": 3 }
+}

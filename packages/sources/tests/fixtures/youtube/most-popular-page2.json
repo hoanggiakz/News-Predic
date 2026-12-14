@@ -1,0 +1,57 @@
+{
+  "kind": "youtube#videoListResponse",
+  "etag": "fixture-etag-mp2",
+  "prevPageToken": "CAMQAQ",
+  "items": [
+    {
+      "kind": "youtube#video",
+      "etag": "fixture-etag-v4",
+      "id": "fixtureVid4",
+      "snippet": {
+        "publishedAt": "2026-12-12T11:00:00Z",
+        "channelId": "UCfixtureChannel00000004",
+        "title": "Mẹo chăm sóc da mùa đông",
+        "description": "Các bước skincare buổi tối cho da khô.",
+        "thumbnails": {
+          "high": { "url": "https://i.ytimg.com/vi/fixtureVid4/hqdefault.jpg", "width": 480, "height": 360 }
+        },
+        "channelTitle": "Kênh Làm Đẹp Thử Nghiệm",
+        "categoryId": "26",
+        "liveBroadcastContent": "none",
+        "defaultAudioLanguage": "vi"
+      },
+      "contentDetails": { "duration": "PT8M2S" },
+      "statistics": {
+        "viewCount": "65400",
+        "likeCount": "2100",
+        "favoriteCount": "0",
+        "commentCount": "88"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "fixture-etag-v5",
+      "id": "fixtureVid5",
+      "snippet": {
+        "publishedAt": "2026-12-11T20:30:00Z",
+        "channelId": "UCfixtureChannel00000005",
+        "title": "Giá chung cư cuối năm có giảm?",
+        "description": "Phân tích thị trường bất động sản.",
+        "thumbnails": {
+          "high": { "url": "https://i.ytimg.com/vi/fixtureVid5/hqdefault.jpg", "width": 480, "height": 360 }
+        },
+        "channelTitle": "Kênh Nhà Đất Thử Nghiệm",
+        "categoryId": "25",
+        "liveBroadcastContent": "none"
+      },
+      "contentDetails": { "duration": "PT15M" },
+      "statistics": {
+        "viewCount": "30120",
+        "likeCount": "640",
+        "favoriteCount": "0",
+        "commentCount": "212"
+      }
+    }
+  ],
+  "pageInfo": { "totalResults": 5, "resultsPerPage": 3 }
+}

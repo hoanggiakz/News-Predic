@@ -1,0 +1,40 @@
+{
+  "kind": "youtube#videoListResponse",
+  "etag": "fixture-etag-malformed",
+  "items": [
+    {
+      "kind": "youtube#video",
+      "etag": "fixture-etag-m1",
+      "id": "malformVid1",
+      "snippet": {
+        "channelId": "UCfixtureChannel00000009",
+        "title": "Video thiếu thời điểm đăng",
+        "description": "snippet.publishedAt bị thiếu.",
+        "channelTitle": "Kênh Lỗi Thử Nghiệm",
+        "categoryId": "24"
+      },
+      "contentDetails": { "duration": "PT4M" },
+      "statistics": { "viewCount": "1000", "likeCount": "10", "commentCount": "1" }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "fixture-etag-m2",
+      "id": "malformVid2",
+      "snippet": {
+        "publishedAt": "2026-12-13T03:00:00Z",
+        "channelId": "UCfixtureChannel00000010",
+        "title": "Video hợp lệ cùng lô",
+        "description": "Video này vẫn phải được giữ lại.",
+        "thumbnails": {
+          "high": { "url": "https://i.ytimg.com/vi/malformVid2/hqdefault.jpg", "width": 480, "height": 360 }
+        },
+        "channelTitle": "Kênh Lỗi Thử Nghiệm",
+        "categoryId": "24",
+        "liveBroadcastContent": "none"
+      },
+      "contentDetails": { "duration": "PT2M30S" },
+      "statistics": { "viewCount": "2500", "likeCount": "40", "commentCount": "3" }
+    }
+  ],
+  "pageInfo": { "totalResults": 2, "resultsPerPage": 2 }
+}

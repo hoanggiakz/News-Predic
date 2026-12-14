@@ -48,8 +48,9 @@
 
 ## R4 — `packages/sources/youtube`
 
-- [ ] **T3.1** Fixture viết tay theo tài liệu chính thức (Q9) trong `tests/fixtures/youtube/`: `most-popular.json` (có video ẩn `likeCount`), `most-popular-page2.json`, `search.json`, `videos-by-ids.json`, `error-quota-exceeded.json`, `error-unsupported-category.json`, `malformed.json`. `src/youtube/schemas.ts` (phong bì và từng video), `src/youtube/map-item.ts` (video → `Item`, `raw` đã cắt theo §3.6). Thêm `zod`, `@htr/core` vào dependency.
+- [x] **T3.1** Fixture viết tay theo tài liệu chính thức (Q9) trong `tests/fixtures/youtube/`: `most-popular.json` (có video ẩn `likeCount`), `most-popular-page2.json`, `search.json`, `videos-by-ids.json`, `error-quota-exceeded.json`, `error-unsupported-category.json`, `malformed.json`. `src/youtube/schemas.ts` (phong bì và từng video), `src/youtube/map-item.ts` (video → `Item`, `raw` đã cắt theo §3.6). Thêm `zod`, `@htr/core` vào dependency.
   - Test: fixture ra `Item[]` đúng; `likes = null` khi bị ẩn; mô tả cắt 500 ký tự; `BR-106` video thiếu `snippet.publishedAt` vào `invalid` và không làm hỏng cả lô; `BR-501` `raw` không còn `localized`, `tags`.
+  - Ghi chú: ngoài `items` và `invalid`, `mapVideos` trả thêm `rawBySourceId` (raw đã cắt theo BR-501) vì `Item` không có trường `raw` mà R7 cần lưu nó; T3.3 giữ trường này trong kết quả của client. Mô tả rỗng (`""`) được lưu là `null`.
   - Commit: `feat(sources): map youtube videos to items (spec 001, BR-106, BR-501)`
 - [ ] **T3.2** `src/youtube/errors.ts` (`QuotaExceededError`, `UnsupportedCategoryError`, `YoutubeApiError`) và `src/youtube/http.ts`: gọi `fetch` truyền vào, thử lại khi 429, 5xx hoặc lỗi mạng (2 lần, chờ 1s rồi 4s, `sleep` truyền vào), phân loại lỗi theo `reason`, đếm `unitsUsed` theo Q8, không để key lọt vào lỗi (§3.6).
   - Test: thử lại khi 5xx rồi thành công; hết lượt thử thì lỗi; không thử lại khi `quotaExceeded`; `videoChartNotFound` thành `UnsupportedCategoryError`; `keyInvalid` thành `YoutubeApiError`; `unitsUsed` đúng; `BR-503` key giả không xuất hiện trong `message`, `stack` hay object lỗi.

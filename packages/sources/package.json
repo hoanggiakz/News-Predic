@@ -11,5 +11,9 @@
   },
   "devDependencies": {
     "@htr/tsconfig": "workspace:*"
+  },
+  "dependencies": {
+    "@htr/core": "workspace:*",
+    "zod": "^4.6.7"
   }
 }
