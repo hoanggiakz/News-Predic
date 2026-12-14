@@ -7,7 +7,9 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node scripts/with-env.mjs db push",
+    "db:types": "node scripts/with-env.mjs --out=src/database.types.ts gen types typescript --linked"
   },
   "devDependencies": {
     "@htr/tsconfig": "workspace:*",
