@@ -20,7 +20,7 @@
 
 ## R3 — `packages/core`
 
-- [ ] **T1.1** Thêm `zod` vào dependency của `@htr/core`. `src/item.ts`: `SOURCE_TYPES`, `itemSchema`, `type Item`; `description` cắt 500 ký tự trong schema; `metricsAvailable` phải bằng `views !== null` (§3.5).
+- [x] **T1.1** Thêm `zod` vào dependency của `@htr/core`. `src/item.ts`: `SOURCE_TYPES`, `itemSchema`, `type Item`; `description` cắt 500 ký tự trong schema; `metricsAvailable` phải bằng `views !== null` (§3.5).
   - Test: Item hợp lệ; thiếu trường bắt buộc thì lỗi (`BR-106`); mô tả dài bị cắt 500 ký tự; `metricsAvailable` sai thì lỗi (`BR-206`).
   - Commit: `feat(core): add item schema (spec 001, BR-106)`
 - [ ] **T1.2** `src/keyword-match.ts`: `normalizeText` (NFC, chữ thường, gộp khoảng trắng), `matchKeywords(text, include, exclude)` dùng ranh giới từ Unicode, escape ký tự regex (§3.5).
