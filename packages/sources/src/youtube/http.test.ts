@@ -1,36 +1,16 @@
-import { readFileSync } from 'node:fs';
-
 import { describe, expect, it } from 'vitest';
 
 import {
-  QuotaExceededError,
-  UnsupportedCategoryError,
-  YoutubeApiError,
-  YoutubeError,
-} from './errors';
-import { YOUTUBE_API_BASE_URL, createYoutubeHttp, type FetchLike } from './http';
+  API_KEY,
+  captureError,
+  fixtureText,
+  ok,
+  scriptedFetch,
+  type Step,
+} from '../../tests/youtube-fakes';
 
-// Low-entropy on purpose so secret scanners do not mistake the fixture for a real key.
-const API_KEY = 'fakekey-xxxxxxxxxxxxxxxx';
-
-function fixtureText(name: string): string {
-  return readFileSync(new URL(`../../tests/fixtures/youtube/${name}`, import.meta.url), 'utf8');
-}
-
-type Step = { status: number; body: string } | { throws: Error };
-
-/** A fetch that plays the given steps in order and records every URL it was called with. */
-function scriptedFetch(steps: Step[]) {
-  const urls: string[] = [];
-  const fetch: FetchLike = (url) => {
-    urls.push(url);
-    const step = steps.shift();
-    if (step === undefined) throw new Error('unexpected extra request');
-    if ('throws' in step) return Promise.reject(step.throws);
-    return Promise.resolve(new Response(step.body, { status: step.status }));
-  };
-  return { fetch, urls };
-}
+import { QuotaExceededError, UnsupportedCategoryError, YoutubeApiError } from './errors';
+import { YOUTUBE_API_BASE_URL, createYoutubeHttp } from './http';
 
 function setup(steps: Step[]) {
   const { fetch, urls } = scriptedFetch(steps);
@@ -46,17 +26,6 @@ function setup(steps: Step[]) {
   return { http, urls, delays };
 }
 
-async function captureError(run: () => Promise<unknown>): Promise<YoutubeError> {
-  try {
-    await run();
-  } catch (error) {
-    if (error instanceof YoutubeError) return error;
-    throw error;
-  }
-  throw new Error('expected the request to fail');
-}
-
-const ok = (body: unknown = { items: [] }): Step => ({ status: 200, body: JSON.stringify(body) });
 const status = (code: number): Step => ({
   status: code,
   body: '{"error":{"errors":[{"reason":"backendError"}]}}',

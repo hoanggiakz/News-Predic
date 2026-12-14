@@ -6,7 +6,8 @@ import type { YoutubeOperation } from '@htr/core';
  */
 export class YoutubeError extends Error {
   readonly operation: YoutubeOperation;
-  readonly unitsUsed: number;
+  /** Not readonly: a multi-page call adds the units of its earlier pages before rethrowing. */
+  unitsUsed: number;
 
   constructor(message: string, operation: YoutubeOperation, unitsUsed: number) {
     super(message);

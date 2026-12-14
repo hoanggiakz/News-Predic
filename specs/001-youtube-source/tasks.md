@@ -56,8 +56,9 @@
   - Test: thử lại khi 5xx rồi thành công; hết lượt thử thì lỗi; không thử lại khi `quotaExceeded`; `videoChartNotFound` thành `UnsupportedCategoryError`; `keyInvalid` thành `YoutubeApiError`; `unitsUsed` đúng; `BR-503` key giả không xuất hiện trong `message`, `stack` hay object lỗi.
   - Ghi chú: thêm thời gian chờ mỗi lời gọi `DEFAULT_REQUEST_TIMEOUT_MS = 30s` (tham số được), hết giờ tính như lỗi mạng và được thử lại. Lỗi mạng gốc bị bỏ hẳn vì thông báo của nó có thể chứa URL kèm key. Thông báo lỗi của Google được thay key bằng `[redacted]` trước khi dùng.
   - Commit: `feat(sources): add youtube http layer with retries (spec 001, BR-503)`
-- [ ] **T3.3** `src/youtube/client.ts`: `createYoutubeClient({ apiKey, fetch?, sleep? })` với `fetchMostPopular` (theo `nextPageToken`, số trang là tham số), `searchVideos` (trả videoId), `fetchVideosByIds` (chia lô 50 id). Export từ `@htr/sources`.
+- [x] **T3.3** `src/youtube/client.ts`: `createYoutubeClient({ apiKey, fetch?, sleep? })` với `fetchMostPopular` (theo `nextPageToken`, số trang là tham số), `searchVideos` (trả videoId), `fetchVideosByIds` (chia lô 50 id). Export từ `@htr/sources`.
   - Test: 2 trang trending ra đủ video và `unitsUsed = 2`; `UnsupportedCategoryError` khi theo category; `searchVideos` gửi đúng `type`, `order`, `publishedAfter`, `regionCode`, `relevanceLanguage` (`BR-101` chỉ gọi endpoint chính thức); `fetchVideosByIds` với 60 id gọi 2 lần.
+  - Ghi chú: nếu một trang hoặc một lô sau bị lỗi, client ném lỗi đó và cộng thêm units các lời gọi trước đã tốn vào `unitsUsed` của lỗi (nên `YoutubeError.unitsUsed` không còn `readonly`), để job vẫn ghi đủ quota. Kết quả của các trang trước bị bỏ, không trả kết quả dở. Body 2xx không đúng dạng danh sách thành `YoutubeApiError` với `reason = invalid_response`, vẫn tính units. `fetchVideosByIds` và `searchVideos` bỏ id trùng. Helper giả lập fetch chuyển sang `tests/youtube-fakes.ts` để `http.test.ts` và `client.test.ts` dùng chung.
   - Commit: `feat(sources): add youtube list and search calls (spec 001, BR-101)`
 
 ## R1, R2 — `packages/db`
