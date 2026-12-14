@@ -17,6 +17,9 @@
 - [x] **T0.1** Nhánh `feat/001-youtube-source` tách từ `main` (sau PR #4). Plan đã duyệt. Chuyển 2 giá trị người dùng điền nhầm vào `.env.example` sang `.env.local` (không mở file, `.env.example` trả về bản đã commit).
 - [x] **T0.2** Commit plan và tasks.
   - Commit: `docs: add plan and tasks for spec 001`
+- [x] **T0.3** *(người dùng yêu cầu 2026-12-14)* Đổi tên biến khóa Supabase theo hệ khóa API mới của Supabase: `SUPABASE_ANON_KEY` → `SUPABASE_PUBLISHABLE_KEY` (web), `SUPABASE_SERVICE_ROLE_KEY` → `SUPABASE_SECRET_KEY` (worker, web phía server). Sửa `.env.example`, schema env trong `packages/config`, test, plan và tasks này. Hai file spec đã duyệt chưa sửa (chờ người dùng).
+  - Test: web nhận cả hai khóa, worker chỉ nhận khóa secret, tên cũ bị bỏ qua; test `BR-503` dùng tên mới.
+  - Commit: `feat(config): rename supabase key env vars (spec 000 R9, spec 001 R10)`
 
 ## R3 — `packages/core`
 
@@ -62,7 +65,7 @@
 - [ ] **T4.2** Migration `..._spec001_collection_tables.sql`: 10 bảng theo `data-model.md` (unique, chỉ mục, `check` cho các cột liệt kê, `created_at`/`updated_at`), `enable row level security` cho từng bảng. Thêm `trending_chart` vào danh sách `reason` trong `docs/architecture/data-model.md` (Q3, §3.10) và hai thuật ngữ `nicheCandidate`, `sourceHealth` vào glossary (§3.11).
   - Kiểm tra **[cần key]**: `pnpm db:migrate` thành công; truy vấn `pg_tables.rowsecurity` cho thấy RLS bật ở cả 10 bảng.
   - Commit: `feat(db): add collection tables migration (spec 001)`
-- [ ] **T4.3** Cài `@supabase/supabase-js` (đã duyệt ở spec mục 5) cho `@htr/db`. `pnpm db:types` sinh `src/database.types.ts` (bỏ qua trong Prettier và ESLint). `src/client.ts`: `createDbClient({ url, serviceRoleKey })`, không đọc env.
+- [ ] **T4.3** Cài `@supabase/supabase-js` (đã duyệt ở spec mục 5) cho `@htr/db`. `pnpm db:types` sinh `src/database.types.ts` (bỏ qua trong Prettier và ESLint). `src/client.ts`: `createDbClient({ url, secretKey })`, không đọc env.
   - Kiểm tra **[cần key]** cho bước sinh kiểu; lint, typecheck pass.
   - Commit: `feat(db): add supabase client and generated types (spec 001)`
 - [ ] **T4.4** `src/repositories.ts`: các interface ở §3.7. `src/testing/`: repository giả trong bộ nhớ, giữ đúng ràng buộc unique của DB; export qua `@htr/db/testing`.
@@ -95,7 +98,7 @@
 
 ## CI và tài liệu
 
-- [ ] **T6.1** `jobs.yml`: bước `Run worker job` nhận `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `YOUTUBE_API_KEY` từ `secrets`; lịch vẫn tắt. `.env.example`: đánh dấu 3 biến bắt buộc với worker. README: lệnh `db:migrate`, `db:types`, `db:seed`, `--dry-run`, cách tạo `.env.local`.
+- [ ] **T6.1** `jobs.yml`: bước `Run worker job` nhận `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` từ `secrets`; lịch vẫn tắt. `.env.example`: đánh dấu 3 biến bắt buộc với worker. README: lệnh `db:migrate`, `db:types`, `db:seed`, `--dry-run`, cách tạo `.env.local`.
   - Commit: `ci: pass worker secrets to scheduled jobs (spec 001)`
 
 ## Nghiệm thu (spec mục 6) — đều **[cần key]**

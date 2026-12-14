@@ -132,7 +132,7 @@ Chi tiết:
   - `ItemRepository`: `persistBatch(scanId, items, candidates, capturedAt)`.
   - `SourceHealthRepository`: `get(keys)`, `save(rows)`.
   - `NicheConfigRepository`: `loadActiveNiches()`, `loadAppSettings()`, `loadSeedState()`, `applySeed(plan)`.
-- Bản Supabase dùng `service_role` và kiểu sinh ra từ `database.types.ts`. Worker tạo client từ `SUPABASE_URL` và `SUPABASE_SERVICE_ROLE_KEY`, client không tự đọc env.
+- Bản Supabase dùng secret key (role `service_role`, bỏ qua RLS) và kiểu sinh ra từ `database.types.ts`. Worker tạo client từ `SUPABASE_URL` và `SUPABASE_SECRET_KEY`, client không tự đọc env.
 - **`persistBatch` (R7, ghi theo lô):**
   1. Upsert `items` theo `(source_type, source_id)` và **không** gửi cột `first_seen_scan_id`. PostgREST chỉ cập nhật các cột được gửi nên giữ được tiêu đề cũ đúng R7.
   2. Đặt `first_seen_scan_id = scanId` cho những dòng vừa tạo (`where first_seen_scan_id is null`).
@@ -156,10 +156,10 @@ Chi tiết:
 - Thêm cờ `--dry-run` (boolean) vào `parseCliArgs`. Cờ này chỉ hợp lệ với `scan-trending` và `scan-niche`; dùng với job khác thì báo lỗi cách dùng.
 - Dry-run dùng repository "chỉ đọc YAML": đọc ngách từ `config/seed/niches.yaml`, quota bắt đầu từ 0, mọi lệnh ghi bị bỏ qua. In tóm tắt theo R9 và một dòng cảnh báo rằng dry-run vẫn tiêu quota YouTube thật.
 - Biến bắt buộc theo từng job qua tùy chọn `require` của `loadEnv` (có sẵn từ Spec 000), không đổi schema thành bắt buộc cho mọi job:
-  - Hai job quét: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `YOUTUBE_API_KEY`; khi `--dry-run` thì chỉ `YOUTUBE_API_KEY`.
+  - Hai job quét: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY`; khi `--dry-run` thì chỉ `YOUTUBE_API_KEY`.
   - `send-digest` và `cleanup` chưa cần gì. Cập nhật chú thích trong `.env.example`.
 - **Nạp env trên máy:** script `job:*` và `db:*` chạy với `--env-file-if-exists` trỏ tới `.env.local` ở gốc repo (Node 26 hỗ trợ sẵn). Agent không mở file này (Q2).
-- **Trên GitHub Actions:** bước `Run worker job` trong `jobs.yml` nhận `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `YOUTUBE_API_KEY` từ `secrets`. Người dùng tự thêm secret trên GitHub. Lịch chạy vẫn tắt.
+- **Trên GitHub Actions:** bước `Run worker job` trong `jobs.yml` nhận `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` từ `secrets`. Người dùng tự thêm secret trên GitHub. Lịch chạy vẫn tắt.
 
 ### 3.10 Ứng viên của ngách `trending` (Q3)
 

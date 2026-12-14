@@ -21,9 +21,9 @@ const timezone = z.string().refine(isValidTimeZone).default(DEFAULT_APP_TIMEZONE
 // Every variable is optional in spec 000; each later spec drops `.optional()` for its own variables.
 const webEnvSchema = z.object({
   SUPABASE_URL: url.optional(),
-  SUPABASE_ANON_KEY: secret.optional(),
+  SUPABASE_PUBLISHABLE_KEY: secret.optional(),
   // Server side only: must never reach a client bundle.
-  SUPABASE_SERVICE_ROLE_KEY: secret.optional(),
+  SUPABASE_SECRET_KEY: secret.optional(),
   TELEGRAM_BOT_TOKEN: secret.optional(),
   TELEGRAM_WEBHOOK_SECRET: secret.optional(),
   APP_TIMEZONE: timezone,
@@ -31,7 +31,7 @@ const webEnvSchema = z.object({
 
 const workerEnvSchema = z.object({
   SUPABASE_URL: url.optional(),
-  SUPABASE_SERVICE_ROLE_KEY: secret.optional(),
+  SUPABASE_SECRET_KEY: secret.optional(),
   YOUTUBE_API_KEY: secret.optional(),
   // BR-107: stays optional until Meta approves threads_keyword_search.
   THREADS_ACCESS_TOKEN: secret.optional(),
