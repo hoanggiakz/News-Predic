@@ -124,7 +124,8 @@
   - Commit: `docs: record spec 001 acceptance (spec 001)`
 
 ## Ghi chú bàn giao — 2026-12-14 — Claude Code
-- Đã xong: T0.1–T0.3, T1.1–T1.5, T2.1, T3.1–T3.3, T4.1, T4.2, T6.2 (xem ghi chú dưới từng task).
+- Đã xong: T0.1–T0.3, T1.1–T1.5, T2.1, T3.1–T3.3, T4.1, T4.2, T6.2, T6.3 (xem ghi chú dưới từng task). Gộp R8b, R9b của spec 000 và AGENTS.md mục 2.7 do người dùng gửi. Nhánh đã đẩy lên `origin`.
+- Việc tiếp theo: T4.3 (cần migration đã đẩy lên), rồi T4.4–T4.7, T5.x, T6.1, T7.x.
 - Đang dở: kiểm tra **[cần key]** của T4.1 và T4.2 chưa chạy vì `.env.local` chưa có `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`. T4.3 cần migration đã đẩy lên để sinh `database.types.ts`.
 - Vấn đề phát hiện ngoài phạm vi:
   - (Đã xử lý 2026-12-14: người dùng thêm R9b vào spec 000) **Spec 000 cần cập nhật R9:** bảng biến môi trường ở R9 chưa có ba biến chỉ dùng cho Supabase CLI (`SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`), trong khi R12 của spec 000 yêu cầu `.env.example` có "đủ các biến ở R9". Ba biến này không thuộc schema env của app (`packages/config`), dùng ở `packages/db/scripts/with-env.mjs` và `.github/workflows/migrate.yml`. Agent không tự sửa spec đã duyệt; người dùng cập nhật R9 (thêm cột "Dùng ở: Supabase CLI", bắt buộc: không với app).
