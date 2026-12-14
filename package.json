@@ -13,6 +13,8 @@
     "lint": "eslint --cache . && prettier --check . && depcruise apps packages --config .dependency-cruiser.cjs",
     "test": "vitest run --coverage",
     "test:e2e": "pnpm --filter web test:e2e",
+    "db:migrate": "pnpm --filter @htr/db db:migrate",
+    "db:types": "pnpm --filter @htr/db db:types",
     "prepare": "husky"
   },
   "devDependencies": {

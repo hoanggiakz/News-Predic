@@ -25,6 +25,8 @@
 | Làm giàu bằng AI | `enrichment` | Kết quả AI cho một chủ đề: ngách, tóm tắt, góc nội dung. |
 | Lượt quét | `scan` | Một lần chạy thu thập dữ liệu. |
 | Chế độ quét | `scanMode` | `trending` (quét xu hướng chung) hoặc `niche` (quét theo từ khóa ngách). |
+| Ngách ứng viên | `nicheCandidate` | Ngách được gắn tạm cho một tin trước khi AI xác nhận, kèm lý do: `trending_chart`, `category`, `keyword`, `search`, `rss_feed`. |
+| Sức khỏe nguồn | `sourceHealth` | Trạng thái gọi gần đây của một nguồn: số lần lỗi liên tiếp, lần thành công cuối (BR-105). |
 | Job | `job` | Một lệnh CLI của `apps/worker`, chạy theo lịch hoặc chạy tay rồi thoát: `scan-trending`, `scan-niche`, `send-digest`, `cleanup` (ADR-002). |
 | Báo ngay | `instant` | Kiểu gửi ngay lập tức cho chủ đề cực hot. |
 | Bản tổng hợp | `digest` | Tin nhắn gom nhiều chủ đề, gửi theo giờ cố định. |

@@ -85,7 +85,9 @@ Xác thực header secret → validate payload → ghi `feedback` → trả lờ
 ## 5. Bảo mật dữ liệu
 
 - Bật Row Level Security (RLS) cho **mọi bảng**.
-- Worker dùng `service_role` key (chỉ chạy phía server, không bao giờ ra trình duyệt).
+- Worker dùng **secret key** (`sb_secret_…`, biến `SUPABASE_SECRET_KEY`). Khóa này chạy với role `service_role`, bỏ qua RLS, nên chỉ dùng phía server, không bao giờ ra trình duyệt.
+- Dashboard phía trình duyệt dùng **publishable key** (`sb_publishable_…`), quyền bị giới hạn bởi RLS.
+- Không dùng khóa kiểu cũ `anon` / `service_role` (JWT) mà Supabase đang ngừng hỗ trợ.
 - Dashboard: chỉ tài khoản quản trị đã đăng nhập (Supabase Auth) mới đọc/ghi được, qua policy RLS.
 - Webhook Telegram kiểm tra `X-Telegram-Bot-Api-Secret-Token` khớp `TELEGRAM_WEBHOOK_SECRET`.
 

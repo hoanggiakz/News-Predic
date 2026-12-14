@@ -1,0 +1,112 @@
+{
+  "kind": "youtube#videoListResponse",
+  "etag": "fixture-etag-mp1",
+  "nextPageToken": "CAMQAA",
+  "items": [
+    {
+      "kind": "youtube#video",
+      "etag": "fixture-etag-v1",
+      "id": "fixtureVid1",
+      "snippet": {
+        "publishedAt": "2026-12-13T02:15:00Z",
+        "channelId": "UCfixtureChannel00000001",
+        "title": "Đánh giá xe điện mới ra mắt tháng 12",
+        "description": "Trải nghiệm thực tế mẫu xe điện mới.\nThông số, giá bán và cảm nhận sau 500 km.",
+        "thumbnails": {
+          "default": { "url": "https://i.ytimg.com/vi/fixtureVid1/default.jpg", "width": 120, "height": 90 },
+          "medium": { "url": "https://i.ytimg.com/vi/fixtureVid1/mqdefault.jpg", "width": 320, "height": 180 },
+          "high": { "url": "https://i.ytimg.com/vi/fixtureVid1/hqdefault.jpg", "width": 480, "height": 360 }
+        },
+        "channelTitle": "Kênh Xe Thử Nghiệm",
+        "tags": ["xe điện", "đánh giá xe"],
+        "categoryId": "2",
+        "liveBroadcastContent": "none",
+        "defaultAudioLanguage": "vi",
+        "localized": {
+          "title": "Đánh giá xe điện mới ra mắt tháng 12",
+          "description": "Trải nghiệm thực tế mẫu xe điện mới."
+        }
+      },
+      "contentDetails": {
+        "duration": "PT12M34S",
+        "dimension": "2d",
+        "definition": "hd",
+        "caption": "false",
+        "licensedContent": true,
+        "contentRating": {},
+        "projection": "rectangular"
+      },
+      "statistics": {
+        "viewCount": "182340",
+        "likeCount": "5120",
+        "favoriteCount": "0",
+        "commentCount": "431"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "fixture-etag-v2",
+      "id": "fixtureVid2",
+      "snippet": {
+        "publishedAt": "2026-12-12T23:40:00Z",
+        "channelId": "UCfixtureChannel00000002",
+        "title": "MV mới ra mắt - bản chính thức",
+        "description": "",
+        "thumbnails": {
+          "default": { "url": "https://i.ytimg.com/vi/fixtureVid2/default.jpg", "width": 120, "height": 90 },
+          "medium": { "url": "https://i.ytimg.com/vi/fixtureVid2/mqdefault.jpg", "width": 320, "height": 180 }
+        },
+        "channelTitle": "Kênh Giải Trí Thử Nghiệm",
+        "categoryId": "10",
+        "liveBroadcastContent": "none",
+        "localized": { "title": "MV mới ra mắt - bản chính thức", "description": "" }
+      },
+      "contentDetails": {
+        "duration": "PT3M58S",
+        "dimension": "2d",
+        "definition": "hd",
+        "caption": "false",
+        "licensedContent": true,
+        "contentRating": {},
+        "projection": "rectangular"
+      },
+      "statistics": {
+        "viewCount": "2450012",
+        "favoriteCount": "0",
+        "commentCount": "15890"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "fixture-etag-v3",
+      "id": "fixtureVid3",
+      "snippet": {
+        "publishedAt": "2026-12-13T05:00:00Z",
+        "channelId": "UCfixtureChannel00000003",
+        "title": "Trực tiếp: Bình luận trận đấu tối nay",
+        "description": "Buổi phát trực tiếp đã kết thúc.",
+        "thumbnails": {
+          "default": { "url": "https://i.ytimg.com/vi/fixtureVid3/default.jpg", "width": 120, "height": 90 }
+        },
+        "channelTitle": "Kênh Thể Thao Thử Nghiệm",
+        "categoryId": "17",
+        "liveBroadcastContent": "none"
+      },
+      "contentDetails": {
+        "duration": "P0D",
+        "dimension": "2d",
+        "definition": "sd",
+        "caption": "false",
+        "licensedContent": false,
+        "contentRating": {},
+        "projection": "rectangular"
+      },
+      "statistics": {
+        "viewCount": "40210",
+        "likeCount": "980",
+        "favoriteCount": "0"
+      }
+    }
+  ],
+  "pageInfo": { "totalResults": 5, "resultsPerPage": 3 }
+}

@@ -34,7 +34,7 @@ Kết thúc spec này, database có dữ liệu thật về video thịnh hành 
 
 ### R1 — Migration và RLS
 - Tạo đúng các bảng ở mục 2.1 theo `data-model.md`, gồm cả ràng buộc unique và chỉ mục liên quan.
-- Bật RLS cho mọi bảng. Spec này chưa tạo policy cho người dùng (dashboard ở spec 007). Worker dùng `service_role`.
+- Bật RLS cho mọi bảng. Spec này chưa tạo policy cho người dùng (dashboard ở spec 007). Worker dùng secret key (`sb_secret_…`, chạy với role `service_role` của Postgres).
 - Sinh kiểu TypeScript cho database bằng Supabase CLI, lưu trong `packages/db`. Có lệnh `pnpm db:types`.
 
 ### R2 — Seed cấu hình (BR-601, BR-603)
@@ -143,7 +143,7 @@ Gặp `QuotaExceededError` ở bất kỳ đâu: dừng mọi lời gọi YouTub
 - In cảnh báo rõ ràng rằng dry-run vẫn tiêu quota YouTube thật.
 
 ### R10 — Biến môi trường
-Chuyển sang bắt buộc với worker: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `YOUTUBE_API_KEY`. Riêng `--dry-run` chỉ cần `YOUTUBE_API_KEY`.
+Chuyển sang bắt buộc với worker: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY`. Riêng `--dry-run` chỉ cần `YOUTUBE_API_KEY`.
 
 ### R11 — Log
 Mỗi bước ghi log JSON một dòng: `job`, `scanId`, `step` (`fetch_trending`, `fetch_category`, `search`, `match`, `persist`), `status`, `durationMs`, `counts`, `unitsUsed`. Kết thúc job có một dòng tổng kết.

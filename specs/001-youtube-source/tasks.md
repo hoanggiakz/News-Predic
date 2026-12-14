@@ -1,0 +1,138 @@
+# Tasks — Spec 001 Nguồn YouTube
+
+- **Spec:** [spec.md](./spec.md) · **Plan:** [plan.md](./plan.md) (đã duyệt 2026-12-14)
+- **Nhánh:** `feat/001-youtube-source`
+- **Quy ước:** mỗi task làm và kiểm tra trong 15–30 phút, xong thì một commit Conventional Commits. `Rx` trỏ tới yêu cầu trong spec, `Qx` trỏ tới quyết định ở plan mục 7, `§x.y` trỏ tới mục của plan.
+
+> **Định nghĩa "Xong"** (AGENTS.md mục 8): mọi task phải pass `pnpm lint && pnpm typecheck && pnpm test` trước khi đánh dấu `[x]`. Test có mã BR trong tên khi task hiện thực BR đó. Không test nào gọi YouTube hay Supabase thật.
+>
+> **Bí mật (BR-503, Q2):** lệnh cần key nạp `.env.local` qua `--env-file-if-exists` hoặc `packages/db/scripts/with-env.mjs`. Agent không mở, in hay log file này. Task có nhãn **[cần key]** chỉ chạy được khi `.env.local` có đủ biến tương ứng.
+>
+> **Push và PR:** hỏi người dùng trước khi push hoặc mở PR.
+
+---
+
+## Bước 0 — Chuẩn bị
+
+- [x] **T0.1** Nhánh `feat/001-youtube-source` tách từ `main` (sau PR #4). Plan đã duyệt. Chuyển 2 giá trị người dùng điền nhầm vào `.env.example` sang `.env.local` (không mở file, `.env.example` trả về bản đã commit).
+- [x] **T0.2** Commit plan và tasks.
+  - Commit: `docs: add plan and tasks for spec 001`
+- [x] **T0.3** *(người dùng yêu cầu 2026-12-14)* Đổi tên biến khóa Supabase theo hệ khóa API mới của Supabase: `SUPABASE_ANON_KEY` → `SUPABASE_PUBLISHABLE_KEY` (web), `SUPABASE_SERVICE_ROLE_KEY` → `SUPABASE_SECRET_KEY` (worker, web phía server). Sửa `.env.example`, schema env trong `packages/config`, test, plan và tasks này. Người dùng cho phép sửa tên biến trong Spec 000 R9 và Spec 001 R10 (commit riêng).
+  - Test: web nhận cả hai khóa, worker chỉ nhận khóa secret, tên cũ bị bỏ qua; test `BR-503` dùng tên mới.
+  - Commit: `feat(config): rename supabase key env vars (spec 000 R9, spec 001 R10)`
+
+## R3 — `packages/core`
+
+- [x] **T1.1** Thêm `zod` vào dependency của `@htr/core`. `src/item.ts`: `SOURCE_TYPES`, `itemSchema`, `type Item`; `description` cắt 500 ký tự trong schema; `metricsAvailable` phải bằng `views !== null` (§3.5).
+  - Test: Item hợp lệ; thiếu trường bắt buộc thì lỗi (`BR-106`); mô tả dài bị cắt 500 ký tự; `metricsAvailable` sai thì lỗi (`BR-206`).
+  - Commit: `feat(core): add item schema (spec 001, BR-106)`
+- [x] **T1.2** `src/keyword-match.ts`: `normalizeText` (NFC, chữ thường, gộp khoảng trắng), `matchKeywords(text, include, exclude)` dùng ranh giới từ Unicode, escape ký tự regex (§3.5).
+  - Test (`BR-203`): khớp cụm từ; "xe" không khớp "xem"; phân biệt dấu ("xe" / "xé"); không phân biệt hoa thường; exclude chặn kết quả; văn bản NFD vẫn khớp; từ khóa có ký tự regex đặc biệt.
+  - Commit: `feat(core): add keyword matching (spec 001, BR-203)`
+- [x] **T1.3** `src/iso-duration.ts`: `parseIsoDuration`.
+  - Test: `PT1H2M3S`, chỉ phút, chỉ giây, `P1DT1H`, `PT0S`, chuỗi không hợp lệ trả `null`.
+  - Commit: `feat(core): add iso duration parser (spec 001)`
+- [x] **T1.4** `src/quota.ts`: hằng chi phí `videos.list = 1`, `search.list = 100`; `getQuotaDate(now)`; `canSpend(...)`; `canSearchKeyword(...)` (§3.5).
+  - Test: `BR-102` `getQuotaDate` mùa đông 07:59 và 08:00 UTC ra hai ngày khác nhau; mùa hè 06:59 và 07:00 UTC ra hai ngày khác nhau, 07:59 và 08:00 UTC cùng ngày; `BR-102` `search.list` bị chặn ở 90%, `videos.list` chạy tới 100%; `BR-103` lần tìm thứ 3 trong ngày bị chặn.
+  - Commit: `feat(core): add youtube quota checks (spec 001, BR-102, BR-103)`
+- [x] **T1.5** `src/scan-status.ts`: `resolveScanStatus`. `src/source-health.ts`: `nextSourceHealth(previous, outcome, now)`, `shouldAlertSourceFailing(health, threshold)`, `shouldWarnUnsupportedCategory(previous, now)` (Q5).
+  - Test: `succeeded` / `partial` / `failed` theo R5 bước 6; `BR-105` thành công đặt lại về 0; lỗi tăng `consecutiveFailures`; 3 lần liên tiếp thì cảnh báo; category không hỗ trợ không tăng bộ đếm và chỉ cảnh báo một lần mỗi ngày quota.
+  - Commit: `feat(core): add scan status and source health rules (spec 001, BR-105)`
+
+## Cấu hình — `packages/config`
+
+- [x] **T2.1** `src/youtube-settings.ts`: `youtubeSettingsSchema`, `DEFAULT_YOUTUBE_SETTINGS` (bảng §3.4), `resolveYoutubeSettings(override: unknown)` trả mặc định khi không có ghi đè, ghép từng trường khi có. Hằng quota trong `niche-config.ts` lấy giá trị từ cùng mặc định.
+  - Test: không ghi đè thì ra mặc định theo BR; ghi đè một phần; giá trị sai (ngưỡng > 1, số trang âm) thì lỗi; test ngân sách quota của Spec 000 vẫn pass.
+  - Ghi chú: `SEARCH_LIST_COST_UNITS = 100` trong `niche-config.ts` trùng với `YOUTUBE_OPERATION_COSTS` của core. Dùng chung thì `config` phải phụ thuộc `core`, plan chưa có chiều này nên giữ nguyên.
+  - Commit: `feat(config): add youtube settings (spec 001, BR-102, BR-103)`
+
+## R4 — `packages/sources/youtube`
+
+- [x] **T3.1** Fixture viết tay theo tài liệu chính thức (Q9) trong `tests/fixtures/youtube/`: `most-popular.json` (có video ẩn `likeCount`), `most-popular-page2.json`, `search.json`, `videos-by-ids.json`, `error-quota-exceeded.json`, `error-unsupported-category.json`, `malformed.json`. `src/youtube/schemas.ts` (phong bì và từng video), `src/youtube/map-item.ts` (video → `Item`, `raw` đã cắt theo §3.6). Thêm `zod`, `@htr/core` vào dependency.
+  - Test: fixture ra `Item[]` đúng; `likes = null` khi bị ẩn; mô tả cắt 500 ký tự; `BR-106` video thiếu `snippet.publishedAt` vào `invalid` và không làm hỏng cả lô; `BR-501` `raw` không còn `localized`, `tags`.
+  - Ghi chú: ngoài `items` và `invalid`, `mapVideos` trả thêm `rawBySourceId` (raw đã cắt theo BR-501) vì `Item` không có trường `raw` mà R7 cần lưu nó; T3.3 giữ trường này trong kết quả của client. Mô tả rỗng (`""`) được lưu là `null`.
+  - Commit: `feat(sources): map youtube videos to items (spec 001, BR-106, BR-501)`
+- [x] **T3.2** `src/youtube/errors.ts` (`QuotaExceededError`, `UnsupportedCategoryError`, `YoutubeApiError`) và `src/youtube/http.ts`: gọi `fetch` truyền vào, thử lại khi 429, 5xx hoặc lỗi mạng (2 lần, chờ 1s rồi 4s, `sleep` truyền vào), phân loại lỗi theo `reason`, đếm `unitsUsed` theo Q8, không để key lọt vào lỗi (§3.6).
+  - Test: thử lại khi 5xx rồi thành công; hết lượt thử thì lỗi; không thử lại khi `quotaExceeded`; `videoChartNotFound` thành `UnsupportedCategoryError`; `keyInvalid` thành `YoutubeApiError`; `unitsUsed` đúng; `BR-503` key giả không xuất hiện trong `message`, `stack` hay object lỗi.
+  - Ghi chú: thêm thời gian chờ mỗi lời gọi `DEFAULT_REQUEST_TIMEOUT_MS = 30s` (tham số được), hết giờ tính như lỗi mạng và được thử lại. Lỗi mạng gốc bị bỏ hẳn vì thông báo của nó có thể chứa URL kèm key. Thông báo lỗi của Google được thay key bằng `[redacted]` trước khi dùng.
+  - Commit: `feat(sources): add youtube http layer with retries (spec 001, BR-503)`
+- [x] **T3.3** `src/youtube/client.ts`: `createYoutubeClient({ apiKey, fetch?, sleep? })` với `fetchMostPopular` (theo `nextPageToken`, số trang là tham số), `searchVideos` (trả videoId), `fetchVideosByIds` (chia lô 50 id). Export từ `@htr/sources`.
+  - Test: 2 trang trending ra đủ video và `unitsUsed = 2`; `UnsupportedCategoryError` khi theo category; `searchVideos` gửi đúng `type`, `order`, `publishedAfter`, `regionCode`, `relevanceLanguage` (`BR-101` chỉ gọi endpoint chính thức); `fetchVideosByIds` với 60 id gọi 2 lần.
+  - Ghi chú: nếu một trang hoặc một lô sau bị lỗi, client ném lỗi đó và cộng thêm units các lời gọi trước đã tốn vào `unitsUsed` của lỗi (nên `YoutubeError.unitsUsed` không còn `readonly`), để job vẫn ghi đủ quota. Kết quả của các trang trước bị bỏ, không trả kết quả dở. Body 2xx không đúng dạng danh sách thành `YoutubeApiError` với `reason = invalid_response`, vẫn tính units. `fetchVideosByIds` và `searchVideos` bỏ id trùng. Helper giả lập fetch chuyển sang `tests/youtube-fakes.ts` để `http.test.ts` và `client.test.ts` dùng chung.
+  - Commit: `feat(sources): add youtube list and search calls (spec 001, BR-101)`
+
+## R1, R2 — `packages/db`
+
+- [x] **T4.1** `scripts/with-env.mjs`: nạp `.env.local` ở gốc repo bằng `process.loadEnvFile`, tự `supabase link --project-ref` khi chưa link, rồi chạy lệnh `supabase` được truyền vào (§3.2). Script gốc `db:migrate` (`supabase db push`) và `db:types`. Thêm `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` (chỉ tên, ghi chú "chỉ dùng cho Supabase CLI") vào `.env.example`. Thêm `packages/db/supabase/.temp/` vào `.gitignore` nếu CLI chưa tự bỏ qua.
+  - Kiểm tra **[cần key]**: `pnpm db:migrate` báo không có migration nào để đẩy, không in giá trị bí mật.
+  - Ghi chú: script nằm ở `packages/db/scripts/with-env.mjs` (theo §3.2). Dùng `util.parseEnv` thay cho `process.loadEnvFile` để không nạp bí mật của app vào `process.env`: CLI chỉ nhận ba biến của nó, biến đã có sẵn trong môi trường (CI) được ưu tiên hơn file. Thiếu biến thì chỉ in tên biến. `--out=<file>` ghi stdout của CLI ra file, chỉ khi lệnh thành công (dùng cho `db:types`). `.temp/` đã được `packages/db/supabase/.gitignore` bỏ qua nên không sửa `.gitignore` gốc. Ngày 2026-12-14 `pnpm db:migrate` dừng ở bước báo thiếu `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` trong `.env.local`; phần kiểm tra cần key chạy lại khi người dùng điền ba biến này.
+  - Commit: `chore(db): add supabase cli scripts with local env (spec 001, BR-503)`
+- [x] **T4.2** Migration `..._spec001_collection_tables.sql`: 10 bảng theo `data-model.md` (unique, chỉ mục, `check` cho các cột liệt kê, `created_at`/`updated_at`), `enable row level security` cho từng bảng. Thêm `trending_chart` vào danh sách `reason` trong `docs/architecture/data-model.md` (Q3, §3.10) và hai thuật ngữ `nicheCandidate`, `sourceHealth` vào glossary (§3.11).
+  - Kiểm tra **[cần key]**: `pnpm db:migrate` thành công; truy vấn `pg_tables.rowsecurity` cho thấy RLS bật ở cả 10 bảng.
+  - Ghi chú: file `20261214115628_spec001_collection_tables.sql`. Những điểm `data-model.md` chưa ghi, tự chọn: trigger `set_updated_at` cho 7 bảng sửa được (`item_metrics`, `item_niche_candidates`, `quota_usage` chỉ chèn nên không có `updated_at`); `check` cho `slug` (kebab-case như `niche-config.ts`), ngưỡng 0–100, `relevance_min` 0–1, mô tả ≤ 500 ký tự, số liệu và units không âm, `priority = 'high'` chỉ cho từ khóa `include`; xóa ngách hoặc tin thì xóa theo (`cascade`) từ khóa, RSS, snapshot, ứng viên; xóa scan thì `quota_usage.scan_id` và `items.first_seen_scan_id` thành `null` để quota không mất; thêm chỉ mục cho các khóa ngoại chưa có chỉ mục; `grant` rõ cho `service_role` để không phụ thuộc cài đặt tự mở bảng mới của project. `src/migrations.test.ts` kiểm tra tĩnh: đủ 10 bảng, bảng nào cũng bật RLS, unique BR-202, đủ 5 `reason`. Ngày 2026-12-14 chưa chạy được kiểm tra cần key vì `.env.local` chưa có ba biến của Supabase CLI (xem T4.1).
+  - Commit: `feat(db): add collection tables migration (spec 001)`
+- [ ] **T4.3** Cài `@supabase/supabase-js` (đã duyệt ở spec mục 5) cho `@htr/db`. `pnpm db:types` sinh `src/database.types.ts` (bỏ qua trong Prettier và ESLint). `src/client.ts`: `createDbClient({ url, secretKey })`, không đọc env.
+  - Kiểm tra **[cần key]** cho bước sinh kiểu; lint, typecheck pass.
+  - Commit: `feat(db): add supabase client and generated types (spec 001)`
+- [ ] **T4.4** `src/repositories.ts`: các interface ở §3.7. `src/testing/`: repository giả trong bộ nhớ, giữ đúng ràng buộc unique của DB; export qua `@htr/db/testing`.
+  - Test: `BR-202` upsert cùng `(sourceType, sourceId)` hai lần chỉ ra một item, giữ `firstSeenScanId`; snapshot unique theo `(itemId, scanId)`; ứng viên cũ được giữ.
+  - Commit: `feat(db): add repository interfaces and in-memory fakes (spec 001, BR-202)`
+- [ ] **T4.5** `src/supabase/*.ts`: hiện thực Supabase cho scan, quota, item (`persistBatch` 4 bước ở §3.7), source health, đọc cấu hình ngách và `app_settings`.
+  - Test: chuyển dòng DB ↔ kiểu ứng dụng (hàm thuần); lint, typecheck pass. Phần gọi Supabase thật kiểm tra ở T7.x.
+  - Commit: `feat(db): add supabase repositories (spec 001, BR-202)`
+- [ ] **T4.6** `src/seed/plan-niche-seed.ts`: `planNicheSeed(current, desired)` (§3.3).
+  - Test: `BR-601` DB trống thì tạo đủ ngách, từ khóa, RSS, `app_settings`; `BR-601` áp dụng rồi lập lại kế hoạch thì 0 thay đổi (idempotent); `BR-603` ngách bị xóa khỏi YAML thì `enabled = false`, không xóa; đồng bộ từ khóa và RSS (thêm, xóa, đổi `priority`).
+  - Commit: `feat(db): add niche seed planner (spec 001, BR-601, BR-603)`
+- [ ] **T4.7** Migration `..._spec001_apply_niche_seed.sql` (hàm plpgsql, một transaction). Script `scripts/seed.ts` và lệnh gốc `db:seed`: nạp YAML qua `loadNicheConfig`, đọc trạng thái, lập kế hoạch, gọi RPC, in tóm tắt tạo / cập nhật / tắt.
+  - Kiểm tra **[cần key]**: `pnpm db:migrate` rồi `pnpm db:seed` hai lần, lần hai báo 0 thay đổi.
+  - Commit: `feat(db): add db:seed command (spec 001, BR-601)`
+
+## R5, R6, R9, R10, R11 — `apps/worker`
+
+- [ ] **T5.1** `parseCliArgs` thêm `--dry-run` (chỉ cho hai job quét). `src/env.ts`: biến bắt buộc theo job qua `loadEnv(..., { require })` (Q7). `src/logger.ts`: log JSON một dòng theo R11, có `scanId`, `step`, `counts`, `unitsUsed`. Script `job:*` chạy với `--env-file-if-exists=../../.env.local`.
+  - Test: `--dry-run` hợp lệ với `scan-trending`, lỗi với `cleanup`; `BR-503` thiếu `YOUTUBE_API_KEY` thì lỗi có tên biến, không có giá trị; dry-run không đòi biến Supabase; dòng log đúng các trường của R11.
+  - Commit: `feat(worker): add dry-run flag, per-job env and step logs (spec 001, BR-503)`
+- [ ] **T5.2** `src/jobs/scan-trending.ts`: điều phối theo R5 và §3.8, nhận phụ thuộc qua tham số; gắn `trending_chart` cho ngách `trending` (Q3); gộp video trùng trong một scan; cập nhật sức khỏe nguồn.
+  - Test (client giả, repository giả): trạng thái `succeeded` / `partial` / `failed`; `BR-202` chạy cùng scan hai lần không trùng `items`; video thịnh hành chung gắn `trending`; `BR-203` exclude chung và exclude của ngách chặn ứng viên `keyword`; `BR-105` category lỗi không dừng các category khác; category không hỗ trợ không tăng `consecutiveFailures`.
+  - Commit: `feat(worker): implement scan-trending job (spec 001, BR-104, BR-105)`
+- [ ] **T5.3** `src/jobs/scan-niche.ts`: điều phối theo R6; ghi quota ngay sau từng lời gọi (§3.7).
+  - Test: `BR-102` bỏ qua với `reason: quota` khi gần 90%; `BR-103` bỏ qua với `reason: keyword_limit` ở lần thứ 3; chỉ từ khóa `high` được tìm; `QuotaExceededError` dừng các lời gọi còn lại, scan `partial`; số dòng quota khớp số lời gọi.
+  - Commit: `feat(worker): implement scan-niche job (spec 001, BR-102, BR-103)`
+- [ ] **T5.4** `cli.ts`: nối job với YouTube client và repository Supabase thật; chế độ dry-run dùng repository chỉ đọc YAML và in tóm tắt R9 cùng cảnh báo tiêu quota thật. `send-digest`, `cleanup` vẫn `noop`.
+  - Test: tóm tắt dry-run (hàm thuần) đúng số video theo nguồn, theo ngách, 5 video đầu; lint, typecheck pass.
+  - Commit: `feat(worker): wire scan jobs to youtube and supabase (spec 001)`
+
+## CI và tài liệu
+
+- [ ] **T6.1** `jobs.yml`: bước `Run worker job` nhận `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` từ `secrets`; lịch vẫn tắt. `.env.example`: đánh dấu 3 biến bắt buộc với worker. README: lệnh `db:migrate`, `db:types`, `db:seed`, `--dry-run`, cách tạo `.env.local`.
+  - Commit: `ci: pass worker secrets to scheduled jobs (spec 001)`
+- [x] **T6.2** `.github/workflows/migrate.yml`: chạy `pnpm db:migrate` với `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` từ `secrets`. Chỉ chạy qua `workflow_dispatch` (người dùng yêu cầu 2026-12-14). Comment của ba biến trong `.env.example` ghi rõ file nào dùng.
+  - Kiểm tra **[cần key]**: thêm ba secret trên GitHub, chạy tay workflow, báo không có migration mới hoặc đẩy đúng migration chưa có.
+  - Commit: `ci: add manual database migration workflow (spec 001, BR-503)`
+- [x] **T6.3** `migrate.yml`: chỉ chạy từ `main` (điều kiện ở job), `environment: production`, bước `supabase db push --dry-run` chạy trước `supabase db push` (người dùng yêu cầu 2026-12-14, plan §3.2).
+  - Kiểm tra: `pnpm lint` (Prettier cho YAML); đọc lại workflow không có trigger nào ngoài `workflow_dispatch`. **[cần key]** chạy tay trên `main`: log có danh sách migration của bước dry-run rồi mới đến bước push; chạy từ nhánh khác thì job bị bỏ qua.
+  - Commit: `ci: restrict database migration to main with a dry run (spec 001, BR-503)`
+
+## Nghiệm thu (spec mục 6) — đều **[cần key]**
+
+- [ ] **T7.1** Migration trên project thật, kiểm tra RLS 10 bảng. `pnpm db:seed` hai lần, lần hai báo 0 thay đổi.
+- [ ] **T7.2** `job:scan-trending --dry-run`: danh sách video thịnh hành VN có ngách ứng viên hợp lý. Ghi lại phản hồi thật, cắt bớt, thay fixture viết tay (Q9), test vẫn pass. Ghi các category không hỗ trợ trending tại VN.
+  - Commit (nếu fixture đổi): `test(sources): replace youtube fixtures with recorded responses (spec 001)`
+- [ ] **T7.3** `job:scan-trending` thật: có `items`, `item_metrics`, `item_niche_candidates`, `quota_usage`, một `scans` `succeeded`; đo thời gian (dưới 2 phút). `job:scan-niche` thật ba lần: số đơn vị trong `quota_usage` khớp số lời gọi, lần thứ 3 mọi từ khóa bị bỏ qua với `keyword_limit`.
+- [ ] **T7.4** Chạy `scan-trending` với `YOUTUBE_API_KEY=invalid` đặt ngay trên dòng lệnh (`--env-file-if-exists` không ghi đè biến đã có): job không crash, scan `failed`, `consecutive_failures` tăng, log không chứa key.
+- [ ] **T7.5** Ghi bảng nghiệm thu và ghi chú bàn giao: quota thực tế mỗi job, số video trung bình mỗi lượt, category không hỗ trợ trending, thời gian một lượt.
+  - Commit: `docs: record spec 001 acceptance (spec 001)`
+
+## Ghi chú bàn giao — 2026-12-14 — Claude Code
+- Đã xong: T0.1–T0.3, T1.1–T1.5, T2.1, T3.1–T3.3, T4.1, T4.2, T6.2, T6.3 (xem ghi chú dưới từng task). Gộp R8b, R9b của spec 000 và AGENTS.md mục 2.7 do người dùng gửi. Nhánh đã đẩy lên `origin`.
+- Việc tiếp theo: T4.3 (cần migration đã đẩy lên), rồi T4.4–T4.7, T5.x, T6.1, T7.x.
+- Đang dở: kiểm tra **[cần key]** của T4.1 và T4.2 chưa chạy vì `.env.local` chưa có `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`. T4.3 cần migration đã đẩy lên để sinh `database.types.ts`.
+- Vấn đề phát hiện ngoài phạm vi:
+  - (Đã xử lý 2026-12-14: người dùng thêm R9b vào spec 000) **Spec 000 cần cập nhật R9:** bảng biến môi trường ở R9 chưa có ba biến chỉ dùng cho Supabase CLI (`SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`), trong khi R12 của spec 000 yêu cầu `.env.example` có "đủ các biến ở R9". Ba biến này không thuộc schema env của app (`packages/config`), dùng ở `packages/db/scripts/with-env.mjs` và `.github/workflows/migrate.yml`. Agent không tự sửa spec đã duyệt; người dùng cập nhật R9 (thêm cột "Dùng ở: Supabase CLI", bắt buộc: không với app).
+  - `SEARCH_LIST_COST_UNITS = 100` trong `packages/config/src/niche-config.ts` trùng với `YOUTUBE_OPERATION_COSTS['search.list']` trong `packages/core` (config không được phụ thuộc core).
+  - Telegram (`api.telegram.org`) bị chặn từ máy local (ECONNRESET), chưa lấy được `TELEGRAM_ADMIN_CHAT_ID`. Bot token đã lộ trong một phiên làm việc (không bị commit) nên cần thu hồi qua BotFather.
+  - `.gitleaksignore` (commit `abec1d4`) nằm trên nhánh `feat/000-scaffold`, chưa vào `main`.
+- Câu hỏi cho người dùng:
+  - (Đã trả lời 2026-12-14) Giới hạn `migrate.yml` chỉ chạy từ `main`: đồng ý, làm ở T6.3.
+  - (Đã xử lý 2026-12-14) R8b, R9b và AGENTS.md mục 2.7: người dùng gửi bản sửa dựa trên bản cũ (`spec.md`, `AGENTS copy.md`, zip tài liệu ở thư mục gốc). Theo lựa chọn của người dùng, chỉ gộp phần mới (R8b, R9b, ghi chú R9, R12, mục 2.7, cách gọi secret/publishable key ở spec 001 R1, `data-model.md`, `overview.md`), giữ trạng thái duyệt, glossary, `trending_chart` và AGENTS.md mục 4 hiện tại. Đối chiếu xong: chỉ `with-env.mjs` và `migrate.yml` dùng ba biến quản trị; không có biến `NEXT_PUBLIC_` nào.
+  - Người dùng cần cài trên GitHub (R8b): environment `production` với Deployment branches = `main`, Required reviewers, và ba biến R9b là environment secrets của `production`.

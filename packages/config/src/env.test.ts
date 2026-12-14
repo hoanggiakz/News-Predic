@@ -35,6 +35,26 @@ describe('loadEnv', () => {
     });
   });
 
+  it('reads the Supabase publishable and secret keys, and ignores the legacy names', () => {
+    const source = {
+      SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fake',
+      SUPABASE_SECRET_KEY: 'sb_secret_fake',
+      SUPABASE_ANON_KEY: 'legacy-anon',
+      SUPABASE_SERVICE_ROLE_KEY: 'legacy-service-role',
+    };
+
+    expect(loadEnv('web', source)).toEqual({
+      SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fake',
+      SUPABASE_SECRET_KEY: 'sb_secret_fake',
+      APP_TIMEZONE: DEFAULT_APP_TIMEZONE,
+    });
+    // The worker never needs the browser-safe key.
+    expect(loadEnv('worker', source)).toEqual({
+      SUPABASE_SECRET_KEY: 'sb_secret_fake',
+      APP_TIMEZONE: DEFAULT_APP_TIMEZONE,
+    });
+  });
+
   it('treats an empty string as not set', () => {
     expect(loadEnv('worker', { YOUTUBE_API_KEY: '' })).toEqual({
       APP_TIMEZONE: DEFAULT_APP_TIMEZONE,
@@ -58,7 +78,7 @@ describe('loadEnv', () => {
 
   it('BR-503: a missing required variable is reported by name without any value', () => {
     const source = {
-      SUPABASE_SERVICE_ROLE_KEY: 'service-role-secret-123',
+      SUPABASE_SECRET_KEY: 'sb_secret_fake-123',
       LLM_API_KEY: 'llm-secret-456',
     };
 

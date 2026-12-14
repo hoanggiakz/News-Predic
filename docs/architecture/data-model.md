@@ -113,7 +113,7 @@ Ngách ứng viên trước khi AI xác nhận.
 |---|---|---|
 | item_id | uuid FK → items | PK (item_id, niche_id) |
 | niche_id | uuid FK → niches | |
-| reason | text not null | `category` \| `keyword` \| `search` \| `rss_feed` |
+| reason | text not null | `trending_chart` \| `category` \| `keyword` \| `search` \| `rss_feed`. `trending_chart`: video trong danh sách thịnh hành chung (không lọc category), gắn vào ngách `trending`, `matched_term = null` (spec 001, Q3) |
 | matched_term | text null | |
 
 ### `quota_usage`
@@ -221,4 +221,4 @@ PK (topic_id, item_id).
 
 ## RLS
 
-Bật RLS cho tất cả bảng. Policy: chỉ người dùng đã đăng nhập và có trong danh sách quản trị (`app_settings.admins` hoặc bảng riêng ở spec 007) được đọc và ghi. Worker dùng `service_role`, bỏ qua RLS.
+Bật RLS cho tất cả bảng. Policy: chỉ người dùng đã đăng nhập và có trong danh sách quản trị (`app_settings.admins` hoặc bảng riêng ở spec 007) được đọc và ghi. Worker dùng secret key (role `service_role`), bỏ qua RLS.
