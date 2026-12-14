@@ -113,7 +113,7 @@ Ngách ứng viên trước khi AI xác nhận.
 |---|---|---|
 | item_id | uuid FK → items | PK (item_id, niche_id) |
 | niche_id | uuid FK → niches | |
-| reason | text not null | `category` \| `keyword` \| `search` \| `rss_feed` |
+| reason | text not null | `trending_chart` \| `category` \| `keyword` \| `search` \| `rss_feed`. `trending_chart`: video trong danh sách thịnh hành chung (không lọc category), gắn vào ngách `trending`, `matched_term = null` (spec 001, Q3) |
 | matched_term | text null | |
 
 ### `quota_usage`
