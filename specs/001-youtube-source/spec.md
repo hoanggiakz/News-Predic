@@ -143,7 +143,7 @@ Gặp `QuotaExceededError` ở bất kỳ đâu: dừng mọi lời gọi YouTub
 - In cảnh báo rõ ràng rằng dry-run vẫn tiêu quota YouTube thật.
 
 ### R10 — Biến môi trường
-Chuyển sang bắt buộc với worker: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `YOUTUBE_API_KEY`. Riêng `--dry-run` chỉ cần `YOUTUBE_API_KEY`.
+Chuyển sang bắt buộc với worker: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY`. Riêng `--dry-run` chỉ cần `YOUTUBE_API_KEY`.
 
 ### R11 — Log
 Mỗi bước ghi log JSON một dòng: `job`, `scanId`, `step` (`fetch_trending`, `fetch_category`, `search`, `match`, `persist`), `status`, `durationMs`, `counts`, `unitsUsed`. Kết thúc job có một dòng tổng kết.

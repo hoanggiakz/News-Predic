@@ -17,7 +17,7 @@
 - [x] **T0.1** Nhánh `feat/001-youtube-source` tách từ `main` (sau PR #4). Plan đã duyệt. Chuyển 2 giá trị người dùng điền nhầm vào `.env.example` sang `.env.local` (không mở file, `.env.example` trả về bản đã commit).
 - [x] **T0.2** Commit plan và tasks.
   - Commit: `docs: add plan and tasks for spec 001`
-- [x] **T0.3** *(người dùng yêu cầu 2026-12-14)* Đổi tên biến khóa Supabase theo hệ khóa API mới của Supabase: `SUPABASE_ANON_KEY` → `SUPABASE_PUBLISHABLE_KEY` (web), `SUPABASE_SERVICE_ROLE_KEY` → `SUPABASE_SECRET_KEY` (worker, web phía server). Sửa `.env.example`, schema env trong `packages/config`, test, plan và tasks này. Hai file spec đã duyệt chưa sửa (chờ người dùng).
+- [x] **T0.3** *(người dùng yêu cầu 2026-12-14)* Đổi tên biến khóa Supabase theo hệ khóa API mới của Supabase: `SUPABASE_ANON_KEY` → `SUPABASE_PUBLISHABLE_KEY` (web), `SUPABASE_SERVICE_ROLE_KEY` → `SUPABASE_SECRET_KEY` (worker, web phía server). Sửa `.env.example`, schema env trong `packages/config`, test, plan và tasks này. Người dùng cho phép sửa tên biến trong Spec 000 R9 và Spec 001 R10 (commit riêng).
   - Test: web nhận cả hai khóa, worker chỉ nhận khóa secret, tên cũ bị bỏ qua; test `BR-503` dùng tên mới.
   - Commit: `feat(config): rename supabase key env vars (spec 000 R9, spec 001 R10)`
 

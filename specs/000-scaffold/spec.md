@@ -92,8 +92,8 @@ Kiểm tra tự động (chạy trong `pnpm lint`):
   | Biến | Dùng ở | Bắt buộc |
   |---|---|---|
   | `SUPABASE_URL` | web, worker | Có (từ spec 001) |
-  | `SUPABASE_ANON_KEY` | web | Có |
-  | `SUPABASE_SERVICE_ROLE_KEY` | worker, web (server) | Có |
+  | `SUPABASE_PUBLISHABLE_KEY` | web | Có |
+  | `SUPABASE_SECRET_KEY` | worker, web (server) | Có |
   | `YOUTUBE_API_KEY` | worker | Có (từ spec 001) |
   | `THREADS_ACCESS_TOKEN` | worker | Không (BR-107) |
   | `TELEGRAM_BOT_TOKEN` | worker, web | Có (từ spec 006) |
