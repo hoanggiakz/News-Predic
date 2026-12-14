@@ -1,0 +1,41 @@
+name: Database migration
+
+# Manual only: changing the schema of the shared Supabase project is a deliberate act, never a side
+# effect of a push or a merge. There is deliberately no push, pull_request or schedule trigger.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Two pushes must never run against the database at the same time; a second run waits.
+concurrency:
+  group: db-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Push migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - run: pnpm install --frozen-lockfile
+
+      # with-env.mjs prefers variables already in the environment, so no .env.local is needed here.
+      # It links the project, then runs `supabase db push`. BR-503: values come only from secrets.
+      - name: Push migrations
+        env:
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: pnpm db:migrate

@@ -53,6 +53,7 @@ db          → core, config    (kiểu Item, NicheConfig cho seed)
   - `pnpm db:seed` → script `tsx` trong `packages/db`.
 - `database.types.ts` là file sinh tự động: thêm vào `.prettierignore` và phần ignore của ESLint, giống `packages/db/supabase/`.
 - **Supabase CLI chạy không cần hỏi đáp (Q1):** CLI tự đọc `SUPABASE_ACCESS_TOKEN` và `SUPABASE_DB_PASSWORD` từ biến môi trường. Thêm ba biến chỉ dùng cho CLI (app không đọc) vào `.env.example`: `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`. Script `packages/db/scripts/with-env.mjs` nạp `.env.local` bằng `process.loadEnvFile` (có sẵn trong Node, không thêm dependency) rồi chạy lệnh `supabase` với các biến đó. Các script `db:*` dùng wrapper này, nên `link`, `db push`, `gen types` chạy được mà agent không phải mở file.
+- **Workflow migration (người dùng chốt 2026-12-14):** `.github/workflows/migrate.yml` chạy `pnpm db:migrate` với ba biến lấy từ GitHub secrets. **Chỉ chạy qua `workflow_dispatch`**, không có trigger `push`, `pull_request` hay `schedule`. `ci.yml` không đụng tới database.
 
 ### 3.3 Seed cấu hình (R2, BR-601, BR-603)
 
@@ -188,6 +189,7 @@ packages/db/src/{client,repositories,seed,supabase-*}.ts               mới
 packages/db/src/testing/*.ts                                            mới, repository giả
 packages/db/scripts/seed.ts                                             mới
 packages/db/scripts/with-env.mjs                                        mới, nạp .env.local cho Supabase CLI
+.github/workflows/migrate.yml                                           mới, chỉ chạy tay (workflow_dispatch)
 docs/architecture/data-model.md                                         đổi: thêm reason trending_chart
 packages/core/src/{item,keyword-match,iso-duration,quota,scan-status,source-health}.ts + test
 packages/sources/src/youtube/{client,schemas,map-item,errors}.ts + test

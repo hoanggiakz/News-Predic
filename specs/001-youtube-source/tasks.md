@@ -106,6 +106,9 @@
 
 - [ ] **T6.1** `jobs.yml`: bước `Run worker job` nhận `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` từ `secrets`; lịch vẫn tắt. `.env.example`: đánh dấu 3 biến bắt buộc với worker. README: lệnh `db:migrate`, `db:types`, `db:seed`, `--dry-run`, cách tạo `.env.local`.
   - Commit: `ci: pass worker secrets to scheduled jobs (spec 001)`
+- [x] **T6.2** `.github/workflows/migrate.yml`: chạy `pnpm db:migrate` với `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` từ `secrets`. Chỉ chạy qua `workflow_dispatch` (người dùng yêu cầu 2026-12-14). Comment của ba biến trong `.env.example` ghi rõ file nào dùng.
+  - Kiểm tra **[cần key]**: thêm ba secret trên GitHub, chạy tay workflow, báo không có migration mới hoặc đẩy đúng migration chưa có.
+  - Commit: `ci: add manual database migration workflow (spec 001, BR-503)`
 
 ## Nghiệm thu (spec mục 6) — đều **[cần key]**
 
@@ -116,3 +119,14 @@
 - [ ] **T7.4** Chạy `scan-trending` với `YOUTUBE_API_KEY=invalid` đặt ngay trên dòng lệnh (`--env-file-if-exists` không ghi đè biến đã có): job không crash, scan `failed`, `consecutive_failures` tăng, log không chứa key.
 - [ ] **T7.5** Ghi bảng nghiệm thu và ghi chú bàn giao: quota thực tế mỗi job, số video trung bình mỗi lượt, category không hỗ trợ trending, thời gian một lượt.
   - Commit: `docs: record spec 001 acceptance (spec 001)`
+
+## Ghi chú bàn giao — 2026-12-14 — Claude Code
+- Đã xong: T0.1–T0.3, T1.1–T1.5, T2.1, T3.1–T3.3, T4.1, T4.2, T6.2 (xem ghi chú dưới từng task).
+- Đang dở: kiểm tra **[cần key]** của T4.1 và T4.2 chưa chạy vì `.env.local` chưa có `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`. T4.3 cần migration đã đẩy lên để sinh `database.types.ts`.
+- Vấn đề phát hiện ngoài phạm vi:
+  - **Spec 000 cần cập nhật R9:** bảng biến môi trường ở R9 chưa có ba biến chỉ dùng cho Supabase CLI (`SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`), trong khi R12 của spec 000 yêu cầu `.env.example` có "đủ các biến ở R9". Ba biến này không thuộc schema env của app (`packages/config`), dùng ở `packages/db/scripts/with-env.mjs` và `.github/workflows/migrate.yml`. Agent không tự sửa spec đã duyệt; người dùng cập nhật R9 (thêm cột "Dùng ở: Supabase CLI", bắt buộc: không với app).
+  - `SEARCH_LIST_COST_UNITS = 100` trong `packages/config/src/niche-config.ts` trùng với `YOUTUBE_OPERATION_COSTS['search.list']` trong `packages/core` (config không được phụ thuộc core).
+  - Telegram (`api.telegram.org`) bị chặn từ máy local (ECONNRESET), chưa lấy được `TELEGRAM_ADMIN_CHAT_ID`. Bot token đã lộ trong một phiên làm việc (không bị commit) nên cần thu hồi qua BotFather.
+  - `.gitleaksignore` (commit `abec1d4`) nằm trên nhánh `feat/000-scaffold`, chưa vào `main`.
+- Câu hỏi cho người dùng:
+  - Có muốn giới hạn `migrate.yml` chỉ chạy từ nhánh `main` không? Hiện `workflow_dispatch` chọn được nhánh bất kỳ, nên có thể đẩy migration của một nhánh chưa merge.
