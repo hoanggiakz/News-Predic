@@ -109,6 +109,9 @@
 - [x] **T6.2** `.github/workflows/migrate.yml`: chạy `pnpm db:migrate` với `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` từ `secrets`. Chỉ chạy qua `workflow_dispatch` (người dùng yêu cầu 2026-12-14). Comment của ba biến trong `.env.example` ghi rõ file nào dùng.
   - Kiểm tra **[cần key]**: thêm ba secret trên GitHub, chạy tay workflow, báo không có migration mới hoặc đẩy đúng migration chưa có.
   - Commit: `ci: add manual database migration workflow (spec 001, BR-503)`
+- [ ] **T6.3** `migrate.yml`: chỉ chạy từ `main` (điều kiện ở job), `environment: production`, bước `supabase db push --dry-run` chạy trước `supabase db push` (người dùng yêu cầu 2026-12-14, plan §3.2).
+  - Kiểm tra: `pnpm lint` (Prettier cho YAML); đọc lại workflow không có trigger nào ngoài `workflow_dispatch`. **[cần key]** chạy tay trên `main`: log có danh sách migration của bước dry-run rồi mới đến bước push; chạy từ nhánh khác thì job bị bỏ qua.
+  - Commit: `ci: restrict database migration to main with a dry run (spec 001, BR-503)`
 
 ## Nghiệm thu (spec mục 6) — đều **[cần key]**
 
@@ -129,4 +132,5 @@
   - Telegram (`api.telegram.org`) bị chặn từ máy local (ECONNRESET), chưa lấy được `TELEGRAM_ADMIN_CHAT_ID`. Bot token đã lộ trong một phiên làm việc (không bị commit) nên cần thu hồi qua BotFather.
   - `.gitleaksignore` (commit `abec1d4`) nằm trên nhánh `feat/000-scaffold`, chưa vào `main`.
 - Câu hỏi cho người dùng:
-  - Có muốn giới hạn `migrate.yml` chỉ chạy từ nhánh `main` không? Hiện `workflow_dispatch` chọn được nhánh bất kỳ, nên có thể đẩy migration của một nhánh chưa merge.
+  - (Đã trả lời 2026-12-14) Giới hạn `migrate.yml` chỉ chạy từ `main`: đồng ý, làm ở T6.3.
+  - Người dùng nói spec 000 đã có R8b, R9b và AGENTS.md mục 2.7 đã cập nhật, nhưng ngày 2026-12-14 trên đĩa và mọi nhánh (kể cả `origin`) chưa có R8b, R9b, còn mục 2.7 vẫn như cũ. T6.3 làm theo ba yêu cầu người dùng ghi trong tin nhắn; cần đối chiếu lại khi các file đó được lưu.

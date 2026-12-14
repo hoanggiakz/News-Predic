@@ -54,6 +54,10 @@ db          → core, config    (kiểu Item, NicheConfig cho seed)
 - `database.types.ts` là file sinh tự động: thêm vào `.prettierignore` và phần ignore của ESLint, giống `packages/db/supabase/`.
 - **Supabase CLI chạy không cần hỏi đáp (Q1):** CLI tự đọc `SUPABASE_ACCESS_TOKEN` và `SUPABASE_DB_PASSWORD` từ biến môi trường. Thêm ba biến chỉ dùng cho CLI (app không đọc) vào `.env.example`: `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`. Script `packages/db/scripts/with-env.mjs` nạp `.env.local` bằng `process.loadEnvFile` (có sẵn trong Node, không thêm dependency) rồi chạy lệnh `supabase` với các biến đó. Các script `db:*` dùng wrapper này, nên `link`, `db push`, `gen types` chạy được mà agent không phải mở file.
 - **Workflow migration (người dùng chốt 2026-12-14):** `.github/workflows/migrate.yml` chạy `pnpm db:migrate` với ba biến lấy từ GitHub secrets. **Chỉ chạy qua `workflow_dispatch`**, không có trigger `push`, `pull_request` hay `schedule`. `ci.yml` không đụng tới database.
+  - **Bổ sung (người dùng chốt 2026-12-14):**
+    - Chỉ chạy từ `main`: job có điều kiện `github.ref == 'refs/heads/main'`. Chạy từ nhánh khác thì job bị bỏ qua, không chạm database.
+    - Job dùng `environment: production`. Ba secret nên đặt ở environment này. Nên bật thêm "Deployment branches: main" trong cài đặt environment trên GitHub để chặn thêm một lớp ngoài YAML.
+    - Chạy `supabase db push --dry-run` trước `supabase db push`: liệt kê migration sẽ áp dụng vào log và dừng sớm nếu không kết nối được hoặc lịch sử migration lệch. Cả hai bước nằm trong một job, nên duyệt environment (nếu bật) diễn ra trước khi chạy dry-run.
 
 ### 3.3 Seed cấu hình (R2, BR-601, BR-603)
 
