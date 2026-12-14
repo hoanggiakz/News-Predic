@@ -32,7 +32,7 @@
 - [x] **T1.3** `src/iso-duration.ts`: `parseIsoDuration`.
   - Test: `PT1H2M3S`, chỉ phút, chỉ giây, `P1DT1H`, `PT0S`, chuỗi không hợp lệ trả `null`.
   - Commit: `feat(core): add iso duration parser (spec 001)`
-- [ ] **T1.4** `src/quota.ts`: hằng chi phí `videos.list = 1`, `search.list = 100`; `getQuotaDate(now)`; `canSpend(...)`; `canSearchKeyword(...)` (§3.5).
+- [x] **T1.4** `src/quota.ts`: hằng chi phí `videos.list = 1`, `search.list = 100`; `getQuotaDate(now)`; `canSpend(...)`; `canSearchKeyword(...)` (§3.5).
   - Test: `BR-102` `getQuotaDate` mùa đông 07:59 và 08:00 UTC ra hai ngày khác nhau; mùa hè 06:59 và 07:00 UTC ra hai ngày khác nhau, 07:59 và 08:00 UTC cùng ngày; `BR-102` `search.list` bị chặn ở 90%, `videos.list` chạy tới 100%; `BR-103` lần tìm thứ 3 trong ngày bị chặn.
   - Commit: `feat(core): add youtube quota checks (spec 001, BR-102, BR-103)`
 - [ ] **T1.5** `src/scan-status.ts`: `resolveScanStatus`. `src/source-health.ts`: `nextSourceHealth(previous, outcome, now)`, `shouldAlertSourceFailing(health, threshold)`, `shouldWarnUnsupportedCategory(previous, now)` (Q5).
