@@ -4,3 +4,5 @@ export * from './item';
 export * from './iso-duration';
 export * from './keyword-match';
 export * from './quota';
+export * from './scan-status';
+export * from './source-health';
