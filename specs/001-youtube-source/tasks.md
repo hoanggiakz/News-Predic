@@ -109,7 +109,7 @@
 - [x] **T6.2** `.github/workflows/migrate.yml`: chạy `pnpm db:migrate` với `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` từ `secrets`. Chỉ chạy qua `workflow_dispatch` (người dùng yêu cầu 2026-12-14). Comment của ba biến trong `.env.example` ghi rõ file nào dùng.
   - Kiểm tra **[cần key]**: thêm ba secret trên GitHub, chạy tay workflow, báo không có migration mới hoặc đẩy đúng migration chưa có.
   - Commit: `ci: add manual database migration workflow (spec 001, BR-503)`
-- [ ] **T6.3** `migrate.yml`: chỉ chạy từ `main` (điều kiện ở job), `environment: production`, bước `supabase db push --dry-run` chạy trước `supabase db push` (người dùng yêu cầu 2026-12-14, plan §3.2).
+- [x] **T6.3** `migrate.yml`: chỉ chạy từ `main` (điều kiện ở job), `environment: production`, bước `supabase db push --dry-run` chạy trước `supabase db push` (người dùng yêu cầu 2026-12-14, plan §3.2).
   - Kiểm tra: `pnpm lint` (Prettier cho YAML); đọc lại workflow không có trigger nào ngoài `workflow_dispatch`. **[cần key]** chạy tay trên `main`: log có danh sách migration của bước dry-run rồi mới đến bước push; chạy từ nhánh khác thì job bị bỏ qua.
   - Commit: `ci: restrict database migration to main with a dry run (spec 001, BR-503)`
 
