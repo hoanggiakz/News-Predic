@@ -1,4 +1,5 @@
 export const PACKAGE_NAME = '@htr/core';
 
 export * from './item';
+export * from './iso-duration';
 export * from './keyword-match';

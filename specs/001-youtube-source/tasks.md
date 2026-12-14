@@ -26,7 +26,7 @@
 - [x] **T1.2** `src/keyword-match.ts`: `normalizeText` (NFC, chữ thường, gộp khoảng trắng), `matchKeywords(text, include, exclude)` dùng ranh giới từ Unicode, escape ký tự regex (§3.5).
   - Test (`BR-203`): khớp cụm từ; "xe" không khớp "xem"; phân biệt dấu ("xe" / "xé"); không phân biệt hoa thường; exclude chặn kết quả; văn bản NFD vẫn khớp; từ khóa có ký tự regex đặc biệt.
   - Commit: `feat(core): add keyword matching (spec 001, BR-203)`
-- [ ] **T1.3** `src/iso-duration.ts`: `parseIsoDuration`.
+- [x] **T1.3** `src/iso-duration.ts`: `parseIsoDuration`.
   - Test: `PT1H2M3S`, chỉ phút, chỉ giây, `P1DT1H`, `PT0S`, chuỗi không hợp lệ trả `null`.
   - Commit: `feat(core): add iso duration parser (spec 001)`
 - [ ] **T1.4** `src/quota.ts`: hằng chi phí `videos.list = 1`, `search.list = 100`; `getQuotaDate(now)`; `canSpend(...)`; `canSearchKeyword(...)` (§3.5).
