@@ -41,8 +41,9 @@
 
 ## Cấu hình — `packages/config`
 
-- [ ] **T2.1** `src/youtube-settings.ts`: `youtubeSettingsSchema`, `DEFAULT_YOUTUBE_SETTINGS` (bảng §3.4), `resolveYoutubeSettings(override: unknown)` trả mặc định khi không có ghi đè, ghép từng trường khi có. Hằng quota trong `niche-config.ts` lấy giá trị từ cùng mặc định.
+- [x] **T2.1** `src/youtube-settings.ts`: `youtubeSettingsSchema`, `DEFAULT_YOUTUBE_SETTINGS` (bảng §3.4), `resolveYoutubeSettings(override: unknown)` trả mặc định khi không có ghi đè, ghép từng trường khi có. Hằng quota trong `niche-config.ts` lấy giá trị từ cùng mặc định.
   - Test: không ghi đè thì ra mặc định theo BR; ghi đè một phần; giá trị sai (ngưỡng > 1, số trang âm) thì lỗi; test ngân sách quota của Spec 000 vẫn pass.
+  - Ghi chú: `SEARCH_LIST_COST_UNITS = 100` trong `niche-config.ts` trùng với `YOUTUBE_OPERATION_COSTS` của core. Dùng chung thì `config` phải phụ thuộc `core`, plan chưa có chiều này nên giữ nguyên.
   - Commit: `feat(config): add youtube settings (spec 001, BR-102, BR-103)`
 
 ## R4 — `packages/sources/youtube`

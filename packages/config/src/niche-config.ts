@@ -1,11 +1,15 @@
 import { z } from 'zod';
 
-// Named defaults from business-rules.md. Later specs move them into runtime config (plan Q3).
+import { DEFAULT_YOUTUBE_SETTINGS } from './youtube-settings';
+
+// Named defaults from business-rules.md (plan spec 000 Q3). The two shared with the run-time
+// YouTube settings come from there so the seed budget check and the scans use the same numbers.
 // BR-103: search.list is the expensive call, allowed only for high-priority keywords.
 export const MAX_HIGH_PRIORITY_KEYWORDS_PER_NICHE = 3;
-export const MAX_SEARCHES_PER_KEYWORD_PER_DAY = 2;
+export const MAX_SEARCHES_PER_KEYWORD_PER_DAY =
+  DEFAULT_YOUTUBE_SETTINGS.maxSearchesPerKeywordPerDay;
 export const SEARCH_LIST_COST_UNITS = 100;
-export const YOUTUBE_DAILY_QUOTA_UNITS = 10_000;
+export const YOUTUBE_DAILY_QUOTA_UNITS = DEFAULT_YOUTUBE_SETTINGS.dailyQuotaUnits;
 // Share of the daily quota that seeded keyword searches may plan to use, leaving room for videos.list.
 export const MAX_SEARCH_QUOTA_SHARE = 0.5;
 
