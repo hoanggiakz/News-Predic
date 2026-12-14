@@ -86,14 +86,24 @@ Kiểm tra tự động (chạy trong `pnpm lint`):
 - **Toàn bộ lịch ở trạng thái tắt** (comment khối `schedule`), chỉ chạy được bằng `workflow_dispatch`. Bật lịch thuộc spec sau.
 - Có `concurrency` theo tên job, không chạy chồng.
 
+### R8b — Workflow migration (`.github/workflows/migrate.yml`)
+- **Chỉ** có trigger `workflow_dispatch`. Không có `push`, `pull_request` hay `schedule`. `ci.yml` không được kết nối database.
+- **Chỉ chạy từ nhánh `main`**, chặn bằng hai lớp:
+  1. Điều kiện ở job: `if: github.ref == 'refs/heads/main'`.
+  2. Job dùng GitHub Environment tên `production`. Environment này chỉ cho phép nhánh `main` (Deployment branches) và **bắt buộc người duyệt** (Required reviewers) trước khi chạy.
+- Ba biến quản trị (R9b) lưu dưới dạng **environment secrets** của `production`, không phải repository secrets. Workflow khác và PR không đọc được.
+- Các bước: link project → `supabase db push --dry-run` (in danh sách migration sẽ chạy) → `supabase db push`.
+- `concurrency` cố định một nhóm, lần chạy sau chờ lần trước xong, không hủy lần đang chạy.
+- Không bật chế độ debug của CLI, không in giá trị biến ra log.
+
 ### R9 — `packages/config`
 - **Schema biến môi trường** (Zod), mỗi app chỉ validate các biến nó cần:
 
   | Biến | Dùng ở | Bắt buộc |
   |---|---|---|
   | `SUPABASE_URL` | web, worker | Có (từ spec 001) |
-  | `SUPABASE_PUBLISHABLE_KEY` | web | Có |
-  | `SUPABASE_SECRET_KEY` | worker, web (server) | Có |
+  | `SUPABASE_PUBLISHABLE_KEY` | web | Có (khóa dạng `sb_publishable_…`) |
+  | `SUPABASE_SECRET_KEY` | worker, web (chỉ phía server) | Có (khóa dạng `sb_secret_…`) |
   | `YOUTUBE_API_KEY` | worker | Có (từ spec 001) |
   | `THREADS_ACCESS_TOKEN` | worker | Không (BR-107) |
   | `TELEGRAM_BOT_TOKEN` | worker, web | Có (từ spec 006) |
@@ -103,8 +113,22 @@ Kiểm tra tự động (chạy trong `pnpm lint`):
   | `LLM_MODEL` | worker | Có (từ spec 005) |
   | `APP_TIMEZONE` | tất cả | Không, mặc định `Asia/Ho_Chi_Minh` |
 
+  Không dùng khóa kiểu cũ `anon` / `service_role` (Supabase đang ngừng hỗ trợ). Không bao giờ đặt tiền tố `NEXT_PUBLIC_` cho `SUPABASE_SECRET_KEY`.
   Trong spec này mọi biến đều để optional. Mỗi spec sau chuyển biến của mình sang bắt buộc.
   Thông báo lỗi validate chỉ ghi **tên** biến bị thiếu hoặc sai, không bao giờ in giá trị (BR-503).
+
+### R9b — Biến quản trị cho Supabase CLI (không thuộc `packages/config`)
+
+  | Biến | Dùng ở | Mục đích |
+  |---|---|---|
+  | `SUPABASE_PROJECT_REF` | `with-env.mjs`, `migrate.yml` | Xác định project để `supabase link` |
+  | `SUPABASE_ACCESS_TOKEN` | Supabase CLI (qua `with-env.mjs`, `migrate.yml`) | Đăng nhập Management API cho `link`, `gen types --linked` |
+  | `SUPABASE_DB_PASSWORD` | Supabase CLI (qua `with-env.mjs`, `migrate.yml`) | Kết nối Postgres cho `link`, `db push` |
+
+  - Đây là **quyền quản trị**, mạnh hơn `SUPABASE_SECRET_KEY`: access token quản lý được mọi project trong tài khoản, mật khẩu DB sửa được cấu trúc database.
+  - **Không đưa vào schema env của `packages/config`.** Code của `apps/web`, `apps/worker` và mọi package không được đọc ba biến này.
+  - Chỉ `with-env.mjs` (cho `pnpm db:migrate`, `pnpm db:types` ở local) đọc chúng, và chỉ chuyển đúng ba biến này cho CLI.
+  - Trên GitHub: chỉ là environment secrets của `production` (R8b). Không đặt trên Vercel.
 
 - **Schema cấu hình ngách** cho `config/seed/niches.yaml`, đúng cấu trúc hiện có của file, kèm các kiểm tra:
   - `slug` dạng kebab-case, không trùng (BR-603).
@@ -127,7 +151,7 @@ Kiểm tra tự động (chạy trong `pnpm lint`):
 
 ### R12 — Tài liệu và file gốc
 - `README.md`: giới thiệu, yêu cầu môi trường, các bước chạy local, danh sách lệnh, link tới `docs/` và `AGENTS.md`.
-- `.env.example`: đủ các biến ở R9, giá trị để trống, có comment mô tả.
+- `.env.example`: đủ các biến ở R9 và R9b, giá trị để trống, có comment mô tả. Biến R9b ghi rõ là biến quản trị, app không đọc.
 - `.gitignore` chặn `.env*` (trừ `.env.example`), `node_modules`, thư mục build, báo cáo coverage và Playwright.
 - `.editorconfig`: UTF-8, LF, 2 dấu cách.
 - Cập nhật AGENTS.md mục 4: thêm `apps/worker` và trạng thái ADR-002.

@@ -221,4 +221,4 @@ PK (topic_id, item_id).
 
 ## RLS
 
-Bật RLS cho tất cả bảng. Policy: chỉ người dùng đã đăng nhập và có trong danh sách quản trị (`app_settings.admins` hoặc bảng riêng ở spec 007) được đọc và ghi. Worker dùng `service_role`, bỏ qua RLS.
+Bật RLS cho tất cả bảng. Policy: chỉ người dùng đã đăng nhập và có trong danh sách quản trị (`app_settings.admins` hoặc bảng riêng ở spec 007) được đọc và ghi. Worker dùng secret key (role `service_role`), bỏ qua RLS.

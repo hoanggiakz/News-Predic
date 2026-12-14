@@ -34,7 +34,7 @@ Kết thúc spec này, database có dữ liệu thật về video thịnh hành 
 
 ### R1 — Migration và RLS
 - Tạo đúng các bảng ở mục 2.1 theo `data-model.md`, gồm cả ràng buộc unique và chỉ mục liên quan.
-- Bật RLS cho mọi bảng. Spec này chưa tạo policy cho người dùng (dashboard ở spec 007). Worker dùng `service_role`.
+- Bật RLS cho mọi bảng. Spec này chưa tạo policy cho người dùng (dashboard ở spec 007). Worker dùng secret key (`sb_secret_…`, chạy với role `service_role` của Postgres).
 - Sinh kiểu TypeScript cho database bằng Supabase CLI, lưu trong `packages/db`. Có lệnh `pnpm db:types`.
 
 ### R2 — Seed cấu hình (BR-601, BR-603)

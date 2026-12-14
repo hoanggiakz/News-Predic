@@ -21,7 +21,7 @@ Trước khi làm bất kỳ task nào, đọc theo thứ tự:
 4. **Chỉ dùng nguồn dữ liệu chính thức** (BR-101). Không cào HTML, không dùng cookie hay phiên đăng nhập, không dùng scraper bên thứ ba.
 5. **Không thêm dependency mới** khi chưa được người dùng đồng ý. Đề xuất kèm lý do và phương án thay thế.
 6. **Không hard-code giá trị cấu hình** (ngưỡng, khung giờ, trọng số, giới hạn). Đọc từ config, giá trị mặc định lấy theo business-rules.
-7. **Không đụng vào bí mật** (BR-503). Không đọc, in, log hay commit giá trị trong `.env`. Biến mới thì thêm tên vào `.env.example`.
+7. **Không đụng vào bí mật** (BR-503). Không đọc, in, log hay commit giá trị trong `.env`. Biến mới thì thêm tên vào `.env.example`. **Thông tin quản trị** (Supabase access token, mật khẩu DB) không bao giờ được code ứng dụng đọc. Chỉ script công cụ và workflow migration dùng (spec 000 R8b, R9b).
 8. **Có xung đột hoặc mơ hồ thì dừng và hỏi.** Ví dụ spec mâu thuẫn với BR, hoặc không rõ hành vi mong muốn. Không tự đoán rồi làm.
 9. **Đổi quy tắc nghiệp vụ hay kiến trúc** phải cập nhật tài liệu (`business-rules.md` hoặc ADR) **trước**, rồi mới sửa code.
 
