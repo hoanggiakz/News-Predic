@@ -14,5 +14,8 @@
   "devDependencies": {
     "@htr/tsconfig": "workspace:*",
     "supabase": "^3.6.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0"
   }
 }

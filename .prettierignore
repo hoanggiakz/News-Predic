@@ -21,3 +21,4 @@ pnpm-lock.yaml
 
 # Generated and maintained by the Supabase CLI
 packages/db/supabase/
+packages/db/src/database.types.ts

@@ -71,8 +71,9 @@
   - Kiểm tra **[cần key]**: `pnpm db:migrate` thành công; truy vấn `pg_tables.rowsecurity` cho thấy RLS bật ở cả 10 bảng.
   - Ghi chú: file `20261214115628_spec001_collection_tables.sql`. Những điểm `data-model.md` chưa ghi, tự chọn: trigger `set_updated_at` cho 7 bảng sửa được (`item_metrics`, `item_niche_candidates`, `quota_usage` chỉ chèn nên không có `updated_at`); `check` cho `slug` (kebab-case như `niche-config.ts`), ngưỡng 0–100, `relevance_min` 0–1, mô tả ≤ 500 ký tự, số liệu và units không âm, `priority = 'high'` chỉ cho từ khóa `include`; xóa ngách hoặc tin thì xóa theo (`cascade`) từ khóa, RSS, snapshot, ứng viên; xóa scan thì `quota_usage.scan_id` và `items.first_seen_scan_id` thành `null` để quota không mất; thêm chỉ mục cho các khóa ngoại chưa có chỉ mục; `grant` rõ cho `service_role` để không phụ thuộc cài đặt tự mở bảng mới của project. `src/migrations.test.ts` kiểm tra tĩnh: đủ 10 bảng, bảng nào cũng bật RLS, unique BR-202, đủ 5 `reason`. Ngày 2026-12-14 chưa chạy được kiểm tra cần key vì `.env.local` chưa có ba biến của Supabase CLI (xem T4.1). **2026-12-15:** đã chạy. Truy vấn chỉ đọc `pg_tables`: RLS bật ở 10/10 bảng của schema `public`. `supabase db advisors --remote`: không có cảnh báo.
   - Commit: `feat(db): add collection tables migration (spec 001)`
-- [ ] **T4.3** Cài `@supabase/supabase-js` (đã duyệt ở spec mục 5) cho `@htr/db`. `pnpm db:types` sinh `src/database.types.ts` (bỏ qua trong Prettier và ESLint). `src/client.ts`: `createDbClient({ url, secretKey })`, không đọc env.
+- [x] **T4.3** Cài `@supabase/supabase-js` (đã duyệt ở spec mục 5) cho `@htr/db`. `pnpm db:types` sinh `src/database.types.ts` (bỏ qua trong Prettier và ESLint). `src/client.ts`: `createDbClient({ url, secretKey })`, không đọc env.
   - Kiểm tra **[cần key]** cho bước sinh kiểu; lint, typecheck pass.
+  - Ghi chú: `@supabase/supabase-js` 2.120.0. Kiểu sinh từ project thật ngày 2026-12-15 (10 bảng, schema `public`). CLI in ra code chưa định dạng; file này nằm trong `.prettierignore` và ignore của ESLint nên giữ nguyên. Client tắt lưu và làm mới phiên vì job là CLI chạy ngắn, không có người đăng nhập. Test giả lập `fetch` để kiểm tra URL và `apikey`, không gọi mạng.
   - Commit: `feat(db): add supabase client and generated types (spec 001)`
 - [ ] **T4.4** `src/repositories.ts`: các interface ở §3.7. `src/testing/`: repository giả trong bộ nhớ, giữ đúng ràng buộc unique của DB; export qua `@htr/db/testing`.
   - Test: `BR-202` upsert cùng `(sourceType, sourceId)` hai lần chỉ ra một item, giữ `firstSeenScanId`; snapshot unique theo `(itemId, scanId)`; ứng viên cũ được giữ.
@@ -125,14 +126,17 @@
 
 ## Ghi chú bàn giao — 2026-12-14 — Claude Code
 - Đã xong: T0.1–T0.3, T1.1–T1.5, T2.1, T3.1–T3.3, T4.1, T4.2, T6.2, T6.3 (xem ghi chú dưới từng task). Gộp R8b, R9b của spec 000 và AGENTS.md mục 2.7 do người dùng gửi. Nhánh đã đẩy lên `origin`.
-- Việc tiếp theo: T4.3 (cần migration đã đẩy lên), rồi T4.4–T4.7, T5.x, T6.1, T7.x.
-- Đang dở: kiểm tra **[cần key]** của T4.1 và T4.2 chưa chạy vì `.env.local` chưa có `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`. T4.3 cần migration đã đẩy lên để sinh `database.types.ts`.
+- Việc tiếp theo: T4.4–T4.7, T5.x, T6.1, T7.x.
+- 2026-12-15: chạy xong kiểm tra cần key của T4.1, T4.2 (migration đã lên project thật, RLS 10/10), sửa `--remote` cho Supabase CLI 3.x, làm T4.3.
+- Đang dở: không có.
 - Vấn đề phát hiện ngoài phạm vi:
   - (Đã xử lý 2026-12-14: người dùng thêm R9b vào spec 000) **Spec 000 cần cập nhật R9:** bảng biến môi trường ở R9 chưa có ba biến chỉ dùng cho Supabase CLI (`SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`), trong khi R12 của spec 000 yêu cầu `.env.example` có "đủ các biến ở R9". Ba biến này không thuộc schema env của app (`packages/config`), dùng ở `packages/db/scripts/with-env.mjs` và `.github/workflows/migrate.yml`. Agent không tự sửa spec đã duyệt; người dùng cập nhật R9 (thêm cột "Dùng ở: Supabase CLI", bắt buộc: không với app).
   - `SEARCH_LIST_COST_UNITS = 100` trong `packages/config/src/niche-config.ts` trùng với `YOUTUBE_OPERATION_COSTS['search.list']` trong `packages/core` (config không được phụ thuộc core).
-  - Telegram (`api.telegram.org`) bị chặn từ máy local (ECONNRESET), chưa lấy được `TELEGRAM_ADMIN_CHAT_ID`. Bot token đã lộ trong một phiên làm việc (không bị commit) nên cần thu hồi qua BotFather.
+  - Telegram (`api.telegram.org`) bị chặn từ máy local (ECONNRESET). `TELEGRAM_ADMIN_CHAT_ID` đã có trong `.env.local` (2026-12-15). Bot token đã lộ trong một phiên làm việc (không bị commit) nên cần thu hồi qua BotFather.
   - `.gitleaksignore` (commit `abec1d4`) nằm trên nhánh `feat/000-scaffold`, chưa vào `main`.
 - Câu hỏi cho người dùng:
   - (Đã trả lời 2026-12-14) Giới hạn `migrate.yml` chỉ chạy từ `main`: đồng ý, làm ở T6.3.
   - (Đã xử lý 2026-12-14) R8b, R9b và AGENTS.md mục 2.7: người dùng gửi bản sửa dựa trên bản cũ (`spec.md`, `AGENTS copy.md`, zip tài liệu ở thư mục gốc). Theo lựa chọn của người dùng, chỉ gộp phần mới (R8b, R9b, ghi chú R9, R12, mục 2.7, cách gọi secret/publishable key ở spec 001 R1, `data-model.md`, `overview.md`), giữ trạng thái duyệt, glossary, `trending_chart` và AGENTS.md mục 4 hiện tại. Đối chiếu xong: chỉ `with-env.mjs` và `migrate.yml` dùng ba biến quản trị; không có biến `NEXT_PUBLIC_` nào.
   - Người dùng cần cài trên GitHub (R8b): environment `production` với Deployment branches = `main`, Required reviewers, và ba biến R9b là environment secrets của `production`.
+  - Người dùng đã điền khóa vào `.env.example` lần thứ 4 (2026-12-15: ba biến Supabase CLI và `TELEGRAM_ADMIN_CHAT_ID`). Agent chuyển sang `.env.local` không in giá trị và khôi phục `.env.example`. Khóa chỉ đặt trong `.env.local`.
+  - Spec 000 R9b ghi `gen types --linked`; Supabase CLI 3.x dùng `--remote`. Người dùng cân nhắc sửa câu chữ trong spec.
