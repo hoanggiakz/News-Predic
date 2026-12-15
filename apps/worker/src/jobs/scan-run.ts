@@ -5,13 +5,19 @@ import {
   type YoutubeOperation,
 } from '@htr/core';
 import type {
+  ActiveNiche,
   ItemToPersist,
   NicheCandidate,
   PersistBatchResult,
   Repositories,
   ScanJob,
 } from '@htr/db';
-import { QuotaExceededError, UnsupportedCategoryError, YoutubeError } from '@htr/sources';
+import {
+  QuotaExceededError,
+  UnsupportedCategoryError,
+  YoutubeError,
+  type InvalidItem,
+} from '@htr/sources';
 
 import { describeError, type Counts, type JobLogger } from '../logger';
 
@@ -102,6 +108,20 @@ export class ScanRun {
     }
     await this.recordUnits(operation, value.unitsUsed, keyword);
     return { ok: true, value };
+  }
+
+  /** BR-106: invalid videos are dropped with their reason logged; the rest carry on. */
+  logInvalid(sourceKey: string, invalid: readonly InvalidItem[]): void {
+    for (const entry of invalid) this.deps.logger.warn('invalid_item', { sourceKey, ...entry });
+  }
+
+  /** Spec 001 R5 step 4 and R6 step 3: keyword candidates for every collected video. */
+  matchKeywords(collector: ScanCollector, niches: readonly ActiveNiche[]): number {
+    const startedAt = this.deps.now();
+    const added = collector.matchKeywords(niches);
+    const counts = { items: collector.itemCount, candidates: added };
+    this.deps.logger.step({ step: 'match', status: 'succeeded', startedAt, counts });
+    return added;
   }
 
   /** Spec 001 R7: one batch for the whole scan; nothing to write when nothing came in. */

@@ -65,10 +65,7 @@ async function fetchChart(ctx: TrendingContext, target: ChartTarget): Promise<Vi
     const { value } = outcome;
     health.record(target.sourceKey, { kind: 'success' });
     collector.addVideos(value);
-    // BR-106: invalid videos are dropped with their reason logged; the rest carry on.
-    for (const invalid of value.invalid) {
-      deps.logger.warn('invalid_item', { sourceKey: target.sourceKey, ...invalid });
-    }
+    run.logInvalid(target.sourceKey, value.invalid);
     const counts = { items: value.items.length, invalid: value.invalid.length };
     deps.logger.step({ ...base, status: 'succeeded', counts, unitsUsed: value.unitsUsed });
     return value;
@@ -117,14 +114,6 @@ async function fetchCategoryCharts(ctx: TrendingContext): Promise<void> {
   }
 }
 
-function matchKeywordsStep(ctx: TrendingContext): number {
-  const startedAt = ctx.deps.now();
-  const added = ctx.collector.matchKeywords(ctx.config.niches);
-  const counts = { items: ctx.collector.itemCount, candidates: added };
-  ctx.deps.logger.step({ step: 'match', status: 'succeeded', startedAt, counts });
-  return added;
-}
-
 /** Spec 001 R5 (BR-104): the general and per-category trending charts, then keyword matching. */
 export async function runScanTrending(deps: ScanTrendingDeps): Promise<ScanJobResult> {
   const config = await loadScanConfig(deps.repos.nicheConfig);
@@ -143,7 +132,7 @@ export async function runScanTrending(deps: ScanTrendingDeps): Promise<ScanJobRe
     await fetchGeneralChart(ctx);
     await fetchCategoryCharts(ctx);
     await health.save();
-    const keywordCandidates = matchKeywordsStep(ctx);
+    const keywordCandidates = run.matchKeywords(collector, config.niches);
     const persisted = await run.persist(collector);
 
     return run.finish(collector, {

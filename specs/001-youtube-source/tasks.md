@@ -135,8 +135,14 @@
     - Danh sách rỗng thì bỏ qua bước ghi (`persist` `skipped`, `reason: no_items`). Video không hợp lệ (BR-106) ghi một dòng `warning: invalid_item` kèm lý do.
     - Worker thêm dependency `@htr/core`, `@htr/db`, `@htr/sources` (workspace) và `zod` (đã có trong stack); `tsconfig` của worker thêm thư mục `tests`.
   - Commit: `feat(worker): implement scan-trending job (spec 001, BR-104, BR-105)`
-- [ ] **T5.3** `src/jobs/scan-niche.ts`: điều phối theo R6; ghi quota ngay sau từng lời gọi (§3.7).
+- [x] **T5.3** `src/jobs/scan-niche.ts`: điều phối theo R6; ghi quota ngay sau từng lời gọi (§3.7).
   - Test: `BR-102` bỏ qua với `reason: quota` khi gần 90%; `BR-103` bỏ qua với `reason: keyword_limit` ở lần thứ 3; chỉ từ khóa `high` được tìm; `QuotaExceededError` dừng các lời gọi còn lại, scan `partial`; số dòng quota khớp số lời gọi.
+  - Ghi chú:
+    - Một từ khóa `high` có trong nhiều ngách (so theo `normalizeText`) chỉ được tìm **một lần** mỗi scan, kết quả gắn ứng viên `search` cho mọi ngách đó. Như vậy không tốn quota hai lần và không tính hai lần vào giới hạn BR-103.
+    - Trước mỗi từ khóa đọc lại `quota_usage`: kiểm `canSearchKeyword` trước (bỏ qua với `keyword_limit`), rồi `canSpend` với chi phí của `search.list` cộng các lời gọi `videos.list` sau đó (101 đơn vị với mặc định, plan §3.8; bỏ qua với `quota`). Đã gặp `QuotaExceededError` thì mọi từ khóa còn lại bỏ qua với `quota`.
+    - Dòng `quota_usage` của `search.list` ghi `keyword`; dòng `videos.list` đi sau ghi `keyword = null`. Tìm không ra video thì không gọi `videos.list`.
+    - **Sức khỏe `youtube:search` tính một lần mỗi scan** (BR-105 đếm theo lượt quét): có lời gọi lỗi (sau khi thử lại) thì tính một lần lỗi, nếu không và có ít nhất một lần tìm thành công thì tính thành công, mọi từ khóa bị bỏ qua thì giữ nguyên. Nếu tính theo từng lời gọi, ba từ khóa lỗi trong cùng một scan đã đủ để cảnh báo `source_failing`. `QuotaExceededError` không tính là lỗi nguồn (như T5.2).
+    - Bước so từ khóa và log video không hợp lệ chuyển vào `ScanRun` (`matchKeywords`, `logInvalid`) để hai job dùng chung. Client giả cho tìm kiếm ở `tests/scan-fakes.ts` (`fakeNicheYoutube`).
   - Commit: `feat(worker): implement scan-niche job (spec 001, BR-102, BR-103)`
 - [ ] **T5.4** `cli.ts`: nối job với YouTube client và repository Supabase thật; chế độ dry-run dùng repository chỉ đọc YAML và in tóm tắt R9 cùng cảnh báo tiêu quota thật. `send-digest`, `cleanup` vẫn `noop`.
   - Test: tóm tắt dry-run (hàm thuần) đúng số video theo nguồn, theo ngách, 5 video đầu; lint, typecheck pass.
@@ -167,7 +173,7 @@
 - Đã xong: T0.1–T0.3, T1.1–T1.5, T2.1, T3.1–T3.3, T4.1, T4.2, T6.2, T6.3 (xem ghi chú dưới từng task). Gộp R8b, R9b của spec 000 và AGENTS.md mục 2.7 do người dùng gửi. Nhánh đã đẩy lên `origin`.
 - Việc tiếp theo: T4.4–T4.7, T5.x, T6.1, T7.x.
 - 2026-12-15: chạy xong kiểm tra cần key của T4.1, T4.2 (migration đã lên project thật, RLS 10/10), sửa `--remote` cho Supabase CLI 3.x, làm T4.3.
-- 2026-12-15 (tiếp): xong T4.4–T4.7 (seed đã chạy trên project thật), T5.1, T5.2 (chưa đẩy lên `origin`). Việc tiếp theo: T5.3, T5.4, T6.1, T7.x.
+- 2026-12-15 (tiếp): xong T4.4–T4.7 (seed đã chạy trên project thật), T5.1, T5.2 (đã đẩy lên `origin`), T5.3. Việc tiếp theo: T5.4, T6.1, T7.x.
 - Đang dở: không có.
 - Vấn đề phát hiện ngoài phạm vi:
   - (Đã xử lý 2026-12-14: người dùng thêm R9b vào spec 000) **Spec 000 cần cập nhật R9:** bảng biến môi trường ở R9 chưa có ba biến chỉ dùng cho Supabase CLI (`SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`), trong khi R12 của spec 000 yêu cầu `.env.example` có "đủ các biến ở R9". Ba biến này không thuộc schema env của app (`packages/config`), dùng ở `packages/db/scripts/with-env.mjs` và `.github/workflows/migrate.yml`. Agent không tự sửa spec đã duyệt; người dùng cập nhật R9 (thêm cột "Dùng ở: Supabase CLI", bắt buộc: không với app).
