@@ -47,7 +47,13 @@ export type CandidateRow = {
   matchedTerm: string | null;
 };
 
-export type NicheRow = ActiveNiche & { enabled: boolean };
+export type NicheRow = ActiveNiche & {
+  name: string;
+  enabled: boolean;
+  thresholdInstant: number | null;
+  thresholdDigest: number | null;
+  rssFeeds: { name: string; url: string; enabled: boolean }[];
+};
 
 export class InMemoryStore {
   readonly scans = new Map<string, ScanRow>();

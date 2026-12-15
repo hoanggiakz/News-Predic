@@ -95,8 +95,15 @@
     - Lỗi Supabase thành `DbError` (tên thao tác, thông báo và mã của PostgREST), không chứa URL hay key (BR-503).
     - Chưa gọi Supabase thật ở task này (theo kế hoạch, kiểm tra ở T7.x).
   - Commit: `feat(db): add supabase repositories (spec 001, BR-202)`
-- [ ] **T4.6** `src/seed/plan-niche-seed.ts`: `planNicheSeed(current, desired)` (§3.3).
+- [x] **T4.6** `src/seed/plan-niche-seed.ts`: `planNicheSeed(current, desired)` (§3.3).
   - Test: `BR-601` DB trống thì tạo đủ ngách, từ khóa, RSS, `app_settings`; `BR-601` áp dụng rồi lập lại kế hoạch thì 0 thay đổi (idempotent); `BR-603` ngách bị xóa khỏi YAML thì `enabled = false`, không xóa; đồng bộ từ khóa và RSS (thêm, xóa, đổi `priority`).
+  - Ghi chú:
+    - Kế hoạch (`NicheSeedPlan`, `src/seed/types.ts`) trỏ tới ngách bằng `slug` để gửi nguyên JSON cho `apply_niche_seed` ở T4.7: tạo, cập nhật, tắt ngách; thêm, đổi `priority`, xóa từ khóa; thêm, đổi tên, xóa RSS; ghi khóa `app_settings`. Thao tác sắp theo slug và khóa nên kế hoạch luôn giống nhau.
+    - Ngách bị tắt vì không còn trong YAML giữ nguyên từ khóa và RSS (BR-603); có lại trong YAML thì được bật lại bằng thao tác cập nhật.
+    - Seed chỉ quản lý các cột có trong YAML. `relevance_min` của từng ngách không có trong YAML nên không bị đụng tới. `app_settings` chỉ ghi `thresholds`, `relevanceMin`, `excludeKeywords`, so sánh theo nội dung (không phụ thuộc thứ tự khóa), không xóa khóa khác (ví dụ `youtube`).
+    - `seedStateFromConfig` báo lỗi khi một ngách lặp lại từ khóa hoặc URL RSS, vì unique của DB sẽ từ chối; schema YAML hiện chưa chặn việc này.
+    - Theo ghi chú T4.4: thêm interface `NicheSeedRepository` (`loadSeedState`, `applySeed`), tách khỏi `NicheConfigRepository` vì chỉ lệnh seed dùng. Bản giả có trong `@htr/db/testing` (áp dụng tất cả hoặc không gì, như một transaction); bản Supabase làm ở T4.7 cùng hàm SQL. Dòng ngách trong kho giả có thêm tên, ngưỡng và RSS.
+    - Test idempotent và "DB trống" dùng chính `config/seed/niches.yaml`.
   - Commit: `feat(db): add niche seed planner (spec 001, BR-601, BR-603)`
 - [ ] **T4.7** Migration `..._spec001_apply_niche_seed.sql` (hàm plpgsql, một transaction). Script `scripts/seed.ts` và lệnh gốc `db:seed`: nạp YAML qua `loadNicheConfig`, đọc trạng thái, lập kế hoạch, gọi RPC, in tóm tắt tạo / cập nhật / tắt.
   - Kiểm tra **[cần key]**: `pnpm db:migrate` rồi `pnpm db:seed` hai lần, lần hai báo 0 thay đổi.

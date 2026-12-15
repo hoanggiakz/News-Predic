@@ -14,6 +14,7 @@ import type {
 } from '../repositories';
 
 import { InMemoryItemRepository } from './in-memory-items';
+import { InMemoryNicheSeedRepository } from './in-memory-seed';
 import { InMemoryStore, settle, type NicheRow } from './in-memory-store';
 
 // BR-103 counts keyword searches, the only calls that carry a keyword.
@@ -118,6 +119,7 @@ export type InMemoryRepositories = Repositories & {
   items: InMemoryItemRepository;
   sourceHealth: InMemorySourceHealthRepository;
   nicheConfig: InMemoryNicheConfigRepository;
+  nicheSeed: InMemoryNicheSeedRepository;
 };
 
 /** All fakes over one shared store, so foreign keys between them hold as in the database. */
@@ -141,5 +143,6 @@ export function createInMemoryRepositories(
     items: new InMemoryItemRepository(store),
     sourceHealth: new InMemorySourceHealthRepository(store),
     nicheConfig: new InMemoryNicheConfigRepository(store),
+    nicheSeed: new InMemoryNicheSeedRepository(store),
   };
 }

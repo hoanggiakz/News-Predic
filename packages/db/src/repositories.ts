@@ -2,6 +2,7 @@ import type { KEYWORD_PRIORITIES } from '@htr/config';
 import type { FinalScanStatus, Item, SourceHealth, SourceType } from '@htr/core';
 
 import type { Json } from './database.types';
+import type { NicheSeedPlan, SeedState } from './seed/types';
 
 // Plan §3.7: repositories follow what a job needs to do, not one per table, so the worker can be
 // tested against the in-memory fakes in ./testing and run against Supabase unchanged.
@@ -114,6 +115,14 @@ export interface NicheConfigRepository {
   loadActiveNiches(): Promise<ActiveNiche[]>;
   /** Raw app_settings values by key; callers validate them with @htr/config before use. */
   loadAppSettings(): Promise<Record<string, Json>>;
+}
+
+/** Spec 001 R2: what `pnpm db:seed` reads and writes. Kept apart from the worker's repositories. */
+export interface NicheSeedRepository {
+  /** Every niche, enabled or not, with its keywords and feeds, and all app_settings. */
+  loadSeedState(): Promise<SeedState>;
+  /** Applies the whole plan in one transaction, or nothing of it. */
+  applySeed(plan: NicheSeedPlan): Promise<void>;
 }
 
 /** Everything a scan job needs from storage; Supabase and the in-memory fakes both provide it. */

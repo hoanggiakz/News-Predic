@@ -33,7 +33,11 @@ const entry = (item: Item): ItemToPersist => ({ item, raw: { id: item.sourceId }
 const niche = (id: string, slug: string): NicheRow => ({
   id,
   slug,
+  name: slug,
   enabled: true,
+  thresholdInstant: null,
+  thresholdDigest: null,
+  rssFeeds: [],
   youtubeCategoryIds: [],
   includeKeywords: [],
   excludeKeywords: [],

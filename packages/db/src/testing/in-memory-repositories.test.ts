@@ -105,7 +105,11 @@ describe('InMemoryNicheConfigRepository', () => {
   const niche = (id: string, slug: string, enabled: boolean) => ({
     id,
     slug,
+    name: slug,
     enabled,
+    thresholdInstant: null,
+    thresholdDigest: null,
+    rssFeeds: [],
     youtubeCategoryIds: ['2'],
     includeKeywords: [{ term: 'xe điện', priority: 'high' as const }],
     excludeKeywords: ['quảng cáo'],
