@@ -156,7 +156,11 @@
 
 ## CI và tài liệu
 
-- [ ] **T6.1** `jobs.yml`: bước `Run worker job` nhận `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` từ `secrets`; lịch vẫn tắt. `.env.example`: đánh dấu 3 biến bắt buộc với worker. README: lệnh `db:migrate`, `db:types`, `db:seed`, `--dry-run`, cách tạo `.env.local`.
+- [x] **T6.1** `jobs.yml`: bước `Run worker job` nhận `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` từ `secrets`; lịch vẫn tắt. `.env.example`: đánh dấu 3 biến bắt buộc với worker. README: lệnh `db:migrate`, `db:types`, `db:seed`, `--dry-run`, cách tạo `.env.local`.
+  - Ghi chú:
+    - `jobs.yml` truyền ba biến cho mọi job (`send-digest`, `cleanup` không đọc). Đây là **repository secret**, người dùng tự thêm ở Settings > Secrets and variables > Actions. Ba biến quản trị của Supabase CLI không được truyền vào đây (spec 000 R9b).
+    - `.env.example`: đầu file ghi rõ chỉ chứa tên biến, giá trị thật đặt ở `.env.local`; ba biến ghi rõ bắt buộc với `scan-trending`, `scan-niche` (riêng `YOUTUBE_API_KEY` cần cả khi `--dry-run`). Sửa luôn chú thích `gen types --linked` thành `--remote` theo Supabase CLI 3.x.
+    - README: trạng thái spec 001, mục `.env.local` (bảng biến theo lệnh), mục database (`db:migrate`, `db:types`, `db:seed`, `migrate.yml`), mục chạy job và `--dry-run`, bảng lệnh và mục rào chắn tự động. Đã thử `pnpm --filter worker job:cleanup --dry-run`: cờ được chuyển tới CLI (báo lỗi cách dùng, mã 2).
   - Commit: `ci: pass worker secrets to scheduled jobs (spec 001)`
 - [x] **T6.2** `.github/workflows/migrate.yml`: chạy `pnpm db:migrate` với `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` từ `secrets`. Chỉ chạy qua `workflow_dispatch` (người dùng yêu cầu 2026-12-14). Comment của ba biến trong `.env.example` ghi rõ file nào dùng.
   - Kiểm tra **[cần key]**: thêm ba secret trên GitHub, chạy tay workflow, báo không có migration mới hoặc đẩy đúng migration chưa có.
@@ -179,7 +183,7 @@
 - Đã xong: T0.1–T0.3, T1.1–T1.5, T2.1, T3.1–T3.3, T4.1, T4.2, T6.2, T6.3 (xem ghi chú dưới từng task). Gộp R8b, R9b của spec 000 và AGENTS.md mục 2.7 do người dùng gửi. Nhánh đã đẩy lên `origin`.
 - Việc tiếp theo: T4.4–T4.7, T5.x, T6.1, T7.x.
 - 2026-12-15: chạy xong kiểm tra cần key của T4.1, T4.2 (migration đã lên project thật, RLS 10/10), sửa `--remote` cho Supabase CLI 3.x, làm T4.3.
-- 2026-12-15 (tiếp): xong T4.4–T4.7 (seed đã chạy trên project thật), T5.1–T5.3 (đã đẩy lên `origin`), T5.4. Việc tiếp theo: T6.1, T7.x.
+- 2026-12-15 (tiếp): xong T4.4–T4.7 (seed đã chạy trên project thật), T5.1–T5.4 (đã đẩy lên `origin`), T6.1. Việc tiếp theo: T7.x (cần key, tiêu quota YouTube thật). Người dùng cần thêm ba repository secret `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` trên GitHub trước khi chạy `jobs.yml`.
 - Đang dở: không có.
 - Vấn đề phát hiện ngoài phạm vi:
   - (Đã xử lý 2026-12-14: người dùng thêm R9b vào spec 000) **Spec 000 cần cập nhật R9:** bảng biến môi trường ở R9 chưa có ba biến chỉ dùng cho Supabase CLI (`SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`), trong khi R12 của spec 000 yêu cầu `.env.example` có "đủ các biến ở R9". Ba biến này không thuộc schema env của app (`packages/config`), dùng ở `packages/db/scripts/with-env.mjs` và `.github/workflows/migrate.yml`. Agent không tự sửa spec đã duyệt; người dùng cập nhật R9 (thêm cột "Dùng ở: Supabase CLI", bắt buộc: không với app).
