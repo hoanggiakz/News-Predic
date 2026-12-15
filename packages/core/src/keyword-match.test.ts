@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { matchKeywords, normalizeText } from './keyword-match';
+import { hasExcludedKeyword, matchKeywords, normalizeText } from './keyword-match';
 
 describe('normalizeText', () => {
   it('composes to NFC, lower-cases and collapses whitespace', () => {
@@ -77,5 +77,18 @@ describe('matchKeywords', () => {
   it('ignores blank terms and returns nothing when there are no include terms', () => {
     expect(matchKeywords('bất kỳ', ['  '], [' '])).toEqual([]);
     expect(matchKeywords('bất kỳ', [], [])).toEqual([]);
+  });
+});
+
+describe('hasExcludedKeyword', () => {
+  it('BR-203: finds an exclude term as a whole phrase, ignoring case and Unicode form', () => {
+    const text = 'XỔ SỐ miền Bắc hôm nay'.normalize('NFD');
+    expect(hasExcludedKeyword(text, ['xổ số'])).toBe(true);
+  });
+
+  it('BR-203: ignores part-of-word matches, blank terms and an empty list', () => {
+    expect(hasExcludedKeyword('Mời cả nhà cùng xem phim', ['xe'])).toBe(false);
+    expect(hasExcludedKeyword('bất kỳ', ['  '])).toBe(false);
+    expect(hasExcludedKeyword('bất kỳ', [])).toBe(false);
   });
 });

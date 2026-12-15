@@ -151,6 +151,7 @@ Chi tiết:
 
 - Mỗi job là một hàm điều phối trong `apps/worker/src/jobs/` nhận các phụ thuộc (YouTube client, repository, logger, `now()`), nên test được bằng bản giả. Quyết định nghiệp vụ gọi qua `core`: so khớp, quota, trạng thái scan, sức khỏe nguồn.
 - `scan-trending`: trending chung (`trendingPages` trang), gắn mọi video trong đó vào ngách `trending` với `reason = trending_chart` (Q3); rồi từng category của các ngách đang bật (`categoryPages` trang), gắn ứng viên `category`; rồi `matchKeywords` cho mọi video, mọi ngách đang bật. Từ khóa loại trừ của ngách được ghép thêm `app_settings.excludeKeywords` (spec R3).
+  - **BR-203 cho mọi lý do** (người dùng chốt 2026-12-15): video chứa từ khóa loại trừ của một ngách (của ngách đó hoặc loại trừ chung) không được gắn vào ngách đó với bất kỳ `reason` nào, kể cả `trending_chart` và `category`. Vì vậy ngách `trending` nhận mọi video thịnh hành chung **trừ** video chứa từ khóa loại trừ.
 - `scan-niche`: duyệt các từ khóa `high` của ngách đang bật, kiểm tra `canSpend` (tính cả chi phí của `fetchVideosByIds` sau đó) và `canSearchKeyword`, không được phép thì log `skipped` với `reason` `quota` hoặc `keyword_limit`.
 - Gặp `QuotaExceededError` thì dừng mọi lời gọi YouTube còn lại, vẫn ghi những gì đã có, scan kết thúc `partial`.
 - Một video xuất hiện nhiều lần trong một scan (ở trending chung và ở category) thì gộp theo `sourceId` trước khi ghi, giữ đủ các ứng viên.
@@ -174,6 +175,7 @@ Người dùng chốt: video trong danh sách thịnh hành chung được gắn
 - `reason` hiện chỉ có `category`, `keyword`, `search`, `rss_feed`. Thêm giá trị `trending_chart` (video lấy từ danh sách thịnh hành chung, không lọc category), `matched_term = null`. Tách riêng khỏi `category` để spec 003/004 lọc được nhóm này.
 - Theo AGENTS.md mục 2.9, sửa `docs/architecture/data-model.md` (danh sách `reason` của `item_niche_candidates`) **trước**, cùng commit với migration. Cột `reason` có `check` liệt kê đủ 5 giá trị.
 - Chỉ gắn khi ngách `trending` đang bật. Dry-run cũng gắn để tóm tắt hiển thị đúng.
+- Video chứa từ khóa loại trừ (của ngách `trending` hoặc loại trừ chung) không được gắn (BR-203, mục 3.8).
 
 ### 3.11 Thuật ngữ
 

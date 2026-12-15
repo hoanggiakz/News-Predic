@@ -15,6 +15,10 @@
     "tsx": "^4.23.15"
   },
   "dependencies": {
-    "@htr/config": "workspace:*"
+    "@htr/config": "workspace:*",
+    "@htr/core": "workspace:*",
+    "@htr/db": "workspace:*",
+    "@htr/sources": "workspace:*",
+    "zod": "^4.6.7"
   }
 }

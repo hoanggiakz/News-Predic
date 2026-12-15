@@ -24,6 +24,12 @@ function containsPhrase(normalizedText: string, term: string): boolean {
   return normalizedTerm !== '' && phrasePattern(normalizedTerm).test(normalizedText);
 }
 
+/** BR-203: whether `text` contains any of the exclude terms, as whole phrases. */
+export function hasExcludedKeyword(text: string, exclude: readonly string[]): boolean {
+  const normalizedText = normalizeText(text);
+  return exclude.some((term) => containsPhrase(normalizedText, term));
+}
+
 /**
  * Returns the include terms found in `text`, as written in config, in config order and without
  * duplicates. The caller appends the global exclude list to `exclude`.
@@ -33,10 +39,10 @@ export function matchKeywords(
   include: readonly string[],
   exclude: readonly string[],
 ): string[] {
-  const normalizedText = normalizeText(text);
-
   // BR-203: one matching exclude term rules the whole niche out, whatever else matches.
-  if (exclude.some((term) => containsPhrase(normalizedText, term))) return [];
+  if (hasExcludedKeyword(text, exclude)) return [];
+
+  const normalizedText = normalizeText(text);
 
   const matched: string[] = [];
   const seen = new Set<string>();

@@ -124,8 +124,16 @@
     - `src/logger.ts`: `createJobLogger` ghi dòng bước (R11: `job`, `scanId`, `step`, `status`, `durationMs`, `counts`, `unitsUsed`, thêm `reason`, `detail`, `error` khi có), dòng tổng kết `step: "summary"` có `dryRun`, dòng `alert: "source_failing"` (R8) và dòng cảnh báo. Lỗi chỉ ghi `name`, `reason` (nếu là chuỗi) và `message`.
     - Thử CLI thật 2026-12-15: dry-run đọc được key từ `.env.local`; để trống `YOUTUBE_API_KEY` trong shell thì báo `YOUTUBE_API_KEY (missing)`, không in giá trị nào. Chú thích biến bắt buộc trong `.env.example` để T6.1.
   - Commit: `feat(worker): add dry-run flag, per-job env and step logs (spec 001, BR-503)`
-- [ ] **T5.2** `src/jobs/scan-trending.ts`: điều phối theo R5 và §3.8, nhận phụ thuộc qua tham số; gắn `trending_chart` cho ngách `trending` (Q3); gộp video trùng trong một scan; cập nhật sức khỏe nguồn.
+- [x] **T5.2** `src/jobs/scan-trending.ts`: điều phối theo R5 và §3.8, nhận phụ thuộc qua tham số; gắn `trending_chart` cho ngách `trending` (Q3); gộp video trùng trong một scan; cập nhật sức khỏe nguồn.
   - Test (client giả, repository giả): trạng thái `succeeded` / `partial` / `failed`; `BR-202` chạy cùng scan hai lần không trùng `items`; video thịnh hành chung gắn `trending`; `BR-203` exclude chung và exclude của ngách chặn ứng viên `keyword`; `BR-105` category lỗi không dừng các category khác; category không hỗ trợ không tăng `consecutiveFailures`.
+  - Ghi chú:
+    - **BR-203 cho mọi lý do** (người dùng chốt 2026-12-15, đã ghi vào plan §3.8 và §3.10): từ khóa loại trừ của ngách và loại trừ chung chặn cả ứng viên `trending_chart` và `category`, không chỉ `keyword`. Thêm `hasExcludedKeyword` vào `packages/core/src/keyword-match.ts`; `matchKeywords` dùng lại hàm này.
+    - Phần dùng chung cho T5.3 nằm trong `src/jobs/`: `scan-config.ts` (ngách đang bật, `app_settings.youtube` qua `resolveYoutubeSettings`, `excludeKeywords` kiểm bằng Zod), `collector.ts` (gộp video theo `sourceId`, mỗi cặp video và ngách một ứng viên, lý do tìm thấy trước được giữ), `source-health-tracker.ts` (khóa R8, cảnh báo category không hỗ trợ một lần mỗi ngày quota, `source_failing` khi lỗi lần thứ 3), `scan-run.ts` (`withScan` mở và đóng `scans`, `call` ghi quota cả khi lời gọi lỗi rồi phân loại lỗi, `persist`, `finish`). Bản giả cho test ở `apps/worker/tests/scan-fakes.ts`.
+    - Mỗi lời gọi hàm client là một dòng `quota_usage` với tổng đơn vị của nó. `fetchMostPopular` hai trang ghi một dòng 2 đơn vị, vì client chỉ trả tổng; lời gọi không tốn đơn vị (5xx, lỗi mạng) không ghi dòng nào.
+    - `QuotaExceededError` không tính là lỗi nguồn: không đổi `source_health`, không tăng `failedCalls`; các category còn lại ghi log `skipped` với `reason: quota`, scan `partial`.
+    - Cấu hình được đọc trước khi mở `scans`, nên `app_settings` sai không để lại scan `running`. Lỗi ngoài YouTube sau khi mở scan (ví dụ ghi DB lỗi) đóng scan `failed` kèm `error_summary` rồi ném lại cho CLI. `source_health` được lưu ngay sau các lời gọi, trước bước ghi `items`.
+    - Danh sách rỗng thì bỏ qua bước ghi (`persist` `skipped`, `reason: no_items`). Video không hợp lệ (BR-106) ghi một dòng `warning: invalid_item` kèm lý do.
+    - Worker thêm dependency `@htr/core`, `@htr/db`, `@htr/sources` (workspace) và `zod` (đã có trong stack); `tsconfig` của worker thêm thư mục `tests`.
   - Commit: `feat(worker): implement scan-trending job (spec 001, BR-104, BR-105)`
 - [ ] **T5.3** `src/jobs/scan-niche.ts`: điều phối theo R6; ghi quota ngay sau từng lời gọi (§3.7).
   - Test: `BR-102` bỏ qua với `reason: quota` khi gần 90%; `BR-103` bỏ qua với `reason: keyword_limit` ở lần thứ 3; chỉ từ khóa `high` được tìm; `QuotaExceededError` dừng các lời gọi còn lại, scan `partial`; số dòng quota khớp số lời gọi.
@@ -159,6 +167,7 @@
 - Đã xong: T0.1–T0.3, T1.1–T1.5, T2.1, T3.1–T3.3, T4.1, T4.2, T6.2, T6.3 (xem ghi chú dưới từng task). Gộp R8b, R9b của spec 000 và AGENTS.md mục 2.7 do người dùng gửi. Nhánh đã đẩy lên `origin`.
 - Việc tiếp theo: T4.4–T4.7, T5.x, T6.1, T7.x.
 - 2026-12-15: chạy xong kiểm tra cần key của T4.1, T4.2 (migration đã lên project thật, RLS 10/10), sửa `--remote` cho Supabase CLI 3.x, làm T4.3.
+- 2026-12-15 (tiếp): xong T4.4–T4.7 (seed đã chạy trên project thật), T5.1, T5.2 (chưa đẩy lên `origin`). Việc tiếp theo: T5.3, T5.4, T6.1, T7.x.
 - Đang dở: không có.
 - Vấn đề phát hiện ngoài phạm vi:
   - (Đã xử lý 2026-12-14: người dùng thêm R9b vào spec 000) **Spec 000 cần cập nhật R9:** bảng biến môi trường ở R9 chưa có ba biến chỉ dùng cho Supabase CLI (`SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`), trong khi R12 của spec 000 yêu cầu `.env.example` có "đủ các biến ở R9". Ba biến này không thuộc schema env của app (`packages/config`), dùng ở `packages/db/scripts/with-env.mjs` và `.github/workflows/migrate.yml`. Agent không tự sửa spec đã duyệt; người dùng cập nhật R9 (thêm cột "Dùng ở: Supabase CLI", bắt buộc: không với app).
