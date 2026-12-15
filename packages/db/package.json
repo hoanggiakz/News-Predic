@@ -8,8 +8,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "db:migrate": "node scripts/with-env.mjs db push",
-    "db:types": "node scripts/with-env.mjs --out=src/database.types.ts gen types typescript --linked"
+    "db:migrate": "node scripts/with-env.mjs db push --remote",
+    "db:types": "node scripts/with-env.mjs --out=src/database.types.ts gen types --lang=typescript --remote --schema public"
   },
   "devDependencies": {
     "@htr/tsconfig": "workspace:*",
