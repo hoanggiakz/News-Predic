@@ -75,8 +75,14 @@
   - Kiểm tra **[cần key]** cho bước sinh kiểu; lint, typecheck pass.
   - Ghi chú: `@supabase/supabase-js` 2.120.0. Kiểu sinh từ project thật ngày 2026-12-15 (10 bảng, schema `public`). CLI in ra code chưa định dạng; file này nằm trong `.prettierignore` và ignore của ESLint nên giữ nguyên. Client tắt lưu và làm mới phiên vì job là CLI chạy ngắn, không có người đăng nhập. Test giả lập `fetch` để kiểm tra URL và `apikey`, không gọi mạng.
   - Commit: `feat(db): add supabase client and generated types (spec 001)`
-- [ ] **T4.4** `src/repositories.ts`: các interface ở §3.7. `src/testing/`: repository giả trong bộ nhớ, giữ đúng ràng buộc unique của DB; export qua `@htr/db/testing`.
+- [x] **T4.4** `src/repositories.ts`: các interface ở §3.7. `src/testing/`: repository giả trong bộ nhớ, giữ đúng ràng buộc unique của DB; export qua `@htr/db/testing`.
   - Test: `BR-202` upsert cùng `(sourceType, sourceId)` hai lần chỉ ra một item, giữ `firstSeenScanId`; snapshot unique theo `(itemId, scanId)`; ứng viên cũ được giữ.
+  - Ghi chú: những điểm tự chọn so với §3.7:
+    - `getUsageToday(sourceType, quotaDate)` nhận thêm `sourceType`, vì `quota_usage` chứa nhiều nguồn và chỉ mục là `(source_type, quota_date)`. `getKeywordSearchCountToday` chỉ đếm dòng `youtube` có `operation = 'search.list'`.
+    - `NicheConfigRepository` lúc này chỉ có `loadActiveNiches` và `loadAppSettings`. `loadSeedState` và `applySeed(plan)` thêm ở T4.6, cùng lúc với kiểu của kế hoạch seed, để không đoán trước thiết kế của `planNicheSeed`.
+    - `NICHE_CANDIDATE_REASONS` và `SCAN_JOBS` đặt trong `@htr/db` (khớp `check` của migration). `@htr/db` phụ thuộc `@htr/core` và `@htr/config` đúng hướng ở plan.
+    - `persistBatch` trả số đếm (`items`, `newItems`, `snapshots`, `newCandidates`) cho `scans.stats`. Ứng viên tham chiếu tin bằng `(sourceType, sourceId)` vì id của tin chỉ có sau upsert.
+    - Bản giả giữ unique của `items`, `item_metrics`, `item_niche_candidates`, slug của `niches`, khóa ngoại tới `scans` và `niches`, `check (units >= 0)`; lỗi trả về promise bị reject như DB. Một lô lặp lại cùng một tin bị từ chối, như lệnh upsert Postgres ("cannot affect row a second time"), nên worker phải gộp theo `sourceId` trước khi ghi (§3.8).
   - Commit: `feat(db): add repository interfaces and in-memory fakes (spec 001, BR-202)`
 - [ ] **T4.5** `src/supabase/*.ts`: hiện thực Supabase cho scan, quota, item (`persistBatch` 4 bước ở §3.7), source health, đọc cấu hình ngách và `app_settings`.
   - Test: chuyển dòng DB ↔ kiểu ứng dụng (hàm thuần); lint, typecheck pass. Phần gọi Supabase thật kiểm tra ở T7.x.

@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -16,6 +17,8 @@
     "supabase": "^3.6.0"
   },
   "dependencies": {
+    "@htr/config": "workspace:*",
+    "@htr/core": "workspace:*",
     "@supabase/supabase-js": "^2.120.0"
   }
 }
