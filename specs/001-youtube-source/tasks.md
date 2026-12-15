@@ -171,7 +171,12 @@
 
 ## Nghiệm thu (spec mục 6) — đều **[cần key]**
 
-- [ ] **T7.1** Migration trên project thật, kiểm tra RLS 10 bảng. `pnpm db:seed` hai lần, lần hai báo 0 thay đổi.
+- [x] **T7.1** Migration trên project thật, kiểm tra RLS 10 bảng. `pnpm db:seed` hai lần, lần hai báo 0 thay đổi.
+  - Kết quả 2026-12-15 trên project `Hot-topic` (production):
+    - `db push --dry-run`: `Remote database is up to date`, không còn migration nào chưa đẩy (hai migration của spec 001 đã lên từ T4.1 và T4.7).
+    - RLS bật ở 10/10 bảng `public` (`app_settings`, `item_metrics`, `item_niche_candidates`, `items`, `niche_keywords`, `niche_rss_feeds`, `niches`, `quota_usage`, `scans`, `source_health`), 0 policy, nên `anon` và `authenticated` không đọc ghi được; chỉ secret key (`service_role`) dùng được. Quyền `execute` của `apply_niche_seed`: `anon` false, `authenticated` false, `service_role` true. `db advisors`: không có cảnh báo.
+    - `pnpm db:seed` hai lần: cả hai đều `{"created":0,"updated":0,"disabled":0,"appSettings":0,"applied":false}`, vì lần seed đầu (tạo 6 ngách, 3 khóa `app_settings`) đã chạy ở T4.7 cùng ngày.
+    - Số dòng trong DB khớp `config/seed/niches.yaml`: 6 ngách (6 bật), 31 từ khóa include (10 `high`), 3 exclude, 6 RSS; `app_settings` có `excludeKeywords`, `relevanceMin`, `thresholds`.
 - [ ] **T7.2** `job:scan-trending --dry-run`: danh sách video thịnh hành VN có ngách ứng viên hợp lý. Ghi lại phản hồi thật, cắt bớt, thay fixture viết tay (Q9), test vẫn pass. Ghi các category không hỗ trợ trending tại VN.
   - Commit (nếu fixture đổi): `test(sources): replace youtube fixtures with recorded responses (spec 001)`
 - [ ] **T7.3** `job:scan-trending` thật: có `items`, `item_metrics`, `item_niche_candidates`, `quota_usage`, một `scans` `succeeded`; đo thời gian (dưới 2 phút). `job:scan-niche` thật ba lần: số đơn vị trong `quota_usage` khớp số lời gọi, lần thứ 3 mọi từ khóa bị bỏ qua với `keyword_limit`.
@@ -183,7 +188,7 @@
 - Đã xong: T0.1–T0.3, T1.1–T1.5, T2.1, T3.1–T3.3, T4.1, T4.2, T6.2, T6.3 (xem ghi chú dưới từng task). Gộp R8b, R9b của spec 000 và AGENTS.md mục 2.7 do người dùng gửi. Nhánh đã đẩy lên `origin`.
 - Việc tiếp theo: T4.4–T4.7, T5.x, T6.1, T7.x.
 - 2026-12-15: chạy xong kiểm tra cần key của T4.1, T4.2 (migration đã lên project thật, RLS 10/10), sửa `--remote` cho Supabase CLI 3.x, làm T4.3.
-- 2026-12-15 (tiếp): xong T4.4–T4.7 (seed đã chạy trên project thật), T5.1–T5.4 (đã đẩy lên `origin`), T6.1. Việc tiếp theo: T7.x (cần key, tiêu quota YouTube thật). Người dùng cần thêm ba repository secret `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` trên GitHub trước khi chạy `jobs.yml`.
+- 2026-12-15 (tiếp): xong T4.4–T4.7 (seed đã chạy trên project thật), T5.1–T5.4 (đã đẩy lên `origin`), T6.1. T7.1 xong. Việc tiếp theo: T7.2–T7.5 (cần key, tiêu quota YouTube thật). Người dùng cần thêm ba repository secret `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` trên GitHub trước khi chạy `jobs.yml`.
 - Đang dở: không có.
 - Vấn đề phát hiện ngoài phạm vi:
   - (Đã xử lý 2026-12-14: người dùng thêm R9b vào spec 000) **Spec 000 cần cập nhật R9:** bảng biến môi trường ở R9 chưa có ba biến chỉ dùng cho Supabase CLI (`SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`), trong khi R12 của spec 000 yêu cầu `.env.example` có "đủ các biến ở R9". Ba biến này không thuộc schema env của app (`packages/config`), dùng ở `packages/db/scripts/with-env.mjs` và `.github/workflows/migrate.yml`. Agent không tự sửa spec đã duyệt; người dùng cập nhật R9 (thêm cột "Dùng ở: Supabase CLI", bắt buộc: không với app).
