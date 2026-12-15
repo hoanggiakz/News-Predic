@@ -203,7 +203,9 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "apply_niche_seed":
+{ Args: { "plan": Json }; Returns: undefined
+                           }
           }
           Enums: {
             [_ in never]: never

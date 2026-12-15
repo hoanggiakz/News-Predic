@@ -10,11 +10,13 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "db:migrate": "node scripts/with-env.mjs db push --remote",
-    "db:types": "node scripts/with-env.mjs --out=src/database.types.ts gen types --lang=typescript --remote --schema public"
+    "db:types": "node scripts/with-env.mjs --out=src/database.types.ts gen types --lang=typescript --remote --schema public",
+    "db:seed": "tsx --env-file-if-exists=../../.env.local scripts/seed.ts"
   },
   "devDependencies": {
     "@htr/tsconfig": "workspace:*",
-    "supabase": "^3.6.0"
+    "supabase": "^3.6.0",
+    "tsx": "^4.23.15"
   },
   "dependencies": {
     "@htr/config": "workspace:*",

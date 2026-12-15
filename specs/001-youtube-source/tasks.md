@@ -105,8 +105,13 @@
     - Theo ghi chú T4.4: thêm interface `NicheSeedRepository` (`loadSeedState`, `applySeed`), tách khỏi `NicheConfigRepository` vì chỉ lệnh seed dùng. Bản giả có trong `@htr/db/testing` (áp dụng tất cả hoặc không gì, như một transaction); bản Supabase làm ở T4.7 cùng hàm SQL. Dòng ngách trong kho giả có thêm tên, ngưỡng và RSS.
     - Test idempotent và "DB trống" dùng chính `config/seed/niches.yaml`.
   - Commit: `feat(db): add niche seed planner (spec 001, BR-601, BR-603)`
-- [ ] **T4.7** Migration `..._spec001_apply_niche_seed.sql` (hàm plpgsql, một transaction). Script `scripts/seed.ts` và lệnh gốc `db:seed`: nạp YAML qua `loadNicheConfig`, đọc trạng thái, lập kế hoạch, gọi RPC, in tóm tắt tạo / cập nhật / tắt.
+- [x] **T4.7** Migration `..._spec001_apply_niche_seed.sql` (hàm plpgsql, một transaction). Script `scripts/seed.ts` và lệnh gốc `db:seed`: nạp YAML qua `loadNicheConfig`, đọc trạng thái, lập kế hoạch, gọi RPC, in tóm tắt tạo / cập nhật / tắt.
   - Kiểm tra **[cần key]**: `pnpm db:migrate` rồi `pnpm db:seed` hai lần, lần hai báo 0 thay đổi.
+  - Ghi chú:
+    - `apply_niche_seed(plan jsonb)` (`20261215121627_spec001_apply_niche_seed.sql`): một lời gọi RPC là một transaction. Mỗi thao tác cập nhật, tắt, thêm phải chạm đúng số dòng kế hoạch ghi, không thì báo lỗi và rollback toàn bộ (giống bản giả). `security invoker`, `search_path = ''`; thu hồi quyền `execute` khỏi `public`, `anon`, `authenticated`, chỉ `service_role` gọi được.
+    - `SupabaseNicheSeedRepository` đọc mọi ngách (cả ngách đã tắt) kèm từ khóa và RSS, kiểm bằng Zod. `runNicheSeed` (`src/seed/run-seed.ts`) giữ phần logic để test bằng bản giả; kế hoạch rỗng thì không gọi DB. `scripts/seed.ts` chỉ nối dây, in một dòng JSON.
+    - `db:seed` chạy bằng `tsx --env-file-if-exists=../../.env.local`, đọc `SUPABASE_URL` và `SUPABASE_SECRET_KEY` qua `loadEnv('worker', …, { require })`. Thêm `tsx` (đã duyệt ở spec 000) vào devDependencies của `@htr/db`, thêm `scripts` vào `tsconfig` của `@htr/db`.
+    - **Kiểm tra 2026-12-15 trên project thật:** dry-run rồi `pnpm db:migrate` đẩy đúng 1 migration; `pnpm db:types` sinh kiểu cho RPC. Quyền `execute`: `anon` false, `authenticated` false, `service_role` true; `db advisors` không cảnh báo. `pnpm db:seed` lần 1: `{"created":6,"updated":0,"disabled":0,"appSettings":3,"applied":true}`; lần 2: `{"created":0,"updated":0,"disabled":0,"appSettings":0,"applied":false}`. Số dòng trong DB khớp YAML: 6 ngách bật, 31 từ khóa include (10 `high`), 3 exclude, 6 RSS, 3 khóa `app_settings`.
   - Commit: `feat(db): add db:seed command (spec 001, BR-601)`
 
 ## R5, R6, R9, R10, R11 — `apps/worker`

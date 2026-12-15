@@ -14,6 +14,7 @@
     "test": "vitest run --coverage",
     "test:e2e": "pnpm --filter web test:e2e",
     "db:migrate": "pnpm --filter @htr/db db:migrate",
+    "db:seed": "pnpm --filter @htr/db db:seed",
     "db:types": "pnpm --filter @htr/db db:types",
     "prepare": "husky"
   },

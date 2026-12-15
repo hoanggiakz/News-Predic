@@ -7,3 +7,5 @@ export * from './supabase/errors';
 export * from './supabase/repositories';
 export * from './seed/plan-niche-seed';
 export * from './seed/types';
+export * from './seed/run-seed';
+export * from './supabase/seed-repository';
