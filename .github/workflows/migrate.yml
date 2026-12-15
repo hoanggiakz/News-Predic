@@ -48,7 +48,11 @@ jobs:
       # Links the project, then lists the migrations a push would apply without applying them. Fails
       # here, before any change, on a bad credential or a migration history that does not match.
       - name: Link project and dry run
-        run: pnpm --filter @htr/db exec node scripts/with-env.mjs db push --dry-run
+        run: pnpm --filter @htr/db exec node scripts/with-env.mjs db push --remote --dry-run
 
+      # Supabase CLI 3.x asks before changing a hosted project and CI cannot answer; the human
+      # confirmation is the production environment's required review (R8b).
       - name: Push migrations
+        env:
+          SUPABASE_YES: "1"
         run: pnpm db:migrate

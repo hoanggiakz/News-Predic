@@ -48,8 +48,9 @@ db          → core, config    (kiểu Item, NicheConfig cho seed)
   1. `..._spec001_collection_tables.sql`: 10 bảng của spec mục 2.1, đúng cột, unique và chỉ mục theo `data-model.md`, có `created_at` (và `updated_at` cho bảng sửa được); `enable row level security` cho từng bảng, chưa tạo policy.
   2. `..._spec001_apply_niche_seed.sql`: hàm Postgres `apply_niche_seed(plan jsonb)` cho seed (mục 3.3).
 - Lệnh gốc (đúng tên trong AGENTS.md mục 9):
-  - `pnpm db:migrate` → `supabase db push` (đẩy migration lên project đã `link`).
-  - `pnpm db:types` → `supabase gen types typescript --linked` ghi vào `packages/db/src/database.types.ts`.
+  - `pnpm db:migrate` → `supabase db push --remote` (đẩy migration lên project đã `link`).
+  - `pnpm db:types` → `supabase gen types --lang=typescript --remote --schema public` ghi vào `packages/db/src/database.types.ts`.
+  - *Sửa 2026-12-15:* Supabase CLI 3.x mặc định nhắm database local (`127.0.0.1:54322`), phải có `--remote` mới nhắm project đã link; cờ `--linked` cũ không còn. Thay đổi trên project thật cần `--yes` hoặc biến `SUPABASE_YES` export trong shell. `db:migrate` không tự thêm `--yes`: chạy tay ở local thì CLI hỏi xác nhận.
   - `pnpm db:seed` → script `tsx` trong `packages/db`.
 - `database.types.ts` là file sinh tự động: thêm vào `.prettierignore` và phần ignore của ESLint, giống `packages/db/supabase/`.
 - **Supabase CLI chạy không cần hỏi đáp (Q1):** CLI tự đọc `SUPABASE_ACCESS_TOKEN` và `SUPABASE_DB_PASSWORD` từ biến môi trường. Thêm ba biến chỉ dùng cho CLI (app không đọc) vào `.env.example`: `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`. Script `packages/db/scripts/with-env.mjs` nạp `.env.local` bằng `process.loadEnvFile` (có sẵn trong Node, không thêm dependency) rồi chạy lệnh `supabase` với các biến đó. Các script `db:*` dùng wrapper này, nên `link`, `db push`, `gen types` chạy được mà agent không phải mở file.
@@ -57,7 +58,7 @@ db          → core, config    (kiểu Item, NicheConfig cho seed)
   - **Bổ sung (người dùng chốt 2026-12-14):**
     - Chỉ chạy từ `main`: job có điều kiện `github.ref == 'refs/heads/main'`. Chạy từ nhánh khác thì job bị bỏ qua, không chạm database.
     - Job dùng `environment: production`. Ba secret nên đặt ở environment này. Nên bật thêm "Deployment branches: main" trong cài đặt environment trên GitHub để chặn thêm một lớp ngoài YAML.
-    - Chạy `supabase db push --dry-run` trước `supabase db push`: liệt kê migration sẽ áp dụng vào log và dừng sớm nếu không kết nối được hoặc lịch sử migration lệch. Cả hai bước nằm trong một job, nên duyệt environment (nếu bật) diễn ra trước khi chạy dry-run.
+    - Chạy `supabase db push --dry-run` trước `supabase db push`: liệt kê migration sẽ áp dụng vào log và dừng sớm nếu không kết nối được hoặc lịch sử migration lệch. Cả hai bước nằm trong một job, nên duyệt environment (nếu bật) diễn ra trước khi chạy dry-run. Bước push đặt `SUPABASE_YES=1` vì CI không có ai trả lời câu hỏi xác nhận của CLI; xác nhận của con người là bước duyệt environment `production`.
 
 ### 3.3 Seed cấu hình (R2, BR-601, BR-603)
 
@@ -150,6 +151,7 @@ Chi tiết:
 
 - Mỗi job là một hàm điều phối trong `apps/worker/src/jobs/` nhận các phụ thuộc (YouTube client, repository, logger, `now()`), nên test được bằng bản giả. Quyết định nghiệp vụ gọi qua `core`: so khớp, quota, trạng thái scan, sức khỏe nguồn.
 - `scan-trending`: trending chung (`trendingPages` trang), gắn mọi video trong đó vào ngách `trending` với `reason = trending_chart` (Q3); rồi từng category của các ngách đang bật (`categoryPages` trang), gắn ứng viên `category`; rồi `matchKeywords` cho mọi video, mọi ngách đang bật. Từ khóa loại trừ của ngách được ghép thêm `app_settings.excludeKeywords` (spec R3).
+  - **BR-203 cho mọi lý do** (người dùng chốt 2026-12-15): video chứa từ khóa loại trừ của một ngách (của ngách đó hoặc loại trừ chung) không được gắn vào ngách đó với bất kỳ `reason` nào, kể cả `trending_chart` và `category`. Vì vậy ngách `trending` nhận mọi video thịnh hành chung **trừ** video chứa từ khóa loại trừ.
 - `scan-niche`: duyệt các từ khóa `high` của ngách đang bật, kiểm tra `canSpend` (tính cả chi phí của `fetchVideosByIds` sau đó) và `canSearchKeyword`, không được phép thì log `skipped` với `reason` `quota` hoặc `keyword_limit`.
 - Gặp `QuotaExceededError` thì dừng mọi lời gọi YouTube còn lại, vẫn ghi những gì đã có, scan kết thúc `partial`.
 - Một video xuất hiện nhiều lần trong một scan (ở trending chung và ở category) thì gộp theo `sourceId` trước khi ghi, giữ đủ các ứng viên.
@@ -173,6 +175,7 @@ Người dùng chốt: video trong danh sách thịnh hành chung được gắn
 - `reason` hiện chỉ có `category`, `keyword`, `search`, `rss_feed`. Thêm giá trị `trending_chart` (video lấy từ danh sách thịnh hành chung, không lọc category), `matched_term = null`. Tách riêng khỏi `category` để spec 003/004 lọc được nhóm này.
 - Theo AGENTS.md mục 2.9, sửa `docs/architecture/data-model.md` (danh sách `reason` của `item_niche_candidates`) **trước**, cùng commit với migration. Cột `reason` có `check` liệt kê đủ 5 giá trị.
 - Chỉ gắn khi ngách `trending` đang bật. Dry-run cũng gắn để tóm tắt hiển thị đúng.
+- Video chứa từ khóa loại trừ (của ngách `trending` hoặc loại trừ chung) không được gắn (BR-203, mục 3.8).
 
 ### 3.11 Thuật ngữ
 

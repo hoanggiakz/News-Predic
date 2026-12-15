@@ -7,8 +7,12 @@ export type JobName = (typeof JOB_NAMES)[number];
 // Spec 000 jobs do nothing yet; later specs add their real outcomes.
 export type JobStatus = 'noop';
 
-// Empty in spec 000; spec 001 adds --dry-run here.
-const CLI_OPTIONS = {} as const satisfies ParseArgsOptionsConfig;
+// Spec 001 R9: only the scan jobs call YouTube, so only they have a dry run.
+export const DRY_RUN_JOBS = ['scan-trending', 'scan-niche'] as const satisfies readonly JobName[];
+
+const CLI_OPTIONS = {
+  'dry-run': { type: 'boolean', default: false },
+} as const satisfies ParseArgsOptionsConfig;
 
 function parseRaw(argv: readonly string[]) {
   return parseArgs({ args: [...argv], options: CLI_OPTIONS, allowPositionals: true, strict: true });
@@ -16,7 +20,8 @@ function parseRaw(argv: readonly string[]) {
 
 export type CliArgs = {
   job: JobName;
-  flags: ReturnType<typeof parseRaw>['values'];
+  /** Spec 001 R9: call YouTube for real but write nothing to the database. */
+  dryRun: boolean;
 };
 
 export class CliUsageError extends Error {
@@ -43,7 +48,12 @@ export function parseCliArgs(argv: readonly string[]): CliArgs {
   if (job === undefined) throw new CliUsageError('Missing job name');
   if (!isJobName(job)) throw new CliUsageError(`Unknown job "${job}"`);
   if (extra.length > 0) throw new CliUsageError(`Unexpected arguments: ${extra.join(' ')}`);
-  return { job, flags: parsed.values };
+
+  const dryRun = parsed.values['dry-run'];
+  if (dryRun && !(DRY_RUN_JOBS as readonly string[]).includes(job)) {
+    throw new CliUsageError(`--dry-run is only valid for ${DRY_RUN_JOBS.join(', ')}, not "${job}"`);
+  }
+  return { job, dryRun };
 }
 
 export type JobLog = {
