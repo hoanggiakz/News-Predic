@@ -144,8 +144,14 @@
     - **Sức khỏe `youtube:search` tính một lần mỗi scan** (BR-105 đếm theo lượt quét): có lời gọi lỗi (sau khi thử lại) thì tính một lần lỗi, nếu không và có ít nhất một lần tìm thành công thì tính thành công, mọi từ khóa bị bỏ qua thì giữ nguyên. Nếu tính theo từng lời gọi, ba từ khóa lỗi trong cùng một scan đã đủ để cảnh báo `source_failing`. `QuotaExceededError` không tính là lỗi nguồn (như T5.2).
     - Bước so từ khóa và log video không hợp lệ chuyển vào `ScanRun` (`matchKeywords`, `logInvalid`) để hai job dùng chung. Client giả cho tìm kiếm ở `tests/scan-fakes.ts` (`fakeNicheYoutube`).
   - Commit: `feat(worker): implement scan-niche job (spec 001, BR-102, BR-103)`
-- [ ] **T5.4** `cli.ts`: nối job với YouTube client và repository Supabase thật; chế độ dry-run dùng repository chỉ đọc YAML và in tóm tắt R9 cùng cảnh báo tiêu quota thật. `send-digest`, `cleanup` vẫn `noop`.
+- [x] **T5.4** `cli.ts`: nối job với YouTube client và repository Supabase thật; chế độ dry-run dùng repository chỉ đọc YAML và in tóm tắt R9 cùng cảnh báo tiêu quota thật. `send-digest`, `cleanup` vẫn `noop`.
   - Test: tóm tắt dry-run (hàm thuần) đúng số video theo nguồn, theo ngách, 5 video đầu; lint, typecheck pass.
+  - Ghi chú:
+    - `src/run-scan.ts` nối dây: client YouTube nhận key qua tham số; ngoài dry-run dùng `createSupabaseRepositories(createDbClient(...))`, dry-run dùng `createDryRunRepositories` (`src/jobs/dry-run.ts`): đọc ngách đang bật từ YAML (slug thay cho id), `app_settings` chỉ có `excludeKeywords` của YAML (nên cấu hình YouTube là mặc định), quota luôn bắt đầu từ 0, mọi lệnh ghi bị bỏ qua.
+    - Dry-run in dòng `warning: dry_run_spends_real_quota` trước mọi lời gọi, và cuối cùng một dòng `step: dry_run_summary`: `status`, `unitsUsed` (ước tính phía client), `videosBySource` (số video khác nhau mỗi khóa nguồn; một video có ở hai nguồn được đếm ở cả hai), `videosByNiche` (số video có ứng viên của từng ngách, theo slug), `topVideos` (5 video đầu theo thứ tự thu thập: tiêu đề, view, các ngách ứng viên).
+    - `ScanCollector.addVideos` nhận thêm khóa nguồn để đếm `videosBySource`; `ScanJobResult` có thêm trường này.
+    - Mã thoát: scan `failed` thì 1 để lịch chạy hiện lỗi; `succeeded` và `partial` thì 0. Lỗi ngoài dự kiến (ví dụ DB không kết nối được) vẫn đi qua nhánh `failed` của CLI, mã 1.
+    - **Thử CLI thật 2026-12-15** (không tốn quota của project): `YOUTUBE_API_KEY=<giá trị giả> pnpm job:scan-trending --dry-run` không crash, mọi lời gọi `failed`, scan `failed`, mã thoát 1, đầu ra không chứa key. Google trả lỗi key sai là HTTP 400 `reason: badRequest` (không phải `keyInvalid` như plan §3.6 dự đoán); client vẫn coi là `YoutubeApiError` nên không bị nhầm thành category không hỗ trợ. YAML hiện có category `2`, `26`, `28`, `24`.
   - Commit: `feat(worker): wire scan jobs to youtube and supabase (spec 001)`
 
 ## CI và tài liệu
@@ -173,7 +179,7 @@
 - Đã xong: T0.1–T0.3, T1.1–T1.5, T2.1, T3.1–T3.3, T4.1, T4.2, T6.2, T6.3 (xem ghi chú dưới từng task). Gộp R8b, R9b của spec 000 và AGENTS.md mục 2.7 do người dùng gửi. Nhánh đã đẩy lên `origin`.
 - Việc tiếp theo: T4.4–T4.7, T5.x, T6.1, T7.x.
 - 2026-12-15: chạy xong kiểm tra cần key của T4.1, T4.2 (migration đã lên project thật, RLS 10/10), sửa `--remote` cho Supabase CLI 3.x, làm T4.3.
-- 2026-12-15 (tiếp): xong T4.4–T4.7 (seed đã chạy trên project thật), T5.1, T5.2 (đã đẩy lên `origin`), T5.3. Việc tiếp theo: T5.4, T6.1, T7.x.
+- 2026-12-15 (tiếp): xong T4.4–T4.7 (seed đã chạy trên project thật), T5.1–T5.3 (đã đẩy lên `origin`), T5.4. Việc tiếp theo: T6.1, T7.x.
 - Đang dở: không có.
 - Vấn đề phát hiện ngoài phạm vi:
   - (Đã xử lý 2026-12-14: người dùng thêm R9b vào spec 000) **Spec 000 cần cập nhật R9:** bảng biến môi trường ở R9 chưa có ba biến chỉ dùng cho Supabase CLI (`SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`), trong khi R12 của spec 000 yêu cầu `.env.example` có "đủ các biến ở R9". Ba biến này không thuộc schema env của app (`packages/config`), dùng ở `packages/db/scripts/with-env.mjs` và `.github/workflows/migrate.yml`. Agent không tự sửa spec đã duyệt; người dùng cập nhật R9 (thêm cột "Dùng ở: Supabase CLI", bắt buộc: không với app).
