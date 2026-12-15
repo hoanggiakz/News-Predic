@@ -186,6 +186,9 @@
     - Dữ liệu thật có video ẩn lượt thích và tắt bình luận (`NysD9KO5Bic`, trang 2) và mô tả rỗng (kết quả tìm kiếm), nên các test đó dùng fixture tương ứng. Dữ liệu thật không có thời lượng `P0D` hay video thiếu ảnh cỡ lớn: hai test này sửa một video thật ngay trong test. Thêm test "số bình luận 0 thật giữ là 0".
     - Quota agent dùng ngày 2026-12-15 (theo giờ Los Angeles là 2026-12-14) ngoài `quota_usage`: dry-run 6, script ghi phản hồi 135 (gồm `search.list` 100 và 31 lời gọi thử category), xem tiêu đề category 4; tổng 145 đơn vị. Script ghi phản hồi chạy một lần ở scratchpad, không commit.
   - Commit (nếu fixture đổi): `test(sources): replace youtube fixtures with recorded responses (spec 001)`
+- [x] **T7.2a** *(người dùng yêu cầu 2026-12-15)* Coi 404 `notFound` trong lời gọi thịnh hành theo category là category không hỗ trợ (`UnsupportedCategoryError`), như 400 `videoChartNotFound`. Cập nhật plan §3.6 trước.
+  - Test: 404 `notFound` có `videoCategoryId` thành `UnsupportedCategoryError` (tính 1 đơn vị); 404 `notFound` không có category vẫn là `YoutubeApiError`. Fixture `error-category-not-found.json` là phản hồi thật của category `19` tại VN.
+  - Commit: `fix(sources): treat 404 notFound on a category chart as unsupported (spec 001)`
 - [ ] **T7.3** `job:scan-trending` thật: có `items`, `item_metrics`, `item_niche_candidates`, `quota_usage`, một `scans` `succeeded`; đo thời gian (dưới 2 phút). `job:scan-niche` thật ba lần: số đơn vị trong `quota_usage` khớp số lời gọi, lần thứ 3 mọi từ khóa bị bỏ qua với `keyword_limit`.
 - [ ] **T7.4** Chạy `scan-trending` với `YOUTUBE_API_KEY=invalid` đặt ngay trên dòng lệnh (`--env-file-if-exists` không ghi đè biến đã có): job không crash, scan `failed`, `consecutive_failures` tăng, log không chứa key.
 - [ ] **T7.5** Ghi bảng nghiệm thu và ghi chú bàn giao: quota thực tế mỗi job, số video trung bình mỗi lượt, category không hỗ trợ trending, thời gian một lượt.
@@ -203,7 +206,7 @@
   - Telegram (`api.telegram.org`) bị chặn từ máy local (ECONNRESET). `TELEGRAM_ADMIN_CHAT_ID` đã có trong `.env.local` (2026-12-15). Bot token đã lộ trong một phiên làm việc (không bị commit) nên cần thu hồi qua BotFather.
   - `.gitleaksignore` (commit `abec1d4`) nằm trên nhánh `feat/000-scaffold`, chưa vào `main`.
 - Câu hỏi cho người dùng:
-  - (T7.2, 2026-12-15) Tại VN, category `19` (Travel & Events) và `27` (Education) trả 404 `notFound` cho `chart=mostPopular`, không phải `videoChartNotFound`. Spec R4 ghi "API trả lỗi 4xx cho category đó" thì là category không hỗ trợ, còn plan §3.6 chỉ nhận `videoChartNotFound` (để key sai không bị nhầm). Có muốn coi thêm 404 `notFound` trong lời gọi theo category là không hỗ trợ không? Cấu hình hiện tại không dùng hai category này nên chưa ảnh hưởng.
+  - (Đã trả lời 2026-12-15: có, làm ở T7.2a) Tại VN, category `19` (Travel & Events) và `27` (Education) trả 404 `notFound` cho `chart=mostPopular`, không phải `videoChartNotFound`. Spec R4 ghi "API trả lỗi 4xx cho category đó" thì là category không hỗ trợ, còn plan §3.6 chỉ nhận `videoChartNotFound` (để key sai không bị nhầm). Có muốn coi thêm 404 `notFound` trong lời gọi theo category là không hỗ trợ không? Cấu hình hiện tại không dùng hai category này nên chưa ảnh hưởng.
   - (Đã trả lời 2026-12-14) Giới hạn `migrate.yml` chỉ chạy từ `main`: đồng ý, làm ở T6.3.
   - (Đã xử lý 2026-12-14) R8b, R9b và AGENTS.md mục 2.7: người dùng gửi bản sửa dựa trên bản cũ (`spec.md`, `AGENTS copy.md`, zip tài liệu ở thư mục gốc). Theo lựa chọn của người dùng, chỉ gộp phần mới (R8b, R9b, ghi chú R9, R12, mục 2.7, cách gọi secret/publishable key ở spec 001 R1, `data-model.md`, `overview.md`), giữ trạng thái duyệt, glossary, `trending_chart` và AGENTS.md mục 4 hiện tại. Đối chiếu xong: chỉ `with-env.mjs` và `migrate.yml` dùng ba biến quản trị; không có biến `NEXT_PUBLIC_` nào.
   - Người dùng cần cài trên GitHub (R8b): environment `production` với Deployment branches = `main`, Required reviewers, và ba biến R9b là environment secrets của `production`.
@@ -219,5 +222,5 @@
   - Ngách `beauty` lấy category `26` (Howto & Style) nhận nhiều video không liên quan (T7.2). Cân nhắc đổi category hoặc dựa vào AI lọc ở spec sau.
   - Từ khóa chỉ khớp 5 trên 298 video thịnh hành (T7.2); danh sách từ khóa trong YAML có thể cần mở rộng.
 - Câu hỏi cho người dùng:
-  - Có coi 404 `notFound` của lời gọi thịnh hành theo category (category `19`, `27` tại VN) là category không hỗ trợ không? Xem câu hỏi T7.2 ở mục bàn giao trước.
+  - (Đã trả lời: có, làm ở T7.2a) 404 `notFound` của lời gọi thịnh hành theo category là category không hỗ trợ.
   - Cần thêm ba repository secret `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` trên GitHub trước khi chạy `jobs.yml`, và environment `production` cùng ba secret quản trị cho `migrate.yml`.

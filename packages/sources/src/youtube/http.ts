@@ -23,7 +23,13 @@ const ENDPOINTS: Record<YoutubeOperation, string> = {
 
 // Reasons YouTube uses when the daily quota is gone (BR-102).
 const QUOTA_REASONS = new Set(['quotaExceeded', 'dailyLimitExceeded']);
-const UNSUPPORTED_CHART_REASON = 'videoChartNotFound';
+// Spec 001 R4: how a category without a chart answers. Most say 400 videoChartNotFound; in VN,
+// assignable categories 19 and 27 say 404 notFound instead (T7.2, plan §3.6). Both only count on
+// a category chart call, so a bad key (400 badRequest or keyInvalid) is never mistaken for one.
+const UNSUPPORTED_CHART_ANSWERS: readonly { status: number; reason: string }[] = [
+  { status: 400, reason: 'videoChartNotFound' },
+  { status: 404, reason: 'notFound' },
+];
 
 const errorBodySchema = z.object({
   error: z.object({
@@ -93,7 +99,10 @@ function toYoutubeError(
   // Plan Q8: Google charges a call that got a 4xx answer; 429 and 5xx are treated as free.
   const unitsUsed = isRetryable(attempt) ? 0 : YOUTUBE_OPERATION_COSTS[operation];
   const categoryId = request.params.videoCategoryId;
-  if (reason === UNSUPPORTED_CHART_REASON && categoryId !== undefined) {
+  const unsupported = UNSUPPORTED_CHART_ANSWERS.some(
+    (answer) => answer.status === attempt.status && answer.reason === reason,
+  );
+  if (unsupported && categoryId !== undefined) {
     return new UnsupportedCategoryError(categoryId, unitsUsed);
   }
 
