@@ -31,11 +31,11 @@ describe('fetchMostPopular', () => {
     const result = await client.fetchMostPopular(trending);
 
     expect(result.items.map((item) => item.sourceId)).toEqual([
-      'fixtureVid1',
-      'fixtureVid2',
-      'fixtureVid3',
-      'fixtureVid4',
-      'fixtureVid5',
+      'piUzZQKz2Xk',
+      'ETNCSy03aAQ',
+      'OELe3cVVjUU',
+      '1bwIqn7m15M',
+      'NysD9KO5Bic',
     ]);
     expect(result.unitsUsed).toBe(2);
     expect([...result.rawBySourceId.keys()]).toHaveLength(5);
@@ -48,7 +48,7 @@ describe('fetchMostPopular', () => {
     expect(first?.searchParams.get('part')).toBe('snippet,statistics,contentDetails');
     expect(first?.searchParams.has('pageToken')).toBe(false);
     expect(first?.searchParams.has('videoCategoryId')).toBe(false);
-    expect(second?.searchParams.get('pageToken')).toBe('CAMQAA');
+    expect(second?.searchParams.get('pageToken')).toBe('CDIQAA');
   });
 
   it('stops at the page limit even when YouTube has more pages', async () => {
@@ -99,8 +99,8 @@ describe('fetchMostPopular', () => {
     const { client } = setup([fixture('malformed.json')]);
     const result = await client.fetchMostPopular({ ...trending, pages: 1 });
 
-    expect(result.items.map((item) => item.sourceId)).toEqual(['malformVid2']);
-    expect(result.invalid.map((entry) => entry.sourceId)).toEqual(['malformVid1']);
+    expect(result.items.map((item) => item.sourceId)).toEqual(['6dMots8y54k']);
+    expect(result.invalid.map((entry) => entry.sourceId)).toEqual(['ITEAxinsQmc']);
   });
 
   it('BR-106: a body that is not a list envelope fails and still costs its unit', async () => {
@@ -126,7 +126,7 @@ describe('searchVideos', () => {
     const result = await client.searchVideos(params);
 
     expect(result).toEqual({
-      videoIds: ['searchVid01', 'searchVid02', 'searchVid03'],
+      videoIds: ['oIRyWpfFQTY', 'F32SO-yz_5c', 'r8zrpzZBCyU'],
       unitsUsed: 100,
       invalid: [],
     });
@@ -171,16 +171,13 @@ describe('fetchVideosByIds', () => {
 
   it('reads the videos for the given ids', async () => {
     const { client, urls } = setup([fixture('videos-by-ids.json')]);
-    const result = await client.fetchVideosByIds(['searchVid01', 'searchVid02', 'searchVid03']);
+    const ids = ['oIRyWpfFQTY', 'F32SO-yz_5c', 'r8zrpzZBCyU'];
+    const result = await client.fetchVideosByIds(ids);
 
-    expect(result.items.map((item) => item.sourceId)).toEqual([
-      'searchVid01',
-      'searchVid02',
-      'searchVid03',
-    ]);
+    expect(result.items.map((item) => item.sourceId)).toEqual(ids);
     expect(result.unitsUsed).toBe(1);
     const [url] = urls();
-    expect(url?.searchParams.get('id')).toBe('searchVid01,searchVid02,searchVid03');
+    expect(url?.searchParams.get('id')).toBe(ids.join(','));
     expect(url?.searchParams.get('part')).toBe('snippet,statistics,contentDetails');
     expect(url?.searchParams.has('chart')).toBe(false);
   });

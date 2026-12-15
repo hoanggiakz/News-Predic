@@ -1,79 +1,195 @@
 {
   "kind": "youtube#videoListResponse",
-  "etag": "fixture-etag-ids",
+  "etag": "RzOSkwz0s9fdBJaYl553mSfn7aA",
   "items": [
     {
       "kind": "youtube#video",
-      "etag": "fixture-etag-sv1",
-      "id": "searchVid01",
+      "etag": "AUGtcf4onZvY6SvRiHvxlFwP8sw",
+      "id": "oIRyWpfFQTY",
       "snippet": {
-        "publishedAt": "2026-12-12T08:00:00Z",
-        "channelId": "UCfixtureChannel00000006",
-        "title": "Xe điện giá rẻ đáng mua nhất",
-        "description": "Tổng hợp các mẫu xe điện giá dưới 300 triệu.",
-        "thumbnails": {
-          "high": { "url": "https://i.ytimg.com/vi/searchVid01/hqdefault.jpg", "width": 480, "height": 360 }
-        },
-        "channelTitle": "Kênh Xe Thử Nghiệm 2",
-        "categoryId": "2",
-        "liveBroadcastContent": "none",
-        "defaultAudioLanguage": "vi"
-      },
-      "contentDetails": { "duration": "PT9M41S" },
-      "statistics": {
-        "viewCount": "88200",
-        "likeCount": "1900",
-        "favoriteCount": "0",
-        "commentCount": "305"
-      }
-    },
-    {
-      "kind": "youtube#video",
-      "etag": "fixture-etag-sv2",
-      "id": "searchVid02",
-      "snippet": {
-        "publishedAt": "2026-12-11T14:20:00Z",
-        "channelId": "UCfixtureChannel00000007",
-        "title": "So sánh 3 mẫu xe điện",
+        "publishedAt": "2026-12-13T06:43:58Z",
+        "channelId": "UCJ-C5HDP2HH57wyDeJJ3p3w",
+        "title": "nhân viên tesla cứ đợi đấy #traodoioto #muabanoto #otocu #car",
         "description": "",
         "thumbnails": {
-          "high": { "url": "https://i.ytimg.com/vi/searchVid02/hqdefault.jpg", "width": 480, "height": 360 }
+          "default": {
+            "url": "https://i.ytimg.com/vi/oIRyWpfFQTY/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/oIRyWpfFQTY/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/oIRyWpfFQTY/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          },
+          "standard": {
+            "url": "https://i.ytimg.com/vi/oIRyWpfFQTY/sddefault.jpg",
+            "width": 640,
+            "height": 480
+          },
+          "maxres": {
+            "url": "https://i.ytimg.com/vi/oIRyWpfFQTY/maxresdefault.jpg",
+            "width": 1280,
+            "height": 720
+          }
         },
-        "channelTitle": "Kênh Xe Thử Nghiệm 3",
-        "categoryId": "2",
-        "liveBroadcastContent": "none"
+        "channelTitle": "Lão Hạc Mê Xe",
+        "categoryId": "22",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "vi",
+        "localized": {
+          "title": "nhân viên tesla cứ đợi đấy #traodoioto #muabanoto #otocu #car",
+          "description": ""
+        },
+        "defaultAudioLanguage": "vi"
       },
-      "contentDetails": { "duration": "PT21M3S" },
+      "contentDetails": {
+        "duration": "PT28S",
+        "dimension": "2d",
+        "definition": "hd",
+        "caption": "false",
+        "licensedContent": true,
+        "contentRating": {},
+        "projection": "rectangular"
+      },
       "statistics": {
-        "viewCount": "51000",
+        "viewCount": "528031",
+        "likeCount": "6086",
         "favoriteCount": "0",
-        "commentCount": "97"
+        "commentCount": "26"
       }
     },
     {
       "kind": "youtube#video",
-      "etag": "fixture-etag-sv3",
-      "id": "searchVid03",
+      "etag": "ApE4Wtf8XhnsyFQeSZ8fZU_3C3c",
+      "id": "F32SO-yz_5c",
       "snippet": {
-        "publishedAt": "2026-12-10T09:45:00Z",
-        "channelId": "UCfixtureChannel00000008",
-        "title": "Chi phí sạc xe điện mỗi tháng",
-        "description": "Tính toán chi phí thực tế.",
+        "publishedAt": "2026-12-13T23:00:06Z",
+        "channelId": "UCqrVmant0-SIU3OiHJSrKzA",
+        "title": "Xe điện luôn",
+        "description": "",
         "thumbnails": {
-          "high": { "url": "https://i.ytimg.com/vi/searchVid03/hqdefault.jpg", "width": 480, "height": 360 }
+          "default": {
+            "url": "https://i.ytimg.com/vi/F32SO-yz_5c/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/F32SO-yz_5c/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/F32SO-yz_5c/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          },
+          "standard": {
+            "url": "https://i.ytimg.com/vi/F32SO-yz_5c/sddefault.jpg",
+            "width": 640,
+            "height": 480
+          },
+          "maxres": {
+            "url": "https://i.ytimg.com/vi/F32SO-yz_5c/maxresdefault.jpg",
+            "width": 1280,
+            "height": 720
+          }
         },
-        "channelTitle": "Kênh Xe Thử Nghiệm 4",
-        "categoryId": "2",
-        "liveBroadcastContent": "none"
+        "channelTitle": "Nhanh Như Cắt",
+        "categoryId": "22",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "vi",
+        "localized": {
+          "title": "Xe điện luôn",
+          "description": ""
+        },
+        "defaultAudioLanguage": "vi"
       },
-      "contentDetails": { "duration": "PT6M" },
+      "contentDetails": {
+        "duration": "PT19S",
+        "dimension": "2d",
+        "definition": "hd",
+        "caption": "false",
+        "licensedContent": true,
+        "contentRating": {},
+        "projection": "rectangular"
+      },
       "statistics": {
-        "viewCount": "12500",
-        "likeCount": "300",
+        "viewCount": "276570",
+        "likeCount": "2484",
         "favoriteCount": "0",
-        "commentCount": "41"
+        "commentCount": "147"
+      }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "dIRQwTuwX60SF1Ca0bBCc2cbaeY",
+      "id": "r8zrpzZBCyU",
+      "snippet": {
+        "publishedAt": "2026-12-12T22:41:03Z",
+        "channelId": "UC4uq-qlELIlyNaLXAmUPmBw",
+        "title": "Công nghệ lái xe tự động FSD v15 của Tesla thay đổi hoàn toàn cách chúng ta đi ô tô trong tương lai",
+        "description": "Công nghệ lái xe tự động bằng AI của Tesla vừa ra mắt thay đổi hoàn toàn cách chúng ta đi ô tô trong tương lai. Chế độ lái tự động FSD v15 cho cảm giác như đang chơi game GTA. \nVượt xa tầm nhìn của người bình thường nhờ công nghệ AI computer vision.\n#Tesla #XAI #Elonmusk #FSD #AI",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/r8zrpzZBCyU/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/r8zrpzZBCyU/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/r8zrpzZBCyU/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          },
+          "standard": {
+            "url": "https://i.ytimg.com/vi/r8zrpzZBCyU/sddefault.jpg",
+            "width": 640,
+            "height": 480
+          },
+          "maxres": {
+            "url": "https://i.ytimg.com/vi/r8zrpzZBCyU/maxresdefault.jpg",
+            "width": 1280,
+            "height": 720
+          }
+        },
+        "channelTitle": "Hiếu Tip Công Nghệ",
+        "categoryId": "22",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "vi",
+        "localized": {
+          "title": "Công nghệ lái xe tự động FSD v15 của Tesla thay đổi hoàn toàn cách chúng ta đi ô tô trong tương lai",
+          "description": "Công nghệ lái xe tự động bằng AI của Tesla vừa ra mắt thay đổi hoàn toàn cách chúng ta đi ô tô trong tương lai. Chế độ lái tự động FSD v15 cho cảm giác như đang chơi game GTA. \nVượt xa tầm nhìn của người bình thường nhờ công nghệ AI computer vision.\n#Tesla #XAI #Elonmusk #FSD #AI"
+        }
+      },
+      "contentDetails": {
+        "duration": "PT3M",
+        "dimension": "2d",
+        "definition": "hd",
+        "caption": "false",
+        "licensedContent": false,
+        "contentRating": {},
+        "projection": "rectangular"
+      },
+      "statistics": {
+        "viewCount": "125552",
+        "likeCount": "2944",
+        "favoriteCount": "0",
+        "commentCount": "344"
       }
     }
   ],
-  "pageInfo": { "totalResults": 3, "resultsPerPage": 3 }
+  "pageInfo": {
+    "totalResults": 25,
+    "resultsPerPage": 25
+  }
 }
