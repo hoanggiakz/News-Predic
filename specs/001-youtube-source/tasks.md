@@ -184,12 +184,19 @@
     - **Category tại VN** (thử `chart=mostPopular` cho cả 31 category của `videoCategories.list regionCode=VN`): có thịnh hành ở `1, 2, 10, 15, 17, 20, 22, 23, 24, 25, 26, 28`. Không có: `18, 21, 30–44` trả 400 `videoChartNotFound` (đều là category không gán được); **`19` (Travel & Events) và `27` (Education) trả 404 `notFound`** dù gán được. Client hiện chỉ coi `videoChartNotFound` là category không hỗ trợ (plan §3.6), nên nếu cấu hình `19` hoặc `27` thì mỗi lượt quét sẽ tính là lỗi nguồn. Category trong YAML hiện tại đều được hỗ trợ. Xem câu hỏi ở ghi chú bàn giao.
     - **Fixture** (`packages/sources/tests/fixtures/youtube/`) thay bằng phản hồi thật ghi ngày 2026-12-15 (dữ liệu công khai), chỉ cắt bớt: bớt video trong mỗi phản hồi; bỏ `nextPageToken` ở `most-popular-page2.json` để làm trang cuối; `malformed.json` là hai video thật, video đầu bị xóa `snippet.publishedAt`. Không chọn video có email hay số điện thoại trong mô tả. `error-unsupported-category.json` là lỗi thật của category `18`. `error-quota-exceeded.json` vẫn viết tay vì muốn ghi được phải tiêu hết quota ngày.
     - Dữ liệu thật có video ẩn lượt thích và tắt bình luận (`NysD9KO5Bic`, trang 2) và mô tả rỗng (kết quả tìm kiếm), nên các test đó dùng fixture tương ứng. Dữ liệu thật không có thời lượng `P0D` hay video thiếu ảnh cỡ lớn: hai test này sửa một video thật ngay trong test. Thêm test "số bình luận 0 thật giữ là 0".
-    - Quota agent dùng ngày 2026-12-15 (theo giờ Los Angeles là 2026-12-14) ngoài `quota_usage`: dry-run 6, script ghi phản hồi 135 (gồm `search.list` 100 và 31 lời gọi thử category), xem tiêu đề category 4; tổng 145 đơn vị. Script ghi phản hồi chạy một lần ở scratchpad, không commit.
+    - Quota agent dùng ngày quota 2026-12-15 (giờ Los Angeles) ngoài `quota_usage`: dry-run 6, script ghi phản hồi 135 (gồm `search.list` 100 và 31 lời gọi thử category), xem tiêu đề category 4; tổng 145 đơn vị. Script ghi phản hồi chạy một lần ở scratchpad, không commit.
   - Commit (nếu fixture đổi): `test(sources): replace youtube fixtures with recorded responses (spec 001)`
 - [x] **T7.2a** *(người dùng yêu cầu 2026-12-15)* Coi 404 `notFound` trong lời gọi thịnh hành theo category là category không hỗ trợ (`UnsupportedCategoryError`), như 400 `videoChartNotFound`. Cập nhật plan §3.6 trước.
   - Test: 404 `notFound` có `videoCategoryId` thành `UnsupportedCategoryError` (tính 1 đơn vị); 404 `notFound` không có category vẫn là `YoutubeApiError`. Fixture `error-category-not-found.json` là phản hồi thật của category `19` tại VN.
   - Commit: `fix(sources): treat 404 notFound on a category chart as unsupported (spec 001)`
-- [ ] **T7.3** `job:scan-trending` thật: có `items`, `item_metrics`, `item_niche_candidates`, `quota_usage`, một `scans` `succeeded`; đo thời gian (dưới 2 phút). `job:scan-niche` thật ba lần: số đơn vị trong `quota_usage` khớp số lời gọi, lần thứ 3 mọi từ khóa bị bỏ qua với `keyword_limit`.
+- [x] **T7.3** `job:scan-trending` thật: có `items`, `item_metrics`, `item_niche_candidates`, `quota_usage`, một `scans` `succeeded`; đo thời gian (dưới 2 phút). `job:scan-niche` thật ba lần: số đơn vị trong `quota_usage` khớp số lời gọi, lần thứ 3 mọi từ khóa bị bỏ qua với `keyword_limit`.
+  - Kết quả 2026-12-15 (ngày quota 2026-12-15 giờ Los Angeles), các bảng quét trống trước khi chạy:
+    - **`scan-trending`:** `succeeded`, job 5,7 giây (8,5 giây tính cả khởi động `tsx`), ghi DB 2,2 giây. 298 `items` (đều có `first_seen_scan_id`), 298 `item_metrics`, 305 ứng viên (`trending_chart` 100, `category` 200, `keyword` 5), 5 dòng `quota_usage` (6 đơn vị: 2 trang chung một dòng 2 đơn vị, 4 category mỗi dòng 1), 5 dòng `source_health` với `consecutive_failures = 0`. `raw` không còn `tags`, `localized` (BR-501).
+    - **`scan-niche` lần 1:** `succeeded`, 13,7 giây, 10 từ khóa `high` đều tìm được 25 video, 1.010 đơn vị; 247 video sau khi gộp trùng (3 video trùng giữa các từ khóa), 246 ứng viên `search`, 1 bị loại trừ (BR-203), 0 ứng viên `keyword` mới.
+    - **Lần 2:** `succeeded`, 12,2 giây, 1.010 đơn vị; 17 video mới, 17 ứng viên mới.
+    - **Lần 3:** `succeeded`, 1,8 giây, cả 10 từ khóa `skipped` với `reason: keyword_limit`, không gọi YouTube, bước ghi `skipped` (`no_items`).
+    - **Quota khớp số lời gọi:** 45 dòng `quota_usage` cho 45 lời gọi (`scan-trending` 5; `scan-niche` 20 `search.list` × 100 và 20 `videos.list` × 1), tổng 2.026 đơn vị, bằng tổng `unitsUsed` trong `scans.stats`. Mỗi từ khóa đúng 2 dòng `search.list`; dòng `videos.list` không có `keyword`. `youtube:search` `consecutive_failures = 0`.
+    - **BR-202 giữa các scan:** 562 `items` = 298 + 247 + 17, không dòng trùng; 792 `item_metrics` = 298 + 247 + 247 (mỗi item một snapshot mỗi scan).
 - [ ] **T7.4** Chạy `scan-trending` với `YOUTUBE_API_KEY=invalid` đặt ngay trên dòng lệnh (`--env-file-if-exists` không ghi đè biến đã có): job không crash, scan `failed`, `consecutive_failures` tăng, log không chứa key.
 - [ ] **T7.5** Ghi bảng nghiệm thu và ghi chú bàn giao: quota thực tế mỗi job, số video trung bình mỗi lượt, category không hỗ trợ trending, thời gian một lượt.
   - Commit: `docs: record spec 001 acceptance (spec 001)`
@@ -216,7 +223,7 @@
 ## Ghi chú bàn giao — 2026-12-15 — Claude Code
 
 - Đã xong: T4.3–T4.7, T5.1–T5.4, T6.1, T7.1, T7.2 (chi tiết dưới từng task). Nhánh `feat/001-youtube-source` đã đẩy lên `origin` đến hết T7.2.
-- Đang dở: không có. Việc tiếp theo là T7.3 (`scan-trending` thật, `scan-niche` thật ba lần; ghi DB thật, khoảng 2.000 đơn vị quota), T7.4 (key sai), T7.5 (bảng nghiệm thu).
+- Đang dở: không có. T7.2a và T7.3 xong cùng ngày. Việc tiếp theo là T7.4 (key sai), T7.5 (bảng nghiệm thu).
 - Quyết định của người dùng trong phiên: BR-203 chặn mọi lý do ứng viên, kể cả `trending_chart` và `category` (plan §3.8, §3.10).
 - Vấn đề phát hiện ngoài phạm vi:
   - Ngách `beauty` lấy category `26` (Howto & Style) nhận nhiều video không liên quan (T7.2). Cân nhắc đổi category hoặc dựa vào AI lọc ở spec sau.
