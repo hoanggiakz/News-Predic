@@ -1,11 +1,24 @@
 import { describe, expect, it } from 'vitest';
 
-import { CliUsageError, JOB_NAMES, buildJobLog, parseCliArgs } from './jobs';
+import { CliUsageError, DRY_RUN_JOBS, JOB_NAMES, buildJobLog, parseCliArgs } from './jobs';
 
 describe('parseCliArgs', () => {
   it.each(JOB_NAMES)('accepts the job "%s"', (job) => {
-    expect(parseCliArgs([job])).toEqual({ job, flags: {} });
+    expect(parseCliArgs([job])).toEqual({ job, dryRun: false });
   });
+
+  it.each(DRY_RUN_JOBS)('accepts --dry-run with "%s"', (job) => {
+    expect(parseCliArgs([job, '--dry-run'])).toEqual({ job, dryRun: true });
+  });
+
+  it.each(['send-digest', 'cleanup'])(
+    'rejects --dry-run with "%s", which has no dry run',
+    (job) => {
+      expect(() => parseCliArgs([job, '--dry-run'])).toThrow(
+        /--dry-run is only valid for scan-trending, scan-niche/,
+      );
+    },
+  );
 
   it('rejects an unknown job and lists the valid ones', () => {
     expect(() => parseCliArgs(['scan-all'])).toThrow(CliUsageError);
@@ -19,7 +32,7 @@ describe('parseCliArgs', () => {
   });
 
   it('rejects an unknown flag', () => {
-    expect(() => parseCliArgs(['scan-trending', '--dry-run'])).toThrow(CliUsageError);
+    expect(() => parseCliArgs(['scan-trending', '--force'])).toThrow(CliUsageError);
   });
 
   it('rejects extra positional arguments', () => {

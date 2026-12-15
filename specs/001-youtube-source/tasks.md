@@ -116,8 +116,13 @@
 
 ## R5, R6, R9, R10, R11 — `apps/worker`
 
-- [ ] **T5.1** `parseCliArgs` thêm `--dry-run` (chỉ cho hai job quét). `src/env.ts`: biến bắt buộc theo job qua `loadEnv(..., { require })` (Q7). `src/logger.ts`: log JSON một dòng theo R11, có `scanId`, `step`, `counts`, `unitsUsed`. Script `job:*` chạy với `--env-file-if-exists=../../.env.local`.
+- [x] **T5.1** `parseCliArgs` thêm `--dry-run` (chỉ cho hai job quét). `src/env.ts`: biến bắt buộc theo job qua `loadEnv(..., { require })` (Q7). `src/logger.ts`: log JSON một dòng theo R11, có `scanId`, `step`, `counts`, `unitsUsed`. Script `job:*` chạy với `--env-file-if-exists=../../.env.local`.
   - Test: `--dry-run` hợp lệ với `scan-trending`, lỗi với `cleanup`; `BR-503` thiếu `YOUTUBE_API_KEY` thì lỗi có tên biến, không có giá trị; dry-run không đòi biến Supabase; dòng log đúng các trường của R11.
+  - Ghi chú:
+    - `parseCliArgs` trả `{ job, dryRun }` thay cho `{ job, flags }` của spec 000. `--dry-run` với `send-digest` hay `cleanup` là lỗi cách dùng (mã thoát 2).
+    - `loadJobEnv` (`src/env.ts`) trả thêm `scan: { youtubeApiKey, supabase }` đã thu hẹp kiểu cho T5.4; `supabase` là `null` khi dry-run. `cli.ts` gọi nó ngay sau khi đọc tham số, nên job quét thiếu biến dừng với `config_error` trước khi làm gì; hai job quét vẫn in `noop` tới T5.4.
+    - `src/logger.ts`: `createJobLogger` ghi dòng bước (R11: `job`, `scanId`, `step`, `status`, `durationMs`, `counts`, `unitsUsed`, thêm `reason`, `detail`, `error` khi có), dòng tổng kết `step: "summary"` có `dryRun`, dòng `alert: "source_failing"` (R8) và dòng cảnh báo. Lỗi chỉ ghi `name`, `reason` (nếu là chuỗi) và `message`.
+    - Thử CLI thật 2026-12-15: dry-run đọc được key từ `.env.local`; để trống `YOUTUBE_API_KEY` trong shell thì báo `YOUTUBE_API_KEY (missing)`, không in giá trị nào. Chú thích biến bắt buộc trong `.env.example` để T6.1.
   - Commit: `feat(worker): add dry-run flag, per-job env and step logs (spec 001, BR-503)`
 - [ ] **T5.2** `src/jobs/scan-trending.ts`: điều phối theo R5 và §3.8, nhận phụ thuộc qua tham số; gắn `trending_chart` cho ngách `trending` (Q3); gộp video trùng trong một scan; cập nhật sức khỏe nguồn.
   - Test (client giả, repository giả): trạng thái `succeeded` / `partial` / `failed`; `BR-202` chạy cùng scan hai lần không trùng `items`; video thịnh hành chung gắn `trending`; `BR-203` exclude chung và exclude của ngách chặn ứng viên `keyword`; `BR-105` category lỗi không dừng các category khác; category không hỗ trợ không tăng `consecutiveFailures`.

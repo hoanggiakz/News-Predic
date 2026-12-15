@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 
 import { loadNicheConfig } from '@htr/config/node';
 
+import { loadJobEnv } from './env';
 import { CliUsageError, buildJobLog, parseCliArgs } from './jobs';
 
 // Until the dashboard owns niche config (spec 007), the seed file is the source of truth.
@@ -31,6 +32,15 @@ async function main(argv: readonly string[]): Promise<number> {
     if (!(error instanceof CliUsageError)) throw error;
     writeLine(process.stderr, { status: 'usage_error', error: error.message });
     return EXIT_USAGE;
+  }
+
+  try {
+    // Spec 001 R10: fail before any work when a variable this job needs is missing. The error
+    // names variables only, never values (BR-503).
+    loadJobEnv(args.job, args.dryRun);
+  } catch (error) {
+    writeLine(process.stderr, { job: args.job, status: 'config_error', error: messageOf(error) });
+    return EXIT_FAILURE;
   }
 
   try {
