@@ -209,3 +209,15 @@
   - Người dùng cần cài trên GitHub (R8b): environment `production` với Deployment branches = `main`, Required reviewers, và ba biến R9b là environment secrets của `production`.
   - Người dùng đã điền khóa vào `.env.example` lần thứ 4 (2026-12-15: ba biến Supabase CLI và `TELEGRAM_ADMIN_CHAT_ID`). Agent chuyển sang `.env.local` không in giá trị và khôi phục `.env.example`. Khóa chỉ đặt trong `.env.local`.
   - Spec 000 R9b ghi `gen types --linked`; Supabase CLI 3.x dùng `--remote`. Người dùng cân nhắc sửa câu chữ trong spec.
+
+## Ghi chú bàn giao — 2026-12-15 — Claude Code
+
+- Đã xong: T4.3–T4.7, T5.1–T5.4, T6.1, T7.1, T7.2 (chi tiết dưới từng task). Nhánh `feat/001-youtube-source` đã đẩy lên `origin` đến hết T7.2.
+- Đang dở: không có. Việc tiếp theo là T7.3 (`scan-trending` thật, `scan-niche` thật ba lần; ghi DB thật, khoảng 2.000 đơn vị quota), T7.4 (key sai), T7.5 (bảng nghiệm thu).
+- Quyết định của người dùng trong phiên: BR-203 chặn mọi lý do ứng viên, kể cả `trending_chart` và `category` (plan §3.8, §3.10).
+- Vấn đề phát hiện ngoài phạm vi:
+  - Ngách `beauty` lấy category `26` (Howto & Style) nhận nhiều video không liên quan (T7.2). Cân nhắc đổi category hoặc dựa vào AI lọc ở spec sau.
+  - Từ khóa chỉ khớp 5 trên 298 video thịnh hành (T7.2); danh sách từ khóa trong YAML có thể cần mở rộng.
+- Câu hỏi cho người dùng:
+  - Có coi 404 `notFound` của lời gọi thịnh hành theo category (category `19`, `27` tại VN) là category không hỗ trợ không? Xem câu hỏi T7.2 ở mục bàn giao trước.
+  - Cần thêm ba repository secret `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` trên GitHub trước khi chạy `jobs.yml`, và environment `production` cùng ba secret quản trị cho `migrate.yml`.
