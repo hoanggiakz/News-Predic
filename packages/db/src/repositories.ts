@@ -115,3 +115,12 @@ export interface NicheConfigRepository {
   /** Raw app_settings values by key; callers validate them with @htr/config before use. */
   loadAppSettings(): Promise<Record<string, Json>>;
 }
+
+/** Everything a scan job needs from storage; Supabase and the in-memory fakes both provide it. */
+export type Repositories = {
+  scans: ScanRepository;
+  quota: QuotaRepository;
+  items: ItemRepository;
+  sourceHealth: SourceHealthRepository;
+  nicheConfig: NicheConfigRepository;
+};

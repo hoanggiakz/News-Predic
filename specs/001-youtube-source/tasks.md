@@ -84,8 +84,16 @@
     - `persistBatch` trả số đếm (`items`, `newItems`, `snapshots`, `newCandidates`) cho `scans.stats`. Ứng viên tham chiếu tin bằng `(sourceType, sourceId)` vì id của tin chỉ có sau upsert.
     - Bản giả giữ unique của `items`, `item_metrics`, `item_niche_candidates`, slug của `niches`, khóa ngoại tới `scans` và `niches`, `check (units >= 0)`; lỗi trả về promise bị reject như DB. Một lô lặp lại cùng một tin bị từ chối, như lệnh upsert Postgres ("cannot affect row a second time"), nên worker phải gộp theo `sourceId` trước khi ghi (§3.8).
   - Commit: `feat(db): add repository interfaces and in-memory fakes (spec 001, BR-202)`
-- [ ] **T4.5** `src/supabase/*.ts`: hiện thực Supabase cho scan, quota, item (`persistBatch` 4 bước ở §3.7), source health, đọc cấu hình ngách và `app_settings`.
+- [x] **T4.5** `src/supabase/*.ts`: hiện thực Supabase cho scan, quota, item (`persistBatch` 4 bước ở §3.7), source health, đọc cấu hình ngách và `app_settings`.
   - Test: chuyển dòng DB ↔ kiểu ứng dụng (hàm thuần); lint, typecheck pass. Phần gọi Supabase thật kiểm tra ở T7.x.
+  - Ghi chú:
+    - `findBatchProblem` (`src/batch.ts`) dùng chung cho bản Supabase và bản giả: lô lặp lại một tin hoặc có ứng viên trỏ tới tin ngoài lô bị từ chối trước khi ghi gì.
+    - `persistBatch` theo đúng 4 bước §3.7; bước 2 chỉ cập nhật những dòng vừa upsert còn `first_seen_scan_id` null, chia lô 100 id cho bộ lọc `in`. Bước 3 và 4 dùng `ignoreDuplicates`.
+    - `getUsageToday` cộng `units` phía client, đọc theo trang 1000 dòng (giới hạn `max_rows` của PostgREST), vì Supabase mặc định tắt hàm tổng hợp của PostgREST. `getKeywordSearchCountToday` dùng `count: 'exact', head: true`.
+    - Lưu sức khỏe nguồn không gửi `alerted_at`, để không xóa mốc cảnh báo của spec 006. `finishScan` cho scan không tồn tại thì báo lỗi, giống bản giả.
+    - Dòng ngách đọc kèm từ khóa (`niche_keywords(...)`) được kiểm bằng Zod vì `kind`, `priority` trả về dạng text; thêm `zod` (đã có trong repo) vào `@htr/db`.
+    - Lỗi Supabase thành `DbError` (tên thao tác, thông báo và mã của PostgREST), không chứa URL hay key (BR-503).
+    - Chưa gọi Supabase thật ở task này (theo kế hoạch, kiểm tra ở T7.x).
   - Commit: `feat(db): add supabase repositories (spec 001, BR-202)`
 - [ ] **T4.6** `src/seed/plan-niche-seed.ts`: `planNicheSeed(current, desired)` (§3.3).
   - Test: `BR-601` DB trống thì tạo đủ ngách, từ khóa, RSS, `app_settings`; `BR-601` áp dụng rồi lập lại kế hoạch thì 0 thay đổi (idempotent); `BR-603` ngách bị xóa khỏi YAML thì `enabled = false`, không xóa; đồng bộ từ khóa và RSS (thêm, xóa, đổi `priority`).

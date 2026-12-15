@@ -78,9 +78,6 @@ export class InMemoryStore {
   }
 }
 
-export const itemKey = (sourceType: string, sourceId: string): string =>
-  `${sourceType}:${sourceId}`;
-
 /** Runs a fake's work now but reports a failure as a rejected promise, as a database call does. */
 export function settle<T>(work: () => T): Promise<T> {
   try {

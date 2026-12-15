@@ -1,4 +1,7 @@
 export const PACKAGE_NAME = '@htr/db';
 
+export * from './batch';
 export * from './client';
 export * from './repositories';
+export * from './supabase/errors';
+export * from './supabase/repositories';

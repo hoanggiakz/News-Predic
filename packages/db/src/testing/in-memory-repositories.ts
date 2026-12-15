@@ -7,6 +7,7 @@ import type {
   NicheConfigRepository,
   QuotaRepository,
   QuotaUsageRecord,
+  Repositories,
   ScanJob,
   ScanRepository,
   SourceHealthRepository,
@@ -110,7 +111,7 @@ export class InMemoryNicheConfigRepository implements NicheConfigRepository {
   }
 }
 
-export type InMemoryRepositories = {
+export type InMemoryRepositories = Repositories & {
   store: InMemoryStore;
   scans: InMemoryScanRepository;
   quota: InMemoryQuotaRepository;

@@ -19,6 +19,7 @@
   "dependencies": {
     "@htr/config": "workspace:*",
     "@htr/core": "workspace:*",
-    "@supabase/supabase-js": "^2.120.0"
+    "@supabase/supabase-js": "^2.120.0",
+    "zod": "^4.6.7"
   }
 }
