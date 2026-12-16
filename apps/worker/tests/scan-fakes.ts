@@ -148,11 +148,15 @@ export function fakeNicheYoutube(searches: SearchReplies, options: NicheYoutubeO
 
 export type LogLine = Record<string, unknown>;
 
-/** In-memory repositories, a logger that keeps parsed lines, and a clock tests can move. */
+/**
+ * In-memory repositories, a logger that keeps parsed lines, and a clock tests can move. With no RSS
+ * client given, any feed request fails the test as an unexpected call.
+ */
 export function scanHarness<Youtube>(
   job: JobName,
   youtube: Youtube,
   seed: { niches: NicheRow[]; appSettings?: Record<string, Json> },
+  rss: ReturnType<typeof fakeRss> = fakeRss({}),
 ) {
   const repos = createInMemoryRepositories(seed);
   const lines: LogLine[] = [];
@@ -164,7 +168,7 @@ export function scanHarness<Youtube>(
     write: (line) => lines.push(JSON.parse(line) as LogLine),
     now,
   });
-  return { repos, lines, clock, deps: { youtube, repos, logger, now } };
+  return { repos, lines, clock, deps: { youtube, rss, repos, logger, now } };
 }
 
 /** Candidates in the store as `sourceId>nicheSlug:reason`, sorted, for readable assertions. */

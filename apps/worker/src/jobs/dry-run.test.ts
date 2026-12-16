@@ -1,7 +1,7 @@
 import { nicheConfigSchema, type NicheConfig } from '@htr/config';
 import { describe, expect, it } from 'vitest';
 
-import { fakeTrendingYoutube, video, videos } from '../../tests/scan-fakes';
+import { articles, fakeRss, fakeTrendingYoutube, video, videos } from '../../tests/scan-fakes';
 import { createJobLogger } from '../logger';
 
 import {
@@ -25,6 +25,8 @@ function nicheEntry(slug: string, fields: Record<string, unknown> = {}) {
   };
 }
 
+const TECH_FEED = 'https://vnexpress.net/rss/khoa-hoc-cong-nghe.rss';
+
 const CONFIG: NicheConfig = nicheConfigSchema.parse({
   version: 1,
   defaults: {
@@ -37,9 +39,7 @@ const CONFIG: NicheConfig = nicheConfigSchema.parse({
     nicheEntry('tech', {
       youtube: { categoryIds: ['28'] },
       keywords: [{ term: 'xe điện', priority: 'high' }],
-      rss: [
-        { name: 'Khoa học công nghệ', url: 'https://vnexpress.net/rss/khoa-hoc-cong-nghe.rss' },
-      ],
+      rss: [{ name: 'Khoa học công nghệ', url: TECH_FEED }],
     }),
     nicheEntry('old', { enabled: false, youtube: { categoryIds: ['10'] } }),
   ],
@@ -50,6 +50,7 @@ async function dryRunTrending(replies: Parameters<typeof fakeTrendingYoutube>[0]
   const now = () => new Date('2026-12-15T03:00:00Z');
   const deps = {
     youtube: fakeTrendingYoutube(replies),
+    rss: fakeRss({ [TECH_FEED]: articles([]) }),
     repos: createDryRunRepositories(CONFIG),
     logger: createJobLogger({
       job: 'scan-trending',
@@ -107,7 +108,11 @@ describe('summarizeDryRun', () => {
     expect(summary).toEqual({
       status: 'succeeded',
       unitsUsed: 3,
-      itemsBySource: { 'youtube:mostPopular': 6, 'youtube:mostPopular:28': 2 },
+      itemsBySource: {
+        'youtube:mostPopular': 6,
+        'youtube:mostPopular:28': 2,
+        [`rss:${TECH_FEED}`]: 0,
+      },
       // v7 holds the global exclude term "xổ số", so tech does not get it (BR-203).
       itemsByNiche: { trending: 6, tech: 1 },
       topVideos: [

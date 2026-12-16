@@ -184,7 +184,7 @@
     - `scan-fakes.ts` có `article`, `articles` và `fakeRss` (trả lời theo URL feed). Harness chưa nhận RSS client; T5.3 nối vào khi `ScanDeps` có trường này.
     - Tạo mới `scan-run.test.ts` cho `callRss`.
   - Commit: `feat(worker): add rss call bookkeeping (spec 002, BR-105)`
-- [ ] **T5.3** `jobs/collect-rss.ts`, phần feed chuyên mục: `rssTargets`, `collectRss` (§3.6). Ghép vào `runScanTrending` sau bước category. `run-scan.ts` tạo RSS client.
+- [x] **T5.3** `jobs/collect-rss.ts`, phần feed chuyên mục: `rssTargets`, `collectRss` (§3.6). Ghép vào `runScanTrending` sau bước category. `run-scan.ts` tạo RSS client.
   - Test:
     - `BR-105`: một feed lỗi không làm dừng feed khác và phần YouTube, scan `partial`;
     - `BR-105`: YouTube hết quota hoặc key sai thì phần RSS vẫn chạy;
@@ -195,6 +195,13 @@
     - tin RSS không tạo `item_metrics` hay `quota_usage`;
     - tin RSS được so khớp từ khóa (`reason = keyword`);
     - `BR-105`: feed lỗi 3 lượt liên tiếp thì log `source_failing`.
+  - Ghi chú:
+    - Request gửi tới URL đã chuẩn hóa, nên một feed khai báo kèm `utm_*` ở ngách khác vẫn chỉ gọi một lần. Tên feed lấy theo ngách khai báo đầu tiên.
+    - Hạn tuổi tin (BR-201) tính từ lúc mở lần quét (`run.startedAt`), không tính theo lúc gọi từng feed, để mọi feed trong một lần quét dùng cùng mốc.
+    - `counts.rssItems` là số tin còn lại sau khi bỏ tin cũ, cộng dồn qua các feed (một bài có ở hai feed được đếm hai lần, như `items` của từng chart YouTube).
+    - Test BR-202 ở worker dùng hai feed trả cùng một `sourceId`. Việc bỏ `utm_*` khỏi link bài nằm ở `mapRssItems` và đã có test ở T3.3.
+    - `scanHarness` nhận thêm tham số RSS client (mặc định là client giả, coi mọi request là ngoài dự kiến). `dry-run.test.ts` thêm RSS client giả cho feed của ngách tech, và `itemsBySource` có thêm khóa `rss:<url>`.
+    - Test nằm trong file mới `collect-rss.test.ts` vì `scan-trending.test.ts` đã dài 310 dòng.
   - Commit: `feat(worker): collect rss feeds in scan-trending (spec 002, BR-105, BR-202)`
 - [ ] **T5.4** `jobs/collect-rss.ts`, phần Google News: `googleNewsTargets`, `collectGoogleNews` (R4, §3.6).
   - Test:
