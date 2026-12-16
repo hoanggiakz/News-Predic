@@ -270,13 +270,28 @@
     - **Quyết định của người dùng (2026-12-16):** bỏ `tin-xem-nhieu.rss` khỏi ngách `trending`. Từ đây `niches.yaml` có 5 feed. Spec §6 vẫn ghi "cả 6 feed" vì agent không sửa spec đã duyệt; nghiệm thu tính theo 5 feed còn lại.
     - Không tính `tin-xem-nhieu`, tỷ lệ tin quá cũ là 109/266 (41%).
     - YouTube tốn 6 đơn vị (1 chart chung 2 trang, 4 category).
-- [ ] **T7.2** **[cần key]** Chạy thật `job:scan-trending` hai lần. Kiểm tra bằng `db query --remote --read-only`:
+- [x] **T7.2** **[cần key]** Chạy thật `job:scan-trending` hai lần. Kiểm tra bằng `db query --remote --read-only`:
   - `items` có `source_type = rss`, ứng viên `rss_feed`;
   - không có `item_metrics` cho tin RSS;
   - không có `quota_usage` với `source_type = rss`;
   - scan `succeeded`;
   - lần hai không tạo trùng `items` (BR-202);
   - mỗi lượt dưới 2 phút.
+  - Kết quả (2026-12-16, sau khi bỏ `tin-xem-nhieu.rss` và chạy `pnpm db:seed`: 1 thay đổi, lần chạy lại 0 thay đổi, DB còn 5 feed):
+
+    | Kiểm tra | Lần 1 | Lần 2 |
+    |---|---|---|
+    | `scans.status` | `succeeded` | `succeeded` |
+    | Thời gian cả lượt | 11,8 s | 11,1 s |
+    | Tin RSS giữ lại / quá cũ / không hợp lệ | 156 / 110 / 0 | 156 / 110 / 0 |
+    | `newItems` / `newCandidates` | 220 / 227 | **0 / 0** |
+    | Snapshot `item_metrics` của lượt | 298 (chỉ video YouTube) | 298 |
+
+    - `items` có 150 tin `source_type = rss`, cả 150 có `first_seen_scan_id` là lần 1, không tin nào của lần 2 (BR-202). 156 cặp tin–feed gộp thành 150 tin vì 6 bài vừa nằm trong `tin-noi-bat` vừa nằm trong feed chuyên mục.
+    - Có 155 ứng viên `rss_feed`: 156 cặp tin–feed, trừ 1 cặp bị chặn bởi từ khóa loại trừ.
+    - Không có `item_metrics` nào của tin RSS. Tin RSS có `metrics_available = true`: 0. `quota_usage` với `source_type = rss`: 0.
+    - `source_health` có 5 dòng `rss:<url>`, cùng `consecutive_failures = 0`.
+    - **Cách kiểm tra:** `.env.local` không có ba biến quản trị cho Supabase CLI, nên không chạy được `db query --remote`. Thay vào đó dùng một script tạm trong scratchpad (không commit), gọi REST API của Supabase bằng `SUPABASE_URL` và `SUPABASE_SECRET_KEY` qua `node --env-file`. Script chỉ dùng `GET`/`HEAD` và chỉ in số đếm, không in giá trị bí mật.
 - [ ] **T7.3** **[cần key]** Thêm tạm một feed trả 404 vào `niche_rss_feeds` bằng `supabase db query --remote`, rồi chạy `job:scan-trending`. Kiểm tra:
   - các feed khác và phần YouTube vẫn chạy;
   - scan `partial`;
