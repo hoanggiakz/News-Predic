@@ -37,7 +37,7 @@ export type ScanJobResult = {
   counts: Counts;
   unitsUsed: number;
   /** What the scan collected, for the dry-run summary (spec 001 R9). */
-  videosBySource: Record<string, number>;
+  itemsBySource: Record<string, number>;
   items: ItemToPersist[];
   candidates: NicheCandidate[];
 };
@@ -157,7 +157,7 @@ export class ScanRun {
       status,
       counts: summaryCounts,
       unitsUsed: this.unitsUsed,
-      videosBySource: collector.videosBySource(),
+      itemsBySource: collector.itemsBySource(),
       ...collector.batch(),
     };
   }

@@ -1,6 +1,21 @@
 import { hasExcludedKeyword, matchKeywords, type Item } from '@htr/core';
-import type { ActiveNiche, ItemToPersist, NicheCandidate, NicheCandidateReason } from '@htr/db';
-import type { MappedVideos } from '@htr/sources';
+import {
+  itemKey,
+  type ActiveNiche,
+  type ItemToPersist,
+  type Json,
+  type NicheCandidate,
+  type NicheCandidateReason,
+} from '@htr/db';
+
+/** What a source returns: validated items and the trimmed raw payload of each, by sourceId. */
+export type CollectedItems = {
+  items: readonly Item[];
+  rawBySourceId: ReadonlyMap<string, Json>;
+};
+
+/** BR-202: an item is one per (sourceType, sourceId), so a video id and a link never collide. */
+const keyOf = (item: Item): string => itemKey(item.sourceType, item.sourceId);
 
 /** Plan §3.5: keywords are matched against the title and description only. */
 export function itemMatchText(item: Item): string {
@@ -13,9 +28,9 @@ export function excludeTermsFor(niche: ActiveNiche, globalExclude: readonly stri
 }
 
 /**
- * Gathers the videos and niche candidates of one scan. A video met more than once (general chart and
- * a category, or two categories) is kept once with all its candidates (plan §3.8), so the batch
- * written to the database has one row per item (BR-202).
+ * Gathers the items and niche candidates of one scan. An item met more than once (general chart and
+ * a category, two categories, or two feeds) is kept once with all its candidates (spec 001 plan
+ * §3.8), so the batch written to the database has one row per item (BR-202).
  */
 export class ScanCollector {
   private readonly items = new Map<string, ItemToPersist>();
@@ -25,18 +40,19 @@ export class ScanCollector {
 
   constructor(private readonly globalExclude: readonly string[]) {}
 
-  /** Videos each source returned, by source key (spec 001 R9 dry-run summary). */
+  /** Items each source returned, by source key (dry-run summary, spec 001 R9 and spec 002 R8). */
   private readonly bySource = new Map<string, Set<string>>();
 
-  /** Adds the videos one source returned, keeping each video once across sources. */
-  addVideos(result: MappedVideos, sourceKey: string): Item[] {
+  /** Adds the items one source returned, keeping each item once across sources. */
+  addItems(result: CollectedItems, sourceKey: string): readonly Item[] {
     const seen = this.bySource.get(sourceKey) ?? new Set<string>();
     this.bySource.set(sourceKey, seen);
     for (const item of result.items) {
-      seen.add(item.sourceId);
-      if (this.items.has(item.sourceId)) continue;
+      const key = keyOf(item);
+      seen.add(key);
+      if (this.items.has(key)) continue;
       const raw = result.rawBySourceId.get(item.sourceId) ?? null;
-      this.items.set(item.sourceId, { item, raw });
+      this.items.set(key, { item, raw });
     }
     return result.items;
   }
@@ -52,7 +68,7 @@ export class ScanCollector {
     reason: NicheCandidateReason,
     matchedTerm: string | null = null,
   ): void {
-    const key = `${item.sourceId}:${niche.id}`;
+    const key = `${keyOf(item)}:${niche.id}`;
     if (this.candidates.has(key)) return;
     if (hasExcludedKeyword(itemMatchText(item), excludeTermsFor(niche, this.globalExclude))) {
       this.excluded += 1;
@@ -67,7 +83,7 @@ export class ScanCollector {
     });
   }
 
-  /** Spec 001 R5 step 4: every collected video against the keywords of every enabled niche. */
+  /** Spec 001 R5 step 4: every collected item against the keywords of every enabled niche. */
   matchKeywords(niches: readonly ActiveNiche[]): number {
     const before = this.candidates.size;
     for (const { item } of this.items.values()) {
@@ -81,8 +97,8 @@ export class ScanCollector {
     return this.candidates.size - before;
   }
 
-  /** How many distinct videos each source returned; a video two sources share counts in both. */
-  videosBySource(): Record<string, number> {
+  /** How many distinct items each source returned; an item two sources share counts in both. */
+  itemsBySource(): Record<string, number> {
     return Object.fromEntries([...this.bySource].map(([key, ids]) => [key, ids.size]));
   }
 

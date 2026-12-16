@@ -1,6 +1,12 @@
 import type { NicheConfig } from '@htr/config';
 import type { SourceHealth } from '@htr/core';
-import type { ActiveNiche, Json, PersistBatchResult, Repositories } from '@htr/db';
+import {
+  itemKey,
+  type ActiveNiche,
+  type Json,
+  type PersistBatchResult,
+  type Repositories,
+} from '@htr/db';
 
 import type { ScanJobResult } from './scan-run';
 
@@ -62,8 +68,8 @@ export type DryRunSummary = {
   status: ScanJobResult['status'];
   /** Estimated by the client; Google Cloud Console has the real figure (plan §3.6). */
   unitsUsed: number;
-  videosBySource: Record<string, number>;
-  videosByNiche: Record<string, number>;
+  itemsBySource: Record<string, number>;
+  itemsByNiche: Record<string, number>;
   topVideos: { title: string; views: number | null; niches: string[] }[];
 };
 
@@ -73,28 +79,30 @@ export function summarizeDryRun(
   niches: readonly ActiveNiche[],
 ): DryRunSummary {
   const slugOf = new Map(niches.map((niche) => [niche.id, niche.slug]));
+  // BR-202: keyed by (sourceType, sourceId), as the collector keys items.
   const nichesOf = new Map<string, string[]>();
   for (const candidate of result.candidates) {
     const slug = slugOf.get(candidate.nicheId) ?? candidate.nicheId;
-    const list = nichesOf.get(candidate.sourceId) ?? [];
+    const key = itemKey(candidate.sourceType, candidate.sourceId);
+    const list = nichesOf.get(key) ?? [];
     if (!list.includes(slug)) list.push(slug);
-    nichesOf.set(candidate.sourceId, list);
+    nichesOf.set(key, list);
   }
 
-  const videosByNiche: Record<string, number> = {};
+  const itemsByNiche: Record<string, number> = {};
   for (const slugs of nichesOf.values()) {
-    for (const slug of slugs) videosByNiche[slug] = (videosByNiche[slug] ?? 0) + 1;
+    for (const slug of slugs) itemsByNiche[slug] = (itemsByNiche[slug] ?? 0) + 1;
   }
 
   return {
     status: result.status,
     unitsUsed: result.unitsUsed,
-    videosBySource: result.videosBySource,
-    videosByNiche,
+    itemsBySource: result.itemsBySource,
+    itemsByNiche,
     topVideos: result.items.slice(0, DRY_RUN_TOP_VIDEOS).map(({ item }) => ({
       title: item.title,
       views: item.metrics.views,
-      niches: nichesOf.get(item.sourceId) ?? [],
+      niches: nichesOf.get(itemKey(item.sourceType, item.sourceId)) ?? [],
     })),
   };
 }

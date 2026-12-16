@@ -160,8 +160,13 @@
 
 ## R6, R7, R8, R9 — `apps/worker`
 
-- [ ] **T5.1** Collector gộp theo `(sourceType, sourceId)`; đổi `addVideos` thành `addItems` và `videosBySource` thành `itemsBySource`, cả trong `ScanJobResult` và tóm tắt dry-run (`itemsBySource`, `itemsByNiche`) (P3). Sửa test hiện có theo tên mới.
+- [x] **T5.1** Collector gộp theo `(sourceType, sourceId)`; đổi `addVideos` thành `addItems` và `videosBySource` thành `itemsBySource`, cả trong `ScanJobResult` và tóm tắt dry-run (`itemsBySource`, `itemsByNiche`) (P3). Sửa test hiện có theo tên mới.
   - Test (`BR-202`): cùng `sourceId` nhưng khác `sourceType` là hai tin; ứng viên của chúng không lẫn nhau.
+  - Ghi chú:
+    - Khóa gộp tin dùng `itemKey` của `@htr/db`, đúng khóa mà `persistBatch` dùng.
+    - `addItems` nhận dạng chung `CollectedItems` (`items`, `rawBySourceId` với `raw` kiểu `Json`), nên nhận được cả `VideosResult` lẫn `MappedRssItems`.
+    - Tóm tắt dry-run gộp ngách ứng viên theo cùng khóa.
+    - Tạo mới `collector.test.ts` vì trước đây collector chỉ được test qua các job. Tên `topVideos` giữ nguyên, T5.5 giới hạn nó về video YouTube.
   - Commit: `refactor(worker): key collected items by source type (spec 002, BR-202)`
 - [ ] **T5.2** Chuẩn bị cho RSS:
   - `ScanRun.callRss` (§3.6);

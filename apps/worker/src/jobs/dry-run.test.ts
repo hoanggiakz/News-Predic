@@ -91,7 +91,7 @@ describe('activeNichesFromConfig', () => {
 });
 
 describe('summarizeDryRun', () => {
-  it('counts videos by source and by candidate niche, and lists the first five', async () => {
+  it('counts items by source and by candidate niche, and lists the first five', async () => {
     const general = [
       video('v1', 'Giá xe điện tháng 12'),
       ...['v2', 'v3', 'v4', 'v5', 'v6'].map((id) => video(id)),
@@ -107,9 +107,9 @@ describe('summarizeDryRun', () => {
     expect(summary).toEqual({
       status: 'succeeded',
       unitsUsed: 3,
-      videosBySource: { 'youtube:mostPopular': 6, 'youtube:mostPopular:28': 2 },
+      itemsBySource: { 'youtube:mostPopular': 6, 'youtube:mostPopular:28': 2 },
       // v7 holds the global exclude term "xổ số", so tech does not get it (BR-203).
-      videosByNiche: { trending: 6, tech: 1 },
+      itemsByNiche: { trending: 6, tech: 1 },
       topVideos: [
         { title: 'Giá xe điện tháng 12', views: 1000, niches: ['trending', 'tech'] },
         ...['v2', 'v3', 'v4', 'v5'].map((id) => ({

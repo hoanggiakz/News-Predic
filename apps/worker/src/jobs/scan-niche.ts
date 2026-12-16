@@ -117,7 +117,7 @@ async function findVideos(
     return { failed: details.error, unitsUsed: found.unitsUsed + details.error.unitsUsed };
   }
   run.logInvalid(SOURCE_KEYS.search, details.value.invalid);
-  ctx.collector.addVideos(details.value, SOURCE_KEYS.search);
+  ctx.collector.addItems(details.value, SOURCE_KEYS.search);
   return {
     ...found,
     items: details.value.items,

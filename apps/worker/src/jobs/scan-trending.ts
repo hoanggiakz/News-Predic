@@ -64,7 +64,7 @@ async function fetchChart(ctx: TrendingContext, target: ChartTarget): Promise<Vi
   if (outcome.ok) {
     const { value } = outcome;
     health.record(target.sourceKey, { kind: 'success' });
-    collector.addVideos(value, target.sourceKey);
+    collector.addItems(value, target.sourceKey);
     run.logInvalid(target.sourceKey, value.invalid);
     const counts = { items: value.items.length, invalid: value.invalid.length };
     deps.logger.step({ ...base, status: 'succeeded', counts, unitsUsed: value.unitsUsed });
