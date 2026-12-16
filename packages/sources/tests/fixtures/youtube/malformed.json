@@ -1,40 +1,139 @@
 {
   "kind": "youtube#videoListResponse",
-  "etag": "fixture-etag-malformed",
+  "etag": "L5N8dV02dg-Sq3YxJWftJwnRzfQ",
   "items": [
     {
       "kind": "youtube#video",
-      "etag": "fixture-etag-m1",
-      "id": "malformVid1",
+      "etag": "wNIYwpLXlX21-MMxjCrz9l1CQVo",
+      "id": "ITEAxinsQmc",
       "snippet": {
-        "channelId": "UCfixtureChannel00000009",
-        "title": "Video thiếu thời điểm đăng",
-        "description": "snippet.publishedAt bị thiếu.",
-        "channelTitle": "Kênh Lỗi Thử Nghiệm",
-        "categoryId": "24"
+        "channelId": "UCEGm-eRJNImuYk1WMufxeRQ",
+        "title": "Những Thứ Có Trong Update \"CHRISTMAS\" Của Jujutsu Shenanigans",
+        "description": "whynerftodo",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/ITEAxinsQmc/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/ITEAxinsQmc/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/ITEAxinsQmc/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          },
+          "standard": {
+            "url": "https://i.ytimg.com/vi/ITEAxinsQmc/sddefault.jpg",
+            "width": 640,
+            "height": 480
+          },
+          "maxres": {
+            "url": "https://i.ytimg.com/vi/ITEAxinsQmc/maxresdefault.jpg",
+            "width": 1280,
+            "height": 720
+          }
+        },
+        "channelTitle": "DiPiKing Roblox",
+        "categoryId": "22",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "vi",
+        "localized": {
+          "title": "Những Thứ Có Trong Update \"CHRISTMAS\" Của Jujutsu Shenanigans",
+          "description": "whynerftodo"
+        },
+        "defaultAudioLanguage": "vi"
       },
-      "contentDetails": { "duration": "PT4M" },
-      "statistics": { "viewCount": "1000", "likeCount": "10", "commentCount": "1" }
+      "contentDetails": {
+        "duration": "PT9M49S",
+        "dimension": "2d",
+        "definition": "hd",
+        "caption": "false",
+        "licensedContent": true,
+        "contentRating": {},
+        "projection": "rectangular"
+      },
+      "statistics": {
+        "viewCount": "191742",
+        "likeCount": "1756",
+        "favoriteCount": "0",
+        "commentCount": "250"
+      }
     },
     {
       "kind": "youtube#video",
-      "etag": "fixture-etag-m2",
-      "id": "malformVid2",
+      "etag": "xt9unb3ha4v2OigAXu8XxWsFvas",
+      "id": "6dMots8y54k",
       "snippet": {
-        "publishedAt": "2026-12-13T03:00:00Z",
-        "channelId": "UCfixtureChannel00000010",
-        "title": "Video hợp lệ cùng lô",
-        "description": "Video này vẫn phải được giữ lại.",
+        "publishedAt": "2026-12-13T00:17:52Z",
+        "channelId": "UCGbE_-ZfkgzmYHJxs1PoMQQ",
+        "title": "CÁCH LẤY CODE DIVINE RỒNG GIỚI HẠN MẸO FAM XUỐNG TẦNG 15 NHẶT NHIỀU ĐỒ HIẾM STEAL AN EGG ",
+        "description": "Facebok của mình : https://www.facebook.com/quocthinh.zuka/",
         "thumbnails": {
-          "high": { "url": "https://i.ytimg.com/vi/malformVid2/hqdefault.jpg", "width": 480, "height": 360 }
+          "default": {
+            "url": "https://i.ytimg.com/vi/6dMots8y54k/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/6dMots8y54k/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/6dMots8y54k/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          },
+          "standard": {
+            "url": "https://i.ytimg.com/vi/6dMots8y54k/sddefault.jpg",
+            "width": 640,
+            "height": 480
+          },
+          "maxres": {
+            "url": "https://i.ytimg.com/vi/6dMots8y54k/maxresdefault.jpg",
+            "width": 1280,
+            "height": 720
+          },
+          "qhd": {
+            "url": "https://i.ytimg.com/vi/6dMots8y54k/qhddefault.jpg",
+            "width": 2560,
+            "height": 1440
+          }
         },
-        "channelTitle": "Kênh Lỗi Thử Nghiệm",
-        "categoryId": "24",
-        "liveBroadcastContent": "none"
+        "channelTitle": "Thịnh Zuka TV",
+        "categoryId": "20",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "vi",
+        "localized": {
+          "title": "CÁCH LẤY CODE DIVINE RỒNG GIỚI HẠN MẸO FAM XUỐNG TẦNG 15 NHẶT NHIỀU ĐỒ HIẾM STEAL AN EGG ",
+          "description": "Facebok của mình : https://www.facebook.com/quocthinh.zuka/"
+        },
+        "defaultAudioLanguage": "vi"
       },
-      "contentDetails": { "duration": "PT2M30S" },
-      "statistics": { "viewCount": "2500", "likeCount": "40", "commentCount": "3" }
+      "contentDetails": {
+        "duration": "PT20M24S",
+        "dimension": "2d",
+        "definition": "hd",
+        "caption": "false",
+        "licensedContent": true,
+        "contentRating": {},
+        "projection": "rectangular"
+      },
+      "statistics": {
+        "viewCount": "221030",
+        "likeCount": "1975",
+        "favoriteCount": "0",
+        "commentCount": "926"
+      }
     }
   ],
-  "pageInfo": { "totalResults": 2, "resultsPerPage": 2 }
+  "prevPageToken": "CDIQAQ",
+  "pageInfo": {
+    "totalResults": 200,
+    "resultsPerPage": 50
+  }
 }

@@ -75,7 +75,13 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Spec 001 R10: the scan jobs need these three; send-digest and cleanup ignore them. They are
+      # repository secrets, set by the user; secrets never reach the log (BR-503). The Supabase CLI
+      # admin variables are not passed here: only migrate.yml uses them (spec 000 R9b).
       - name: Run worker job
         env:
           JOB: ${{ needs.resolve.outputs.job }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: pnpm --silent --filter worker "job:$JOB"

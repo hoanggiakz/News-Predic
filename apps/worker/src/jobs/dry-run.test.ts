@@ -1,0 +1,133 @@
+import { nicheConfigSchema, type NicheConfig } from '@htr/config';
+import { describe, expect, it } from 'vitest';
+
+import { fakeTrendingYoutube, video, videos } from '../../tests/scan-fakes';
+import { createJobLogger } from '../logger';
+
+import {
+  DRY_RUN_TOP_VIDEOS,
+  activeNichesFromConfig,
+  createDryRunRepositories,
+  summarizeDryRun,
+} from './dry-run';
+import { runScanTrending } from './scan-trending';
+
+function nicheEntry(slug: string, fields: Record<string, unknown> = {}) {
+  return {
+    slug,
+    name: slug,
+    enabled: true,
+    youtube: { categoryIds: [] },
+    keywords: [],
+    excludeKeywords: [],
+    rss: [],
+    ...fields,
+  };
+}
+
+const CONFIG: NicheConfig = nicheConfigSchema.parse({
+  version: 1,
+  defaults: {
+    thresholds: { instant: 80, digest: 50 },
+    relevanceMin: 0.7,
+    excludeKeywords: ['xổ số'],
+  },
+  niches: [
+    nicheEntry('trending'),
+    nicheEntry('tech', {
+      youtube: { categoryIds: ['28'] },
+      keywords: [{ term: 'xe điện', priority: 'high' }],
+    }),
+    nicheEntry('old', { enabled: false, youtube: { categoryIds: ['10'] } }),
+  ],
+});
+
+async function dryRunTrending(replies: Parameters<typeof fakeTrendingYoutube>[0]) {
+  const lines: string[] = [];
+  const now = () => new Date('2026-12-15T03:00:00Z');
+  const deps = {
+    youtube: fakeTrendingYoutube(replies),
+    repos: createDryRunRepositories(CONFIG),
+    logger: createJobLogger({
+      job: 'scan-trending',
+      dryRun: true,
+      write: (l) => lines.push(l),
+      now,
+    }),
+    now,
+  };
+  return { result: await runScanTrending(deps), youtube: deps.youtube };
+}
+
+describe('activeNichesFromConfig', () => {
+  it('BR-603: keeps enabled niches only, with the slug standing in for the id', () => {
+    expect(activeNichesFromConfig(CONFIG)).toEqual([
+      {
+        id: 'trending',
+        slug: 'trending',
+        youtubeCategoryIds: [],
+        includeKeywords: [],
+        excludeKeywords: [],
+      },
+      {
+        id: 'tech',
+        slug: 'tech',
+        youtubeCategoryIds: ['28'],
+        includeKeywords: [{ term: 'xe điện', priority: 'high' }],
+        excludeKeywords: [],
+      },
+    ]);
+  });
+});
+
+describe('summarizeDryRun', () => {
+  it('counts videos by source and by candidate niche, and lists the first five', async () => {
+    const general = [
+      video('v1', 'Giá xe điện tháng 12'),
+      ...['v2', 'v3', 'v4', 'v5', 'v6'].map((id) => video(id)),
+    ];
+    const { result, youtube } = await dryRunTrending({
+      general: videos(general, 2),
+      '28': videos([video('v1', 'Giá xe điện tháng 12'), video('v7', 'Kết quả xổ số')]),
+    });
+    const summary = summarizeDryRun(result, activeNichesFromConfig(CONFIG));
+
+    // The disabled niche's category is never fetched.
+    expect(youtube.calls.map((call) => call.categoryId)).toEqual([undefined, '28']);
+    expect(summary).toEqual({
+      status: 'succeeded',
+      unitsUsed: 3,
+      videosBySource: { 'youtube:mostPopular': 6, 'youtube:mostPopular:28': 2 },
+      // v7 holds the global exclude term "xổ số", so tech does not get it (BR-203).
+      videosByNiche: { trending: 6, tech: 1 },
+      topVideos: [
+        { title: 'Giá xe điện tháng 12', views: 1000, niches: ['trending', 'tech'] },
+        ...['v2', 'v3', 'v4', 'v5'].map((id) => ({
+          title: `Video ${id}`,
+          views: 1000,
+          niches: ['trending'],
+        })),
+      ],
+    });
+    expect(summary.topVideos).toHaveLength(DRY_RUN_TOP_VIDEOS);
+  });
+});
+
+describe('createDryRunRepositories', () => {
+  it('writes nothing and starts quota at zero (spec 001 R9)', async () => {
+    const repos = createDryRunRepositories(CONFIG);
+    await repos.quota.recordUsage({
+      sourceType: 'youtube',
+      quotaDate: '2026-12-14',
+      operation: 'search.list',
+      units: 100,
+      keyword: 'xe điện',
+      scanId: null,
+    });
+
+    expect(await repos.quota.getUsageToday('youtube', '2026-12-14')).toBe(0);
+    expect(await repos.quota.getKeywordSearchCountToday('2026-12-14', 'xe điện')).toBe(0);
+    expect(await repos.nicheConfig.loadAppSettings()).toEqual({ excludeKeywords: ['xổ số'] });
+    expect(await repos.sourceHealth.get(['youtube:search'])).toEqual(new Map());
+  });
+});

@@ -135,16 +135,32 @@
     - Danh sách rỗng thì bỏ qua bước ghi (`persist` `skipped`, `reason: no_items`). Video không hợp lệ (BR-106) ghi một dòng `warning: invalid_item` kèm lý do.
     - Worker thêm dependency `@htr/core`, `@htr/db`, `@htr/sources` (workspace) và `zod` (đã có trong stack); `tsconfig` của worker thêm thư mục `tests`.
   - Commit: `feat(worker): implement scan-trending job (spec 001, BR-104, BR-105)`
-- [ ] **T5.3** `src/jobs/scan-niche.ts`: điều phối theo R6; ghi quota ngay sau từng lời gọi (§3.7).
+- [x] **T5.3** `src/jobs/scan-niche.ts`: điều phối theo R6; ghi quota ngay sau từng lời gọi (§3.7).
   - Test: `BR-102` bỏ qua với `reason: quota` khi gần 90%; `BR-103` bỏ qua với `reason: keyword_limit` ở lần thứ 3; chỉ từ khóa `high` được tìm; `QuotaExceededError` dừng các lời gọi còn lại, scan `partial`; số dòng quota khớp số lời gọi.
+  - Ghi chú:
+    - Một từ khóa `high` có trong nhiều ngách (so theo `normalizeText`) chỉ được tìm **một lần** mỗi scan, kết quả gắn ứng viên `search` cho mọi ngách đó. Như vậy không tốn quota hai lần và không tính hai lần vào giới hạn BR-103.
+    - Trước mỗi từ khóa đọc lại `quota_usage`: kiểm `canSearchKeyword` trước (bỏ qua với `keyword_limit`), rồi `canSpend` với chi phí của `search.list` cộng các lời gọi `videos.list` sau đó (101 đơn vị với mặc định, plan §3.8; bỏ qua với `quota`). Đã gặp `QuotaExceededError` thì mọi từ khóa còn lại bỏ qua với `quota`.
+    - Dòng `quota_usage` của `search.list` ghi `keyword`; dòng `videos.list` đi sau ghi `keyword = null`. Tìm không ra video thì không gọi `videos.list`.
+    - **Sức khỏe `youtube:search` tính một lần mỗi scan** (BR-105 đếm theo lượt quét): có lời gọi lỗi (sau khi thử lại) thì tính một lần lỗi, nếu không và có ít nhất một lần tìm thành công thì tính thành công, mọi từ khóa bị bỏ qua thì giữ nguyên. Nếu tính theo từng lời gọi, ba từ khóa lỗi trong cùng một scan đã đủ để cảnh báo `source_failing`. `QuotaExceededError` không tính là lỗi nguồn (như T5.2).
+    - Bước so từ khóa và log video không hợp lệ chuyển vào `ScanRun` (`matchKeywords`, `logInvalid`) để hai job dùng chung. Client giả cho tìm kiếm ở `tests/scan-fakes.ts` (`fakeNicheYoutube`).
   - Commit: `feat(worker): implement scan-niche job (spec 001, BR-102, BR-103)`
-- [ ] **T5.4** `cli.ts`: nối job với YouTube client và repository Supabase thật; chế độ dry-run dùng repository chỉ đọc YAML và in tóm tắt R9 cùng cảnh báo tiêu quota thật. `send-digest`, `cleanup` vẫn `noop`.
+- [x] **T5.4** `cli.ts`: nối job với YouTube client và repository Supabase thật; chế độ dry-run dùng repository chỉ đọc YAML và in tóm tắt R9 cùng cảnh báo tiêu quota thật. `send-digest`, `cleanup` vẫn `noop`.
   - Test: tóm tắt dry-run (hàm thuần) đúng số video theo nguồn, theo ngách, 5 video đầu; lint, typecheck pass.
+  - Ghi chú:
+    - `src/run-scan.ts` nối dây: client YouTube nhận key qua tham số; ngoài dry-run dùng `createSupabaseRepositories(createDbClient(...))`, dry-run dùng `createDryRunRepositories` (`src/jobs/dry-run.ts`): đọc ngách đang bật từ YAML (slug thay cho id), `app_settings` chỉ có `excludeKeywords` của YAML (nên cấu hình YouTube là mặc định), quota luôn bắt đầu từ 0, mọi lệnh ghi bị bỏ qua.
+    - Dry-run in dòng `warning: dry_run_spends_real_quota` trước mọi lời gọi, và cuối cùng một dòng `step: dry_run_summary`: `status`, `unitsUsed` (ước tính phía client), `videosBySource` (số video khác nhau mỗi khóa nguồn; một video có ở hai nguồn được đếm ở cả hai), `videosByNiche` (số video có ứng viên của từng ngách, theo slug), `topVideos` (5 video đầu theo thứ tự thu thập: tiêu đề, view, các ngách ứng viên).
+    - `ScanCollector.addVideos` nhận thêm khóa nguồn để đếm `videosBySource`; `ScanJobResult` có thêm trường này.
+    - Mã thoát: scan `failed` thì 1 để lịch chạy hiện lỗi; `succeeded` và `partial` thì 0. Lỗi ngoài dự kiến (ví dụ DB không kết nối được) vẫn đi qua nhánh `failed` của CLI, mã 1.
+    - **Thử CLI thật 2026-12-15** (không tốn quota của project): `YOUTUBE_API_KEY=<giá trị giả> pnpm job:scan-trending --dry-run` không crash, mọi lời gọi `failed`, scan `failed`, mã thoát 1, đầu ra không chứa key. Google trả lỗi key sai là HTTP 400 `reason: badRequest` (không phải `keyInvalid` như plan §3.6 dự đoán); client vẫn coi là `YoutubeApiError` nên không bị nhầm thành category không hỗ trợ. YAML hiện có category `2`, `26`, `28`, `24`.
   - Commit: `feat(worker): wire scan jobs to youtube and supabase (spec 001)`
 
 ## CI và tài liệu
 
-- [ ] **T6.1** `jobs.yml`: bước `Run worker job` nhận `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` từ `secrets`; lịch vẫn tắt. `.env.example`: đánh dấu 3 biến bắt buộc với worker. README: lệnh `db:migrate`, `db:types`, `db:seed`, `--dry-run`, cách tạo `.env.local`.
+- [x] **T6.1** `jobs.yml`: bước `Run worker job` nhận `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` từ `secrets`; lịch vẫn tắt. `.env.example`: đánh dấu 3 biến bắt buộc với worker. README: lệnh `db:migrate`, `db:types`, `db:seed`, `--dry-run`, cách tạo `.env.local`.
+  - Ghi chú:
+    - `jobs.yml` truyền ba biến cho mọi job (`send-digest`, `cleanup` không đọc). Đây là **repository secret**, người dùng tự thêm ở Settings > Secrets and variables > Actions. Ba biến quản trị của Supabase CLI không được truyền vào đây (spec 000 R9b).
+    - `.env.example`: đầu file ghi rõ chỉ chứa tên biến, giá trị thật đặt ở `.env.local`; ba biến ghi rõ bắt buộc với `scan-trending`, `scan-niche` (riêng `YOUTUBE_API_KEY` cần cả khi `--dry-run`). Sửa luôn chú thích `gen types --linked` thành `--remote` theo Supabase CLI 3.x.
+    - README: trạng thái spec 001, mục `.env.local` (bảng biến theo lệnh), mục database (`db:migrate`, `db:types`, `db:seed`, `migrate.yml`), mục chạy job và `--dry-run`, bảng lệnh và mục rào chắn tự động. Đã thử `pnpm --filter worker job:cleanup --dry-run`: cờ được chuyển tới CLI (báo lỗi cách dùng, mã 2).
   - Commit: `ci: pass worker secrets to scheduled jobs (spec 001)`
 - [x] **T6.2** `.github/workflows/migrate.yml`: chạy `pnpm db:migrate` với `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` từ `secrets`. Chỉ chạy qua `workflow_dispatch` (người dùng yêu cầu 2026-12-14). Comment của ba biến trong `.env.example` ghi rõ file nào dùng.
   - Kiểm tra **[cần key]**: thêm ba secret trên GitHub, chạy tay workflow, báo không có migration mới hoặc đẩy đúng migration chưa có.
@@ -155,19 +171,75 @@
 
 ## Nghiệm thu (spec mục 6) — đều **[cần key]**
 
-- [ ] **T7.1** Migration trên project thật, kiểm tra RLS 10 bảng. `pnpm db:seed` hai lần, lần hai báo 0 thay đổi.
-- [ ] **T7.2** `job:scan-trending --dry-run`: danh sách video thịnh hành VN có ngách ứng viên hợp lý. Ghi lại phản hồi thật, cắt bớt, thay fixture viết tay (Q9), test vẫn pass. Ghi các category không hỗ trợ trending tại VN.
+- [x] **T7.1** Migration trên project thật, kiểm tra RLS 10 bảng. `pnpm db:seed` hai lần, lần hai báo 0 thay đổi.
+  - Kết quả 2026-12-15 trên project `Hot-topic` (production):
+    - `db push --dry-run`: `Remote database is up to date`, không còn migration nào chưa đẩy (hai migration của spec 001 đã lên từ T4.1 và T4.7).
+    - RLS bật ở 10/10 bảng `public` (`app_settings`, `item_metrics`, `item_niche_candidates`, `items`, `niche_keywords`, `niche_rss_feeds`, `niches`, `quota_usage`, `scans`, `source_health`), 0 policy, nên `anon` và `authenticated` không đọc ghi được; chỉ secret key (`service_role`) dùng được. Quyền `execute` của `apply_niche_seed`: `anon` false, `authenticated` false, `service_role` true. `db advisors`: không có cảnh báo.
+    - `pnpm db:seed` hai lần: cả hai đều `{"created":0,"updated":0,"disabled":0,"appSettings":0,"applied":false}`, vì lần seed đầu (tạo 6 ngách, 3 khóa `app_settings`) đã chạy ở T4.7 cùng ngày.
+    - Số dòng trong DB khớp `config/seed/niches.yaml`: 6 ngách (6 bật), 31 từ khóa include (10 `high`), 3 exclude, 6 RSS; `app_settings` có `excludeKeywords`, `relevanceMin`, `thresholds`.
+- [x] **T7.2** `job:scan-trending --dry-run`: danh sách video thịnh hành VN có ngách ứng viên hợp lý. Ghi lại phản hồi thật, cắt bớt, thay fixture viết tay (Q9), test vẫn pass. Ghi các category không hỗ trợ trending tại VN.
+  - Kết quả 2026-12-15:
+    - **Dry-run thật:** `succeeded`, 6 đơn vị, khoảng 1,1 giây. Thịnh hành chung 100 video (2 trang), mỗi category 50 video (`2`, `26`, `28`, `24`), 298 video sau khi gộp trùng. Ứng viên: `trending` 100, `entertainment` 53, `auto` 52, `beauty` 50, `tech` 50; chỉ 5 ứng viên `keyword`, 0 bị loại trừ. 5 video đầu là MV, trailer phim, giải eSports, bolero, video thiếu nhi, đều chỉ thuộc `trending`.
+    - **Ngách theo category:** `auto` (2) và `tech` (28) khớp tốt; `entertainment` (24) chấp nhận được; `beauty` (26, Howto & Style) lệch nhiều (Rubik, squishy, video hài), đúng như YAML đã ghi "rộng, AI sẽ lọc lại". Từ khóa khớp rất ít (5 trên 298 video), nên với trending, ứng viên chủ yếu đến từ category.
+    - **Category tại VN** (thử `chart=mostPopular` cho cả 31 category của `videoCategories.list regionCode=VN`): có thịnh hành ở `1, 2, 10, 15, 17, 20, 22, 23, 24, 25, 26, 28`. Không có: `18, 21, 30–44` trả 400 `videoChartNotFound` (đều là category không gán được); **`19` (Travel & Events) và `27` (Education) trả 404 `notFound`** dù gán được. Client hiện chỉ coi `videoChartNotFound` là category không hỗ trợ (plan §3.6), nên nếu cấu hình `19` hoặc `27` thì mỗi lượt quét sẽ tính là lỗi nguồn. Category trong YAML hiện tại đều được hỗ trợ. Xem câu hỏi ở ghi chú bàn giao.
+    - **Fixture** (`packages/sources/tests/fixtures/youtube/`) thay bằng phản hồi thật ghi ngày 2026-12-15 (dữ liệu công khai), chỉ cắt bớt: bớt video trong mỗi phản hồi; bỏ `nextPageToken` ở `most-popular-page2.json` để làm trang cuối; `malformed.json` là hai video thật, video đầu bị xóa `snippet.publishedAt`. Không chọn video có email hay số điện thoại trong mô tả. `error-unsupported-category.json` là lỗi thật của category `18`. `error-quota-exceeded.json` vẫn viết tay vì muốn ghi được phải tiêu hết quota ngày.
+    - Dữ liệu thật có video ẩn lượt thích và tắt bình luận (`NysD9KO5Bic`, trang 2) và mô tả rỗng (kết quả tìm kiếm), nên các test đó dùng fixture tương ứng. Dữ liệu thật không có thời lượng `P0D` hay video thiếu ảnh cỡ lớn: hai test này sửa một video thật ngay trong test. Thêm test "số bình luận 0 thật giữ là 0".
+    - Quota agent dùng ngày quota 2026-12-15 (giờ Los Angeles) ngoài `quota_usage`: dry-run 6, script ghi phản hồi 135 (gồm `search.list` 100 và 31 lời gọi thử category), xem tiêu đề category 4; tổng 145 đơn vị. Script ghi phản hồi chạy một lần ở scratchpad, không commit.
   - Commit (nếu fixture đổi): `test(sources): replace youtube fixtures with recorded responses (spec 001)`
-- [ ] **T7.3** `job:scan-trending` thật: có `items`, `item_metrics`, `item_niche_candidates`, `quota_usage`, một `scans` `succeeded`; đo thời gian (dưới 2 phút). `job:scan-niche` thật ba lần: số đơn vị trong `quota_usage` khớp số lời gọi, lần thứ 3 mọi từ khóa bị bỏ qua với `keyword_limit`.
-- [ ] **T7.4** Chạy `scan-trending` với `YOUTUBE_API_KEY=invalid` đặt ngay trên dòng lệnh (`--env-file-if-exists` không ghi đè biến đã có): job không crash, scan `failed`, `consecutive_failures` tăng, log không chứa key.
-- [ ] **T7.5** Ghi bảng nghiệm thu và ghi chú bàn giao: quota thực tế mỗi job, số video trung bình mỗi lượt, category không hỗ trợ trending, thời gian một lượt.
+- [x] **T7.2a** *(người dùng yêu cầu 2026-12-15)* Coi 404 `notFound` trong lời gọi thịnh hành theo category là category không hỗ trợ (`UnsupportedCategoryError`), như 400 `videoChartNotFound`. Cập nhật plan §3.6 trước.
+  - Test: 404 `notFound` có `videoCategoryId` thành `UnsupportedCategoryError` (tính 1 đơn vị); 404 `notFound` không có category vẫn là `YoutubeApiError`. Fixture `error-category-not-found.json` là phản hồi thật của category `19` tại VN.
+  - Commit: `fix(sources): treat 404 notFound on a category chart as unsupported (spec 001)`
+- [x] **T7.3** `job:scan-trending` thật: có `items`, `item_metrics`, `item_niche_candidates`, `quota_usage`, một `scans` `succeeded`; đo thời gian (dưới 2 phút). `job:scan-niche` thật ba lần: số đơn vị trong `quota_usage` khớp số lời gọi, lần thứ 3 mọi từ khóa bị bỏ qua với `keyword_limit`.
+  - Kết quả 2026-12-15 (ngày quota 2026-12-15 giờ Los Angeles), các bảng quét trống trước khi chạy:
+    - **`scan-trending`:** `succeeded`, job 5,7 giây (8,5 giây tính cả khởi động `tsx`), ghi DB 2,2 giây. 298 `items` (đều có `first_seen_scan_id`), 298 `item_metrics`, 305 ứng viên (`trending_chart` 100, `category` 200, `keyword` 5), 5 dòng `quota_usage` (6 đơn vị: 2 trang chung một dòng 2 đơn vị, 4 category mỗi dòng 1), 5 dòng `source_health` với `consecutive_failures = 0`. `raw` không còn `tags`, `localized` (BR-501).
+    - **`scan-niche` lần 1:** `succeeded`, 13,7 giây, 10 từ khóa `high` đều tìm được 25 video, 1.010 đơn vị; 247 video sau khi gộp trùng (3 video trùng giữa các từ khóa), 246 ứng viên `search`, 1 bị loại trừ (BR-203), 0 ứng viên `keyword` mới.
+    - **Lần 2:** `succeeded`, 12,2 giây, 1.010 đơn vị; 17 video mới, 17 ứng viên mới.
+    - **Lần 3:** `succeeded`, 1,8 giây, cả 10 từ khóa `skipped` với `reason: keyword_limit`, không gọi YouTube, bước ghi `skipped` (`no_items`).
+    - **Quota khớp số lời gọi:** 45 dòng `quota_usage` cho 45 lời gọi (`scan-trending` 5; `scan-niche` 20 `search.list` × 100 và 20 `videos.list` × 1), tổng 2.026 đơn vị, bằng tổng `unitsUsed` trong `scans.stats`. Mỗi từ khóa đúng 2 dòng `search.list`; dòng `videos.list` không có `keyword`. `youtube:search` `consecutive_failures = 0`.
+    - **BR-202 giữa các scan:** 562 `items` = 298 + 247 + 17, không dòng trùng; 792 `item_metrics` = 298 + 247 + 247 (mỗi item một snapshot mỗi scan).
+- [x] **T7.4** Chạy `scan-trending` với `YOUTUBE_API_KEY=invalid` đặt ngay trên dòng lệnh (`--env-file-if-exists` không ghi đè biến đã có): job không crash, scan `failed`, `consecutive_failures` tăng, log không chứa key.
+  - Kết quả 2026-12-16 (không phải dry-run, có ghi DB), key giả là một chuỗi dễ dò (`invalid-key-t74`):
+    - Job chạy hết các bước, không crash; 5 lời gọi đều `failed` với `YoutubeApiError`, HTTP 400 `reason: badRequest` ("API key not valid"); bước ghi `skipped` (`no_items`); dòng tổng kết `failed`; mã thoát 1. Tổng 3 giây.
+    - DB: scan `d5e85eb1-…` có `status = failed`, `stats.failedCalls = 5`, `error_summary` là thông báo lỗi của Google. 5 khóa nguồn của `scan-trending` có `consecutive_failures` từ 0 lên 1, `last_error` là thông báo lỗi; `youtube:search` không đổi. Không có `items` mới (vẫn 562).
+    - **Không lộ key:** log không chứa chuỗi key giả, không có `AIza` (tiền tố key Google) hay `key=`; `scans.error_summary` và `source_health.last_error` cũng không chứa các chuỗi này (kiểm bằng truy vấn chỉ đọc).
+    - Ghi chú: client vẫn ghi 5 dòng `quota_usage` × 1 đơn vị cho các lời gọi 400 (plan Q8: 4xx tính phí), dù Google nhiều khả năng không tính vào project với key không hợp lệ; lệch nhỏ theo hướng an toàn. `consecutive_failures = 1` của 5 khóa trên sẽ về 0 ở lần `scan-trending` thành công tiếp theo.
+- [x] **T7.5** Ghi bảng nghiệm thu và ghi chú bàn giao: quota thực tế mỗi job, số video trung bình mỗi lượt, category không hỗ trợ trending, thời gian một lượt.
+  - Xem mục **Nghiệm thu spec 001** ngay dưới đây và ghi chú bàn giao 2026-12-16.
   - Commit: `docs: record spec 001 acceptance (spec 001)`
+
+## Nghiệm thu spec 001 (spec mục 6) — 2026-12-16
+
+Project Supabase `Hot-topic` (production), YouTube Data API key thật, `config/seed/niches.yaml` hiện tại (6 ngách, 10 từ khóa `high`). Agent không tự sửa spec đã duyệt nên các ô ở spec mục 6 để người dùng đánh dấu.
+
+| Tiêu chí (spec mục 6) | Kết quả | Bằng chứng |
+| --- | --- | --- |
+| `pnpm lint`, `pnpm typecheck`, `pnpm test` pass; mọi test ở mục 4 tồn tại và pass | Đạt | 34 file, 257 test (2026-12-16). Đủ các test của bảng mục 4: `core` (`keyword-match`, `iso-duration`, `quota`), `sources` (`map-item`, `client`, `http`: BR-106, thử lại, `quotaExceeded`, BR-503), `worker` (`scan-niche`, `scan-trending`: quota, `keyword_limit`, `QuotaExceededError`, BR-202, ba trạng thái), `db` (`plan-niche-seed`, `run-seed`: BR-601, BR-603) |
+| Migration chạy trên project trống, RLS bật cho mọi bảng | Đạt | T4.1, T7.1: 10/10 bảng bật RLS, 0 policy; `db advisors` không cảnh báo |
+| `pnpm db:seed` hai lần, lần hai báo 0 thay đổi | Đạt | T4.7, T7.1 |
+| `--dry-run` với key thật in video thịnh hành VN có ngách ứng viên hợp lý | Đạt, có lưu ý | T7.2: `auto`, `tech` khớp tốt; `entertainment` chấp nhận được; `beauty` (category 26) lệch nhiều |
+| `scan-trending` thật ghi đủ 5 bảng, một `scans` `succeeded` | Đạt | T7.3 |
+| `scan-niche` thật: quota khớp số lời gọi; lần 3 mọi từ khóa `keyword_limit` | Đạt | T7.3: 45 dòng cho 45 lời gọi, 2.026 đơn vị khớp `scans.stats` |
+| Key sai: không crash, scan `failed`, `consecutive_failures` tăng, log không chứa key | Đạt | T7.4 |
+| Một lượt `scan-trending` dưới 2 phút | Đạt | 5,7 giây (8,5 giây tính cả khởi động `tsx`) |
+| Ghi chú bàn giao có quota mỗi job, số video trung bình, category không hỗ trợ | Đạt | Bảng số liệu dưới đây |
+
+**Số liệu thực tế** (một lượt chạy mỗi loại; quota là ước tính phía client, ghi trong `quota_usage`):
+
+| Job | Quota mỗi lượt | Video mỗi lượt | Thời gian một lượt |
+| --- | --- | --- | --- |
+| `scan-trending` | 6 đơn vị (2 trang chung + 4 category) | 298 video khác nhau (100 chung + 4 × 50 category, trùng 2); 305 ứng viên | 5,7 giây |
+| `scan-niche` lần 1, 2 trong ngày | 1.010 đơn vị (10 từ khóa × 101) | 247 video khác nhau (10 × 25, trùng 3); lần 2 có 17 video mới | 12–14 giây |
+| `scan-niche` từ lần 3 trong ngày | 0 (mọi từ khóa `keyword_limit`) | 0 | 1,8 giây |
+
+- **Ước tính một ngày theo lịch BR-104** (trending mỗi 2 giờ, niche mỗi 4 giờ): 12 × 6 + 2 × 1.010 = khoảng **2.092 đơn vị/ngày, khoảng 21%** quota 10.000. 4 trong 6 lượt `scan-niche` mỗi ngày sẽ không gọi YouTube vì BR-103 (2 lần/từ khóa/ngày).
+- **Category không hỗ trợ thịnh hành tại VN** (thử ngày 2026-12-15): `18, 21, 30–44` (400 `videoChartNotFound`, đều là category không gán được) và `19` Travel & Events, `27` Education (404 `notFound`, từ T7.2a cũng coi là không hỗ trợ). Có thịnh hành: `1, 2, 10, 15, 17, 20, 22, 23, 24, 25, 26, 28`.
+- Quota agent dùng ngoài `quota_usage` khi nghiệm thu: khoảng 146 đơn vị (dry-run, ghi fixture, thử category), xem T7.2 và T7.2a.
 
 ## Ghi chú bàn giao — 2026-12-14 — Claude Code
 - Đã xong: T0.1–T0.3, T1.1–T1.5, T2.1, T3.1–T3.3, T4.1, T4.2, T6.2, T6.3 (xem ghi chú dưới từng task). Gộp R8b, R9b của spec 000 và AGENTS.md mục 2.7 do người dùng gửi. Nhánh đã đẩy lên `origin`.
 - Việc tiếp theo: T4.4–T4.7, T5.x, T6.1, T7.x.
 - 2026-12-15: chạy xong kiểm tra cần key của T4.1, T4.2 (migration đã lên project thật, RLS 10/10), sửa `--remote` cho Supabase CLI 3.x, làm T4.3.
-- 2026-12-15 (tiếp): xong T4.4–T4.7 (seed đã chạy trên project thật), T5.1, T5.2 (chưa đẩy lên `origin`). Việc tiếp theo: T5.3, T5.4, T6.1, T7.x.
+- 2026-12-15 (tiếp): xong T4.4–T4.7 (seed đã chạy trên project thật), T5.1–T5.4 (đã đẩy lên `origin`), T6.1. T7.1, T7.2 xong. Việc tiếp theo: T7.3–T7.5 (cần key, tiêu quota YouTube thật, ghi DB thật). Người dùng cần thêm ba repository secret `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` trên GitHub trước khi chạy `jobs.yml`.
 - Đang dở: không có.
 - Vấn đề phát hiện ngoài phạm vi:
   - (Đã xử lý 2026-12-14: người dùng thêm R9b vào spec 000) **Spec 000 cần cập nhật R9:** bảng biến môi trường ở R9 chưa có ba biến chỉ dùng cho Supabase CLI (`SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`), trong khi R12 của spec 000 yêu cầu `.env.example` có "đủ các biến ở R9". Ba biến này không thuộc schema env của app (`packages/config`), dùng ở `packages/db/scripts/with-env.mjs` và `.github/workflows/migrate.yml`. Agent không tự sửa spec đã duyệt; người dùng cập nhật R9 (thêm cột "Dùng ở: Supabase CLI", bắt buộc: không với app).
@@ -175,8 +247,34 @@
   - Telegram (`api.telegram.org`) bị chặn từ máy local (ECONNRESET). `TELEGRAM_ADMIN_CHAT_ID` đã có trong `.env.local` (2026-12-15). Bot token đã lộ trong một phiên làm việc (không bị commit) nên cần thu hồi qua BotFather.
   - `.gitleaksignore` (commit `abec1d4`) nằm trên nhánh `feat/000-scaffold`, chưa vào `main`.
 - Câu hỏi cho người dùng:
+  - (Đã trả lời 2026-12-15: có, làm ở T7.2a) Tại VN, category `19` (Travel & Events) và `27` (Education) trả 404 `notFound` cho `chart=mostPopular`, không phải `videoChartNotFound`. Spec R4 ghi "API trả lỗi 4xx cho category đó" thì là category không hỗ trợ, còn plan §3.6 chỉ nhận `videoChartNotFound` (để key sai không bị nhầm). Có muốn coi thêm 404 `notFound` trong lời gọi theo category là không hỗ trợ không? Cấu hình hiện tại không dùng hai category này nên chưa ảnh hưởng.
   - (Đã trả lời 2026-12-14) Giới hạn `migrate.yml` chỉ chạy từ `main`: đồng ý, làm ở T6.3.
   - (Đã xử lý 2026-12-14) R8b, R9b và AGENTS.md mục 2.7: người dùng gửi bản sửa dựa trên bản cũ (`spec.md`, `AGENTS copy.md`, zip tài liệu ở thư mục gốc). Theo lựa chọn của người dùng, chỉ gộp phần mới (R8b, R9b, ghi chú R9, R12, mục 2.7, cách gọi secret/publishable key ở spec 001 R1, `data-model.md`, `overview.md`), giữ trạng thái duyệt, glossary, `trending_chart` và AGENTS.md mục 4 hiện tại. Đối chiếu xong: chỉ `with-env.mjs` và `migrate.yml` dùng ba biến quản trị; không có biến `NEXT_PUBLIC_` nào.
   - Người dùng cần cài trên GitHub (R8b): environment `production` với Deployment branches = `main`, Required reviewers, và ba biến R9b là environment secrets của `production`.
   - Người dùng đã điền khóa vào `.env.example` lần thứ 4 (2026-12-15: ba biến Supabase CLI và `TELEGRAM_ADMIN_CHAT_ID`). Agent chuyển sang `.env.local` không in giá trị và khôi phục `.env.example`. Khóa chỉ đặt trong `.env.local`.
   - Spec 000 R9b ghi `gen types --linked`; Supabase CLI 3.x dùng `--remote`. Người dùng cân nhắc sửa câu chữ trong spec.
+
+## Ghi chú bàn giao — 2026-12-15 — Claude Code
+
+- Đã xong: T4.3–T4.7, T5.1–T5.4, T6.1, T7.1, T7.2 (chi tiết dưới từng task). Nhánh `feat/001-youtube-source` đã đẩy lên `origin` đến hết T7.2.
+- Đang dở: không có. T7.2a và T7.3 xong cùng ngày; T7.4 xong 2026-12-16. Việc tiếp theo là T7.5 (bảng nghiệm thu).
+- Quyết định của người dùng trong phiên: BR-203 chặn mọi lý do ứng viên, kể cả `trending_chart` và `category` (plan §3.8, §3.10).
+- Vấn đề phát hiện ngoài phạm vi:
+  - Ngách `beauty` lấy category `26` (Howto & Style) nhận nhiều video không liên quan (T7.2). Cân nhắc đổi category hoặc dựa vào AI lọc ở spec sau.
+  - Từ khóa chỉ khớp 5 trên 298 video thịnh hành (T7.2); danh sách từ khóa trong YAML có thể cần mở rộng.
+- Câu hỏi cho người dùng:
+  - (Đã trả lời: có, làm ở T7.2a) 404 `notFound` của lời gọi thịnh hành theo category là category không hỗ trợ.
+  - Cần thêm ba repository secret `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` trên GitHub trước khi chạy `jobs.yml`, và environment `production` cùng ba secret quản trị cho `migrate.yml`.
+
+## Ghi chú bàn giao — 2026-12-16 — Claude Code
+
+- Đã xong: T7.2a (404 `notFound` của category là không hỗ trợ, theo quyết định của người dùng), T7.3, T7.4, T7.5. **Toàn bộ task của spec 001 đã xong**; bảng nghiệm thu ở mục "Nghiệm thu spec 001".
+- Đang dở: không có.
+- Trạng thái dữ liệu thật sau nghiệm thu: 5 `scans` (1 trending `succeeded`, 3 niche `succeeded`, 1 trending `failed` do key sai ở T7.4), 562 `items`. 5 khóa nguồn trending đang có `consecutive_failures = 1` từ T7.4, sẽ về 0 ở lượt `scan-trending` thành công kế tiếp.
+- Vấn đề phát hiện ngoài phạm vi:
+  - Ngách `beauty` lấy category `26` nhận nhiều video không liên quan; từ khóa chỉ khớp 5/298 video thịnh hành (T7.2). Cân nhắc chỉnh `niches.yaml` hoặc dựa vào AI lọc (spec 004).
+  - Với lịch BR-104 (niche mỗi 4 giờ) và giới hạn BR-103 (2 lần/từ khóa/ngày), 4/6 lượt `scan-niche` mỗi ngày không làm gì. Khi bật lịch, cân nhắc lịch niche 2 lần/ngày hoặc đổi BR.
+  - `SEARCH_LIST_COST_UNITS` trùng hằng trong `core`; `.gitleaksignore` chưa vào `main`; bot token Telegram cần thu hồi (xem ghi chú 2026-12-14).
+- Câu hỏi và việc cho người dùng:
+  - Đánh dấu các ô ở spec 001 mục 6 nếu đồng ý với bảng nghiệm thu, rồi mở PR `feat/001-youtube-source` → `main` (máy chưa có `gh`).
+  - Trên GitHub: ba repository secret cho `jobs.yml`; environment `production` (chỉ `main`, có người duyệt) với ba secret quản trị cho `migrate.yml`.

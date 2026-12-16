@@ -1,7 +1,12 @@
 import type { Item } from '@htr/core';
 import type { Json } from '@htr/db';
 import { createInMemoryRepositories, type NicheRow } from '@htr/db/testing';
-import type { FetchMostPopularParams, VideosResult } from '@htr/sources';
+import type {
+  FetchMostPopularParams,
+  SearchResult,
+  SearchVideosParams,
+  VideosResult,
+} from '@htr/sources';
 
 import type { JobName } from '../src/jobs';
 import { createJobLogger } from '../src/logger';
@@ -60,6 +65,42 @@ export function fakeTrendingYoutube(replies: ChartReplies) {
       const reply = replies[params.categoryId ?? 'general'];
       if (reply === undefined) return Promise.reject(new Error('unexpected chart request'));
       return reply instanceof Error ? Promise.reject(reply) : Promise.resolve(reply);
+    },
+  };
+}
+
+/** Replies by search term: the video ids found, or the error the search throws. */
+export type SearchReplies = Record<string, string[] | Error>;
+
+export type NicheYoutubeOptions = {
+  /** Titles of the videos videos.list returns, by id; others get "Video <id>". */
+  titles?: Record<string, string>;
+  /** Ids whose videos.list lookup throws the given error. */
+  detailsError?: Record<string, Error>;
+};
+
+/** search.list answers from `searches`; videos.list returns one video per requested id. */
+export function fakeNicheYoutube(searches: SearchReplies, options: NicheYoutubeOptions = {}) {
+  const searchCalls: SearchVideosParams[] = [];
+  const detailCalls: string[][] = [];
+  const title = (id: string): string => options.titles?.[id] ?? `Video ${id}`;
+  return {
+    searchCalls,
+    detailCalls,
+    searchVideos(params: SearchVideosParams): Promise<SearchResult> {
+      searchCalls.push(params);
+      const reply = searches[params.q];
+      if (reply === undefined) return Promise.reject(new Error('unexpected search'));
+      if (reply instanceof Error) return Promise.reject(reply);
+      return Promise.resolve({ videoIds: reply, unitsUsed: 100, invalid: [] });
+    },
+    fetchVideosByIds(ids: readonly string[]): Promise<VideosResult> {
+      detailCalls.push([...ids]);
+      const error = ids
+        .map((id) => options.detailsError?.[id])
+        .find((found) => found !== undefined);
+      if (error !== undefined) return Promise.reject(error);
+      return Promise.resolve(videos(ids.map((id) => video(id, title(id)))));
     },
   };
 }

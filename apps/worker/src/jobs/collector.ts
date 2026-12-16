@@ -25,9 +25,15 @@ export class ScanCollector {
 
   constructor(private readonly globalExclude: readonly string[]) {}
 
-  /** Adds the videos of one call and returns them, including those an earlier call already had. */
-  addVideos(result: MappedVideos): Item[] {
+  /** Videos each source returned, by source key (spec 001 R9 dry-run summary). */
+  private readonly bySource = new Map<string, Set<string>>();
+
+  /** Adds the videos one source returned, keeping each video once across sources. */
+  addVideos(result: MappedVideos, sourceKey: string): Item[] {
+    const seen = this.bySource.get(sourceKey) ?? new Set<string>();
+    this.bySource.set(sourceKey, seen);
     for (const item of result.items) {
+      seen.add(item.sourceId);
       if (this.items.has(item.sourceId)) continue;
       const raw = result.rawBySourceId.get(item.sourceId) ?? null;
       this.items.set(item.sourceId, { item, raw });
@@ -73,6 +79,11 @@ export class ScanCollector {
       }
     }
     return this.candidates.size - before;
+  }
+
+  /** How many distinct videos each source returned; a video two sources share counts in both. */
+  videosBySource(): Record<string, number> {
+    return Object.fromEntries([...this.bySource].map(([key, ids]) => [key, ids.size]));
   }
 
   get itemCount(): number {

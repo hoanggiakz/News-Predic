@@ -111,6 +111,29 @@ describe('createYoutubeHttp', () => {
     expect(urls).toHaveLength(1);
   });
 
+  it('throws UnsupportedCategoryError for a 404 notFound on a category chart (VN 19, 27)', async () => {
+    const { http, urls } = setup([
+      { status: 404, body: fixtureText('error-category-not-found.json') },
+    ]);
+    const request = {
+      operation: 'videos.list',
+      params: { chart: 'mostPopular', videoCategoryId: '19' },
+    } as const;
+    const error = await captureError(() => http.request(request));
+
+    expect(error).toBeInstanceOf(UnsupportedCategoryError);
+    expect(error).toMatchObject({ categoryId: '19', unitsUsed: 1 });
+    expect(urls).toHaveLength(1);
+  });
+
+  it('keeps a 404 notFound outside a category chart a plain API error', async () => {
+    const { http } = setup([{ status: 404, body: fixtureText('error-category-not-found.json') }]);
+    const error = await captureError(() => http.request(trending));
+
+    expect(error).toBeInstanceOf(YoutubeApiError);
+    expect(error).toMatchObject({ status: 404, reason: 'notFound' });
+  });
+
   it('keeps keyInvalid a plain API error, not an unsupported category, and charges it', async () => {
     const body = JSON.stringify({
       error: {

@@ -1,57 +1,138 @@
 {
   "kind": "youtube#videoListResponse",
-  "etag": "fixture-etag-mp2",
-  "prevPageToken": "CAMQAQ",
+  "etag": "L5N8dV02dg-Sq3YxJWftJwnRzfQ",
   "items": [
     {
       "kind": "youtube#video",
-      "etag": "fixture-etag-v4",
-      "id": "fixtureVid4",
+      "etag": "AE3HaBplMLKVhpwbsy6iGbkYNDM",
+      "id": "1bwIqn7m15M",
       "snippet": {
-        "publishedAt": "2026-12-12T11:00:00Z",
-        "channelId": "UCfixtureChannel00000004",
-        "title": "Mẹo chăm sóc da mùa đông",
-        "description": "Các bước skincare buổi tối cho da khô.",
+        "publishedAt": "2026-12-02T00:30:25Z",
+        "channelId": "UCW8WbuKHPNtsy0u20-a8vqQ",
+        "title": "Mashup Nghèo Thì Ai Thương x Mông Lung - Nhạc Buồn Tâm Trạng Cho Người Thất Tình - Nghe Mà Thấm",
+        "description": "Mashup Nghèo Thì Ai Thương x Mông Lung - Nhạc Buồn Tâm Trạng Cho Người Thất Tình - Nghe Mà Thấm\n\n\n_ Danh Sách Bài Hát :",
         "thumbnails": {
-          "high": { "url": "https://i.ytimg.com/vi/fixtureVid4/hqdefault.jpg", "width": 480, "height": 360 }
+          "default": {
+            "url": "https://i.ytimg.com/vi/1bwIqn7m15M/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/1bwIqn7m15M/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/1bwIqn7m15M/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          },
+          "standard": {
+            "url": "https://i.ytimg.com/vi/1bwIqn7m15M/sddefault.jpg",
+            "width": 640,
+            "height": 480
+          },
+          "maxres": {
+            "url": "https://i.ytimg.com/vi/1bwIqn7m15M/maxresdefault.jpg",
+            "width": 1280,
+            "height": 720
+          }
         },
-        "channelTitle": "Kênh Làm Đẹp Thử Nghiệm",
-        "categoryId": "26",
+        "channelTitle": "Lương Gia Hùng Media",
+        "categoryId": "10",
         "liveBroadcastContent": "none",
+        "defaultLanguage": "vi",
+        "localized": {
+          "title": "Mashup Nghèo Thì Ai Thương x Mông Lung - Nhạc Buồn Tâm Trạng Cho Người Thất Tình - Nghe Mà Thấm",
+          "description": "Mashup Nghèo Thì Ai Thương x Mông Lung - Nhạc Buồn Tâm Trạng Cho Người Thất Tình - Nghe Mà Thấm\n\n\n_ Danh Sách Bài Hát :"
+        },
         "defaultAudioLanguage": "vi"
       },
-      "contentDetails": { "duration": "PT8M2S" },
+      "contentDetails": {
+        "duration": "PT4M28S",
+        "dimension": "2d",
+        "definition": "hd",
+        "caption": "false",
+        "licensedContent": true,
+        "contentRating": {},
+        "projection": "rectangular"
+      },
       "statistics": {
-        "viewCount": "65400",
-        "likeCount": "2100",
+        "viewCount": "209902",
+        "likeCount": "42",
         "favoriteCount": "0",
-        "commentCount": "88"
+        "commentCount": "2"
       }
     },
     {
       "kind": "youtube#video",
-      "etag": "fixture-etag-v5",
-      "id": "fixtureVid5",
+      "etag": "9wx_4A9w5qlLGbxNB3o0aH0oxrY",
+      "id": "NysD9KO5Bic",
       "snippet": {
-        "publishedAt": "2026-12-11T20:30:00Z",
-        "channelId": "UCfixtureChannel00000005",
-        "title": "Giá chung cư cuối năm có giảm?",
-        "description": "Phân tích thị trường bất động sản.",
+        "publishedAt": "2026-12-12T15:31:52Z",
+        "channelId": "UCuippTUxPFgS__Wn-QY5MIQ",
+        "title": "[VN] 2026 PGC - Chung Kết Tổng - Ngày 2 - Bình luận Tiếng Việt",
+        "description": "PUBG Global Championship 2026 (PGC 2026) sẽ diễn ra từ ngày 01/12/2026 đến 13/12/2026.\n\n- Vòng Phân Hạng: 01/12/2026.\n- Vòng Sinh Tồn: 02/12/2026 - 06/12/2026.\n- Chung Kết Tổng: 11/12/2026 - 13/12/2026.\n\n- Tổng tiền thưởng: $1,500,000.\n\n- PGC 2026 quy tụ 32 đội tuyển: 8 đội giành quyền tham dự qua điểm PGS, 23 đội qua điểm PGC khu vực và 1 đội nhận suất đặc cách của nước chủ nhà.\n\n-  16 Đội Tuyển Tham Dự Chung Kết Tổng PGC 2026\nFour Angry Men (4AM)\nDivine (DN)\nGeekay Esports (GK)\nFULL SENSE (FS)\nGodlike (GodL)\nTwisted Minds (TWIS)\nSharper Esports (SP)\nJD Gaming (JDG)\nVirtus.pro (VP)\nFalcons (FLC)\n17Gaming (17)\nNatus Vincere (NAVI)\nDN SOOPers (DNS)\nMade in Thailand (MiTH)\nAnyone’s Legend (AL)\n S2G Esports (S2G)\n\n-  Lịch Thi Đấu Chung Kết Tổng:\nChung Kết Tổng Ngày 1 (11/12): 18:00 (giờ Việt Nam)\nChung Kết Tổng Ngày 2 (12/12): 18:00 (giờ Việt Nam)\nChung Kết Tổng Ngày 3 (13/12): 16:00 (giờ Việt Nam) \n\nBe the #1. Own Your Grounds.\n\n#PUBG #PUBGVN #BATTLEGROUNDS #PUBGEsports #PGC #PGC2026 #PUBGGlobalChampionship #PUBGGlobalChampionship2026",
         "thumbnails": {
-          "high": { "url": "https://i.ytimg.com/vi/fixtureVid5/hqdefault.jpg", "width": 480, "height": 360 }
+          "default": {
+            "url": "https://i.ytimg.com/vi/NysD9KO5Bic/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/NysD9KO5Bic/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/NysD9KO5Bic/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          },
+          "standard": {
+            "url": "https://i.ytimg.com/vi/NysD9KO5Bic/sddefault.jpg",
+            "width": 640,
+            "height": 480
+          },
+          "maxres": {
+            "url": "https://i.ytimg.com/vi/NysD9KO5Bic/maxresdefault.jpg",
+            "width": 1280,
+            "height": 720
+          },
+          "fhd": {
+            "url": "https://i.ytimg.com/vi/NysD9KO5Bic/fhddefault.jpg",
+            "width": 1920,
+            "height": 1080
+          }
         },
-        "channelTitle": "Kênh Nhà Đất Thử Nghiệm",
-        "categoryId": "25",
-        "liveBroadcastContent": "none"
+        "channelTitle": "PUBG Esports APAC",
+        "categoryId": "20",
+        "liveBroadcastContent": "none",
+        "defaultLanguage": "en",
+        "localized": {
+          "title": "[VN] 2026 PGC - Chung Kết Tổng - Ngày 2 - Bình luận Tiếng Việt",
+          "description": "PUBG Global Championship 2026 (PGC 2026) sẽ diễn ra từ ngày 01/12/2026 đến 13/12/2026.\n\n- Vòng Phân Hạng: 01/12/2026.\n- Vòng Sinh Tồn: 02/12/2026 - 06/12/2026.\n- Chung Kết Tổng: 11/12/2026 - 13/12/2026.\n\n- Tổng tiền thưởng: $1,500,000.\n\n- PGC 2026 quy tụ 32 đội tuyển: 8 đội giành quyền tham dự qua điểm PGS, 23 đội qua điểm PGC khu vực và 1 đội nhận suất đặc cách của nước chủ nhà.\n\n-  16 Đội Tuyển Tham Dự Chung Kết Tổng PGC 2026\nFour Angry Men (4AM)\nDivine (DN)\nGeekay Esports (GK)\nFULL SENSE (FS)\nGodlike (GodL)\nTwisted Minds (TWIS)\nSharper Esports (SP)\nJD Gaming (JDG)\nVirtus.pro (VP)\nFalcons (FLC)\n17Gaming (17)\nNatus Vincere (NAVI)\nDN SOOPers (DNS)\nMade in Thailand (MiTH)\nAnyone’s Legend (AL)\n S2G Esports (S2G)\n\n-  Lịch Thi Đấu Chung Kết Tổng:\nChung Kết Tổng Ngày 1 (11/12): 18:00 (giờ Việt Nam)\nChung Kết Tổng Ngày 2 (12/12): 18:00 (giờ Việt Nam)\nChung Kết Tổng Ngày 3 (13/12): 16:00 (giờ Việt Nam) \n\nBe the #1. Own Your Grounds.\n\n#PUBG #PUBGVN #BATTLEGROUNDS #PUBGEsports #PGC #PGC2026 #PUBGGlobalChampionship #PUBGGlobalChampionship2026"
+        },
+        "defaultAudioLanguage": "vi"
       },
-      "contentDetails": { "duration": "PT15M" },
+      "contentDetails": {
+        "duration": "PT4H46M7S",
+        "dimension": "2d",
+        "definition": "hd",
+        "caption": "false",
+        "licensedContent": false,
+        "contentRating": {},
+        "projection": "rectangular"
+      },
       "statistics": {
-        "viewCount": "30120",
-        "likeCount": "640",
-        "favoriteCount": "0",
-        "commentCount": "212"
+        "viewCount": "177345",
+        "favoriteCount": "0"
       }
     }
   ],
-  "pageInfo": { "totalResults": 5, "resultsPerPage": 3 }
+  "prevPageToken": "CDIQAQ",
+  "pageInfo": {
+    "totalResults": 200,
+    "resultsPerPage": 50
+  }
 }

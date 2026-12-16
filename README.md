@@ -2,7 +2,7 @@
 
 Phát hiện chủ đề đang hot theo ngách từ YouTube, Threads và RSS, dùng AI tóm tắt và gợi ý góc nội dung, rồi gửi về Telegram cho content creator.
 
-> Trạng thái: **spec 000 (scaffold)**. Repo đã có đủ rào chắn (lint, typecheck, test, ranh giới package, quét bí mật) nhưng chưa có tính năng nghiệp vụ. Phạm vi MVP xem ở [docs/product/prd-mvp.md](docs/product/prd-mvp.md).
+> Trạng thái: **spec 001 (nguồn YouTube)** đang làm. Worker đã quét được danh sách thịnh hành và tìm kiếm theo từ khóa của YouTube, ghi vào Supabase. Phạm vi MVP xem ở [docs/product/prd-mvp.md](docs/product/prd-mvp.md).
 
 ## Yêu cầu môi trường
 
@@ -28,10 +28,46 @@ pnpm install          # cài gói và git hooks (husky)
 pnpm lint && pnpm typecheck && pnpm test   # mọi thứ phải pass
 
 pnpm dev              # dashboard tại http://localhost:3000
-pnpm --filter worker job:scan-trending     # chạy thử một job, in một dòng log JSON
 ```
 
-Spec 000 chưa đọc biến môi trường nào. Danh sách biến nằm trong [.env.example](.env.example); spec nào cần biến nào sẽ hướng dẫn cách điền. Không bao giờ commit giá trị thật (BR-503).
+### Biến môi trường và `.env.local`
+
+Khóa thật chỉ đặt trong `.env.local` ở thư mục gốc repo. File này bị `.gitignore` chặn nên không bao giờ được commit. [.env.example](.env.example) chỉ chứa **tên** biến và được commit, nên **không bao giờ điền giá trị vào đó** (BR-503).
+
+```bash
+cp .env.example .env.local   # rồi điền giá trị vào .env.local
+```
+
+Lệnh `job:*` của worker và `db:*` tự nạp `.env.local` nếu file tồn tại. Biến đã đặt sẵn trong shell được ưu tiên hơn giá trị trong file.
+
+| Việc                                                      | Biến cần                                                                                                      |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `job:scan-trending`, `job:scan-niche`                     | `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY`                                                      |
+| `job:scan-trending --dry-run`, `job:scan-niche --dry-run` | `YOUTUBE_API_KEY`                                                                                             |
+| `db:seed`                                                 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY`                                                                         |
+| `db:migrate`, `db:types`                                  | `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` (biến quản trị, chỉ Supabase CLI đọc) |
+
+Thiếu biến thì job dừng ngay và báo tên biến thiếu, không in giá trị.
+
+### Database (Supabase)
+
+```bash
+pnpm db:migrate   # đẩy migration trong packages/db/supabase/migrations lên project
+pnpm db:types     # sinh lại packages/db/src/database.types.ts từ schema của project
+pnpm db:seed      # đồng bộ config/seed/niches.yaml vào DB; chạy lại không đổi gì (BR-601)
+```
+
+Trên GitHub, migration chỉ chạy tay qua workflow [migrate.yml](.github/workflows/migrate.yml), từ nhánh `main`, trong environment `production`.
+
+### Chạy job của worker
+
+```bash
+pnpm --filter worker job:scan-trending            # quét thịnh hành, ghi vào DB
+pnpm --filter worker job:scan-niche               # tìm theo từ khóa high của từng ngách, ghi vào DB
+pnpm --filter worker job:scan-trending --dry-run  # gọi YouTube thật, không ghi DB, in tóm tắt
+```
+
+`--dry-run` chỉ dùng được với hai job quét. Chế độ này đọc ngách từ `config/seed/niches.yaml`, không ghi gì vào database (kể cả quota), nhưng **vẫn tiêu quota YouTube thật**. Mỗi bước in một dòng log JSON; cuối dry-run có dòng `dry_run_summary`: số video theo nguồn, theo ngách và 5 video đầu.
 
 Test E2E cần trình duyệt Chromium của Playwright, chỉ phải cài một lần:
 
@@ -52,8 +88,11 @@ pnpm test:e2e
 | `pnpm test:e2e`                      | Playwright cho `apps/web` (không chạy trong pre-commit và CI)         |
 | `pnpm --filter web build`            | Build dashboard                                                       |
 | `pnpm --filter worker job:<tên job>` | Chạy một job: `scan-trending`, `scan-niche`, `send-digest`, `cleanup` |
+| `pnpm db:migrate`                    | Đẩy migration lên Supabase                                            |
+| `pnpm db:types`                      | Sinh lại kiểu TypeScript từ schema Supabase                           |
+| `pnpm db:seed`                       | Đồng bộ cấu hình ngách từ YAML vào DB                                 |
 
-`pnpm db:migrate` sẽ có từ spec 001 và `pnpm eval` từ spec 005.
+`pnpm eval` sẽ có từ spec 005.
 
 ## Cấu trúc thư mục
 
@@ -77,7 +116,8 @@ specs/                 Spec, plan và tasks theo từng tính năng
 
 - **Git hooks** (husky): `pre-commit` chạy ESLint và Prettier trên file thay đổi; `commit-msg` kiểm tra Conventional Commits; `pre-push` chạy typecheck và test.
 - **CI** ([.github/workflows/ci.yml](.github/workflows/ci.yml)): lint, typecheck, test, build dashboard và quét bí mật bằng gitleaks cho mọi PR và mỗi lần push vào `main`.
-- **Job theo lịch** ([.github/workflows/jobs.yml](.github/workflows/jobs.yml)): chạy tay bằng `workflow_dispatch`; lịch tự động đang tắt.
+- **Job theo lịch** ([.github/workflows/jobs.yml](.github/workflows/jobs.yml)): chạy tay bằng `workflow_dispatch`; lịch tự động đang tắt. Job quét đọc `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` từ repository secrets (Settings > Secrets and variables > Actions), người dùng tự thêm.
+- **Migration** ([.github/workflows/migrate.yml](.github/workflows/migrate.yml)): chỉ chạy tay từ `main`, chạy `db push --dry-run` trước rồi mới `db push`. Ba biến quản trị là secret của environment `production`, không phải repository secret.
 
 ## Tài liệu
 
