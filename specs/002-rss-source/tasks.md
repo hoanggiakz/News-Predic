@@ -44,12 +44,13 @@
 
 ## R5 — `packages/config`
 
-- [ ] **T2.1** `src/rss-settings.ts`: `DEFAULT_RSS_SETTINGS` (bảng R5), `rssSettingsSchema`, `RssSettingsError`, `resolveRssSettings(override: unknown)` (§3.3). Export từ `@htr/config`.
+- [x] **T2.1** `src/rss-settings.ts`: `DEFAULT_RSS_SETTINGS` (bảng R5), `rssSettingsSchema`, `RssSettingsError`, `resolveRssSettings(override: unknown)` (§3.3). Export từ `@htr/config`.
   - Test:
     - không ghi đè thì ra mặc định, `googleNewsEnabled = false`;
     - ghi đè một phần;
     - trường lạ, số âm, ngôn ngữ hay vùng sai định dạng thì lỗi;
     - ghi đè `undefined` không xóa mặc định.
+  - Ghi chú: `minRequestIntervalMs` nhận cả `0` (không giãn cách), để dashboard hay test tắt được giới hạn tốc độ khi cần. Các số khác phải dương.
   - Commit: `feat(config): add rss settings (spec 002)`
 
 ## R2, R3, R4 — `packages/sources/rss`
