@@ -70,9 +70,10 @@ export class InMemoryItemRepository implements ItemRepository {
       result.items += 1;
       if (isNew) result.newItems += 1;
 
+      // BR-206: an item without engagement numbers (RSS) gets no snapshot of nulls.
       // unique (item_id, scan_id): a re-run of the same scan adds no second snapshot.
       const metricsKey = `${row.id}:${scanId}`;
-      if (!this.store.itemMetrics.has(metricsKey)) {
+      if (row.item.metricsAvailable && !this.store.itemMetrics.has(metricsKey)) {
         this.store.itemMetrics.set(metricsKey, {
           itemId: row.id,
           scanId,

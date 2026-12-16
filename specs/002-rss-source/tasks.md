@@ -153,8 +153,9 @@
     - `NicheRow` của store giả đổi thành `Omit<ActiveNiche, 'rssFeeds'> & {…}`, vì store giữ feed kèm cờ `enabled`.
     - `rssFeeds` là trường bắt buộc, nên `activeNichesFromConfig` của dry-run phải có ngay trong task này. Phần đó lấy từ `niche.rss` của YAML: mọi feed trong YAML đều bật. T5.5 không cần làm lại phần này.
   - Commit: `feat(db): load rss feeds of active niches (spec 002)`
-- [ ] **T4.2** `persistBatch` chỉ ghi `item_metrics` khi `metricsAvailable = true`, ở cả Supabase và bản giả. Sửa comment của `ItemRepository`.
+- [x] **T4.2** `persistBatch` chỉ ghi `item_metrics` khi `metricsAvailable = true`, ở cả Supabase và bản giả. Sửa comment của `ItemRepository`.
   - Test (`BR-206`): lô gồm một video và một tin RSS chỉ tạo một snapshot, `snapshots = 1`; tin RSS vẫn được upsert và có ứng viên.
+  - Ghi chú: bản Supabase không gọi upsert `item_metrics` khi lô không có tin nào có số liệu (lượt chỉ có RSS). Bản này không có test tự động, giống phần còn lại của `persistBatch` Supabase (plan spec 001 §3.7); T7.2 kiểm tra trên database thật.
   - Commit: `feat(db): skip metrics snapshots for items without metrics (spec 002, BR-206)`
 
 ## R6, R7, R8, R9 — `apps/worker`

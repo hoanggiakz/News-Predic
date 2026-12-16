@@ -67,19 +67,25 @@ export class SupabaseItemRepository implements ItemRepository {
     };
   }
 
-  /** 3. One snapshot per (item_id, scan_id); a repeat of the same scan inserts nothing. */
+  /**
+   * 3. One snapshot per (item_id, scan_id); a repeat of the same scan inserts nothing. Items
+   * without engagement numbers (RSS) get none (BR-206).
+   */
   private async addSnapshots(
     scanId: string,
     items: readonly ItemToPersist[],
     itemIdByKey: ReadonlyMap<string, string>,
     capturedAt: Date,
   ): Promise<number> {
-    const rows = items.map(({ item }) => {
-      const key = itemKey(item.sourceType, item.sourceId);
-      const itemId = itemIdByKey.get(key);
-      if (itemId === undefined) throw new Error(`items upsert returned no row for ${key}`);
-      return metricsToRow(itemId, scanId, capturedAt, item.metrics);
-    });
+    const rows = items
+      .filter(({ item }) => item.metricsAvailable)
+      .map(({ item }) => {
+        const key = itemKey(item.sourceType, item.sourceId);
+        const itemId = itemIdByKey.get(key);
+        if (itemId === undefined) throw new Error(`items upsert returned no row for ${key}`);
+        return metricsToRow(itemId, scanId, capturedAt, item.metrics);
+      });
+    if (rows.length === 0) return 0;
     const added = rowsOf(
       'item_metrics insert',
       await this.db

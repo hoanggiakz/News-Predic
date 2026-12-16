@@ -85,7 +85,8 @@ export type PersistBatchResult = {
 export interface ItemRepository {
   /**
    * Spec 001 R7, BR-202: upserts items by (sourceType, sourceId), keeping firstSeenScanId; adds one
-   * metrics snapshot per item for this scan; adds candidates without touching existing ones.
+   * metrics snapshot for this scan per item that has metrics (BR-206: none for metricsAvailable =
+   * false, as RSS items are); adds candidates without touching existing ones.
    * Items must be unique by (sourceType, sourceId) within one batch, as in a single SQL upsert.
    */
   persistBatch(
