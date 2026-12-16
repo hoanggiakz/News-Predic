@@ -1,16 +1,18 @@
 # Plan — Spec 002 Nguồn RSS và Google News
 
 - **Spec:** [spec.md](./spec.md) (đã duyệt 2026-12-16)
-- **Trạng thái plan:** Chờ duyệt
+- **Trạng thái plan:** Đã duyệt (2026-12-16)
 - **Nhánh:** `feat/002-rss-source` (tách từ `main` sau PR #7)
 - **Người viết:** Claude Code, 2026-12-16
+
+Người dùng đã duyệt plan, gồm các đề xuất P2–P6, và xác nhận lại `fast-xml-parser` (P1) ngày 2026-12-16. Danh sách task ở [tasks.md](./tasks.md).
 
 ## 1. Điều kiện trước khi bắt đầu
 
 | Điều kiện | Trạng thái |
 |---|---|
 | Spec 001 hoàn tất, đã merge vào `main` | Đạt (PR #7). Các ô ở spec 001 mục 6 chưa được đánh dấu |
-| Spec 002 đã duyệt, gồm `fast-xml-parser` và các đề xuất ở spec mục 7 | Đạt (2026-12-16). Xem P1 về số dependency con |
+| Spec 002 đã duyệt, gồm `fast-xml-parser` và các đề xuất ở spec mục 7 | Đạt (2026-12-16). `fast-xml-parser` được xác nhận lại sau khi biết có 7 gói con (P1) |
 | Bảng `niche_rss_feeds`, `items`, `item_niche_candidates`, `source_health` đã có trên project thật | Đạt (spec 001 T7.1). Ràng buộc `check` đã có `rss` và `rss_feed`, nên **không cần migration** |
 | Feed thật đọc được từ máy local | Đạt: đã đọc thử `oto-xe-may.rss` (60 tin, UTF-8, có `enclosure`) và Google News `"xe điện"` (102 tin, có `<source>`) ngày 2026-12-16 |
 
@@ -228,7 +230,7 @@ Bước 1–6 không cần key hay mạng. Bước 7 cần `.env.local` như spe
 
 | # | Nội dung | Đề xuất |
 |---|---|---|
-| P1 | Spec mục 5 lúc duyệt ghi `fast-xml-parser` "không có dependency con", nhưng bản 5.12.1 kéo theo 7 gói con, cùng tác giả, MIT (đã sửa trong spec) | Giữ `fast-xml-parser`. Các phương án khác vẫn kém hơn như spec mục 5 đã nêu. **Cần bạn xác nhận lại.** |
+| P1 | Spec mục 5 lúc duyệt ghi `fast-xml-parser` "không có dependency con", nhưng bản 5.12.1 kéo theo 7 gói con, cùng tác giả, MIT (đã sửa trong spec) | Giữ `fast-xml-parser`. Các phương án khác vẫn kém hơn như spec mục 5 đã nêu. **Người dùng đã xác nhận 2026-12-16.** |
 | P2 | Vòng thử lại của RSS giống của YouTube | Viết riêng trong `rss/http.ts`, không tách hàm dùng chung (tránh sửa code YouTube ngoài phạm vi). Ghi vào ghi chú bàn giao để cân nhắc sau |
 | P3 | Collector gộp tin chỉ theo `sourceId` | Đổi sang `(sourceType, sourceId)` và đổi tên `addVideos`/`videosBySource` thành `addItems`/`itemsBySource`, cả trong tóm tắt dry-run (mục 3.6, 3.7) |
 | P4 | Dry-run bật được Google News không | Không. Dry-run dùng mặc định (tắt), Google News chỉ kiểm tra bằng test. Muốn thử thật thì bật qua `app_settings` và chạy job thật, sau khi bạn quyết định bật cờ |

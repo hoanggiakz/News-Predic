@@ -1,0 +1,187 @@
+# Tasks — Spec 002 Nguồn RSS và Google News
+
+- **Spec:** [spec.md](./spec.md) · **Plan:** [plan.md](./plan.md) (đã duyệt 2026-12-16)
+- **Nhánh:** `feat/002-rss-source`
+- **Quy ước:** mỗi task làm và kiểm tra trong 15–30 phút, xong thì một commit Conventional Commits. `Rx` trỏ tới yêu cầu trong spec, `Px` trỏ tới quyết định ở plan mục 7, `§x.y` trỏ tới mục của plan.
+
+> **Định nghĩa "Xong"** (AGENTS.md mục 8): mọi task phải pass `pnpm lint && pnpm typecheck && pnpm test` trước khi đánh dấu `[x]`. Test có mã BR trong tên khi task hiện thực BR đó. Không test nào gọi feed, YouTube hay Supabase thật.
+>
+> **Bí mật (BR-503):** lệnh cần key nạp `.env.local` qua `--env-file-if-exists` hoặc `packages/db/scripts/with-env.mjs`. Agent không mở, in hay log file này. Task có nhãn **[cần key]** chỉ chạy được khi `.env.local` có đủ biến tương ứng.
+>
+> **Push và PR:** hỏi người dùng trước khi push hoặc mở PR.
+
+---
+
+## Bước 0 — Chuẩn bị
+
+- [x] **T0.1** Nhánh `feat/002-rss-source` tách từ `main` (sau PR #7). Spec đã duyệt, gồm `fast-xml-parser` và các đề xuất ở spec mục 7. Plan đã duyệt, gồm P1–P6.
+  - Commit: `docs: draft spec 002 rss source (spec 002)`, `docs: add spec 002 plan and record spec approval (spec 002)`
+- [x] **T0.2** Commit tasks và trạng thái duyệt của plan.
+  - Commit: `docs: add tasks for spec 002`
+
+## R1, R6 — `packages/core`
+
+- [ ] **T1.1** `src/url.ts`: `normalizeUrl(value)`, hằng `TRACKING_PARAMS` và `TRACKING_PARAM_PREFIX` (§3.2). Export từ `@htr/core`.
+  - Test (`BR-202`):
+    - bỏ `utm_*`, `fbclid`, `gclid`, `zarsrc`;
+    - bỏ fragment;
+    - giữ thứ tự và giá trị các tham số khác;
+    - bỏ `?` khi hết tham số;
+    - host viết thường, bỏ cổng mặc định;
+    - giữ hoa thường và dấu `/` cuối của đường dẫn;
+    - URL không có tham số theo dõi giữ nguyên chuỗi;
+    - `ftp:`, `javascript:` và chuỗi không phải URL trả `null`.
+  - Commit: `feat(core): add url normalization (spec 002, BR-202)`
+- [ ] **T1.2** `src/freshness.ts`: `isItemFresh(publishedAt, now, maxAgeHours)` (§3.2, P6). Export từ `@htr/core`.
+  - Test (`BR-201`):
+    - đúng 72 giờ vẫn mới, 72 giờ cộng 1 giây là cũ;
+    - tin đăng sau `now` vẫn mới;
+    - ngưỡng lấy từ tham số.
+  - Commit: `feat(core): add item freshness check (spec 002, BR-201)`
+
+## R5 — `packages/config`
+
+- [ ] **T2.1** `src/rss-settings.ts`: `DEFAULT_RSS_SETTINGS` (bảng R5), `rssSettingsSchema`, `RssSettingsError`, `resolveRssSettings(override: unknown)` (§3.3). Export từ `@htr/config`.
+  - Test:
+    - không ghi đè thì ra mặc định, `googleNewsEnabled = false`;
+    - ghi đè một phần;
+    - trường lạ, số âm, ngôn ngữ hay vùng sai định dạng thì lỗi;
+    - ghi đè `undefined` không xóa mặc định.
+  - Commit: `feat(config): add rss settings (spec 002)`
+
+## R2, R3, R4 — `packages/sources/rss`
+
+- [ ] **T3.1** `src/rss/text.ts`: `toPlainText(html)` (bỏ thẻ, giải mã entity có tên và dạng số, gộp khoảng trắng, trả `null` khi rỗng).
+  - Test:
+    - mô tả kiểu VnExpress (`<a><img></a></br>chữ`) ra đúng phần chữ;
+    - `&amp;`, `&quot;`, `&#39;`, `&#x1F600;` được giải mã;
+    - entity không biết thì giữ nguyên;
+    - chuỗi chỉ có thẻ ra `null`.
+  - Commit: `feat(sources): add rss plain text helper (spec 002)`
+- [ ] **T3.2** Thêm `fast-xml-parser@^5.12.1` vào `@htr/sources`.
+  - Ghi fixture thật vào `tests/fixtures/rss/`, cắt còn vài tin, tránh tin nhắm vào cá nhân:
+    - `vnexpress-category.xml`;
+    - `google-news-search.xml`.
+  - Viết tay theo định dạng thật:
+    - `malformed.xml`;
+    - `not-rss.html`;
+    - `atom.xml`.
+  - `src/rss/errors.ts`: `RssError`, `RssHttpError`, `RssFormatError` (§3.4).
+  - `src/rss/parse.ts`: từ chối DOCTYPE, đọc XML, validate phong bì `rss > channel` bằng Zod, trả danh sách `<item>` thô.
+  - Test:
+    - hai fixture thật ra đúng số tin;
+    - feed một tin vẫn ra mảng;
+    - HTML và Atom ném `RssFormatError('not_rss')`;
+    - XML hỏng ném `invalid_xml`;
+    - tài liệu có `<!DOCTYPE` và entity tự khai báo ném `doctype`, không mở rộng entity.
+  - Commit: `feat(sources): parse rss feeds (spec 002, BR-106)`
+- [ ] **T3.3** `src/rss/map-item.ts` và `src/rss/google-news.ts`: chuyển `<item>` thô thành `Item` và `raw` theo bảng R2 và §3.4; bỏ hậu tố tên báo; dựng URL tìm kiếm Google News.
+  - Test:
+    - fixture VnExpress ra đúng từng trường;
+    - `BR-206`: `metricsAvailable = false`, metrics toàn `null`;
+    - ảnh lấy từ `enclosure`;
+    - Google News: tiêu đề bỏ hậu tố, `authorName` và `authorId` lấy từ `<source>`, `description = null`;
+    - `BR-106`: tin thiếu `title`, thiếu `link`, thiếu hay sai `pubDate` vào `invalid` với đúng lý do, tin khác vẫn ra;
+    - `BR-504` (P5): `pubDate` không có múi giờ là `invalid_pub_date`, `+0700` đổi đúng sang UTC;
+    - `BR-202`: `sourceId` đã bỏ `utm_*`;
+    - trùng `sourceId` trong một feed giữ tin đầu;
+    - `BR-501`, `BR-505`: `raw` không chứa `description` gốc hay `content:encoded`;
+    - URL Google News có từ khóa trong ngoặc kép, đã mã hóa, đúng `hl`, `gl`, `ceid`.
+  - Commit: `feat(sources): map rss items (spec 002, BR-106, BR-206, BR-505)`
+- [ ] **T3.4** `src/rss/http.ts`: một lời gọi có thử lại, timeout, giới hạn kích thước, kiểm tra UTF-8, giới hạn tốc độ theo host, `User-Agent` (§3.4). `fetch`, `sleep`, `clock` truyền vào.
+  - Test:
+    - thử lại khi 503 rồi thành công;
+    - thử lại khi hết giờ;
+    - hết lượt thử thì `RssHttpError` (`status: null` với lỗi mạng);
+    - không thử lại khi 404;
+    - `Content-Length` quá lớn và thân quá lớn ném `too_large`;
+    - byte không phải UTF-8 và `encoding="windows-1252"` ném `not_utf8`;
+    - `BR-505`: hai lời gọi liền nhau tới cùng host chờ đủ `minRequestIntervalMs`, khác host thì không chờ;
+    - `User-Agent` không chứa `@` hay tên người.
+  - Commit: `feat(sources): add rss http layer (spec 002, BR-505)`
+- [ ] **T3.5** `src/rss/client.ts`: `createRssClient({ fetch?, sleep?, clock? })` với `fetchFeed({ url, kind, feedName, settings })` trả `{ items, invalid, rawBySourceId }`. Export phần RSS từ `@htr/sources`. Thêm `tests/rss-fakes.ts`.
+  - Test:
+    - fixture VnExpress qua fetch giả ra `Item[]` với `authorName` là tên feed;
+    - `kind = 'google_news'` đi đúng nhánh chuyển đổi;
+    - `BR-101`: chỉ gọi đúng URL được truyền vào.
+  - Commit: `feat(sources): add rss client (spec 002)`
+
+## R5, R6 — `packages/db`
+
+- [ ] **T4.1** `ActiveNiche.rssFeeds` (chỉ feed `enabled`): select của Supabase lấy thêm `niche_rss_feeds(name, url, enabled)`, bản giả lọc tương tự (§3.5).
+  - Test: bản giả trả feed đang bật, bỏ feed tắt; dòng Supabase chuyển đúng sang `rssFeeds`.
+  - Commit: `feat(db): load rss feeds of active niches (spec 002)`
+- [ ] **T4.2** `persistBatch` chỉ ghi `item_metrics` khi `metricsAvailable = true`, ở cả Supabase và bản giả. Sửa comment của `ItemRepository`.
+  - Test (`BR-206`): lô gồm một video và một tin RSS chỉ tạo một snapshot, `snapshots = 1`; tin RSS vẫn được upsert và có ứng viên.
+  - Commit: `feat(db): skip metrics snapshots for items without metrics (spec 002, BR-206)`
+
+## R6, R7, R8, R9 — `apps/worker`
+
+- [ ] **T5.1** Collector gộp theo `(sourceType, sourceId)`; đổi `addVideos` thành `addItems` và `videosBySource` thành `itemsBySource`, cả trong `ScanJobResult` và tóm tắt dry-run (`itemsBySource`, `itemsByNiche`) (P3). Sửa test hiện có theo tên mới.
+  - Test (`BR-202`): cùng `sourceId` nhưng khác `sourceType` là hai tin; ứng viên của chúng không lẫn nhau.
+  - Commit: `refactor(worker): key collected items by source type (spec 002, BR-202)`
+- [ ] **T5.2** Chuẩn bị cho RSS:
+  - `ScanRun.callRss` (§3.6);
+  - `SOURCE_KEYS.rssFeed(url)` và `SOURCE_KEYS.googleNews`;
+  - `LOG_STEPS` thêm `fetch_rss`, `fetch_google_news`;
+  - `loadScanConfig` trả thêm `rss` (sai thì `ScanConfigError`);
+  - `scan-fakes.ts` thêm tin RSS giả và RSS client giả.
+  - Test:
+    - `callRss` đếm `RssError` vào `failedCalls` và không ghi `quota_usage`;
+    - lỗi khác bị ném tiếp;
+    - `app_settings.rss` sai làm job lỗi cấu hình.
+  - Commit: `feat(worker): add rss call bookkeeping (spec 002, BR-105)`
+- [ ] **T5.3** `jobs/collect-rss.ts`, phần feed chuyên mục: `rssTargets`, `collectRss` (§3.6). Ghép vào `runScanTrending` sau bước category. `run-scan.ts` tạo RSS client.
+  - Test:
+    - `BR-105`: một feed lỗi không làm dừng feed khác và phần YouTube, scan `partial`;
+    - `BR-105`: YouTube hết quota hoặc key sai thì phần RSS vẫn chạy;
+    - `BR-202`: cùng bài có `utm_*` khác nhau ở hai feed chỉ là một tin;
+    - feed khai báo ở hai ngách chỉ gọi một lần, gắn `rss_feed` cho cả hai;
+    - `BR-203`: từ khóa loại trừ chặn ứng viên `rss_feed`;
+    - `BR-201`: tin cũ hơn `maxItemAgeHours` không được lưu, có trong `counts.rssStale`;
+    - tin RSS không tạo `item_metrics` hay `quota_usage`;
+    - tin RSS được so khớp từ khóa (`reason = keyword`);
+    - `BR-105`: feed lỗi 3 lượt liên tiếp thì log `source_failing`.
+  - Commit: `feat(worker): collect rss feeds in scan-trending (spec 002, BR-105, BR-202)`
+- [ ] **T5.4** `jobs/collect-rss.ts`, phần Google News: `googleNewsTargets`, `collectGoogleNews` (R4, §3.6).
+  - Test:
+    - cờ tắt: không có lời gọi tới `news.google.com`, có dòng log `skipped` lý do `disabled`, `rss:google-news` không đổi;
+    - cờ bật: từ khóa trùng giữa hai ngách chỉ gọi một lần, tin gắn `search` kèm `matched_term` cho cả hai ngách;
+    - `BR-203`: từ khóa loại trừ chặn ứng viên `search`;
+    - một từ khóa lỗi thì `rss:google-news` tính lỗi một lần cho cả lượt.
+  - Commit: `feat(worker): add google news search behind a flag (spec 002)`
+- [ ] **T5.5** Dry-run (R8, §3.7): `activeNichesFromConfig` thêm `rssFeeds`; tóm tắt thêm `rss` (`items`, `invalid`, `stale`) và `latestRssItems` (5 tin mới nhất); `topVideos` chỉ lấy video YouTube.
+  - Test: tóm tắt có đủ phần RSS, đúng thứ tự mới nhất, ngách ứng viên đúng; dry-run không có Google News (P4).
+  - Commit: `feat(worker): add rss to the dry-run summary (spec 002)`
+
+## R11 — Tài liệu
+
+- [ ] **T6.1** Cập nhật tài liệu (§3.8):
+  - `data-model.md`: `reason` `search` và `rss_feed`, `source_key` của RSS, `item_metrics` chỉ khi có số liệu;
+  - `overview.md`: bước thu thập RSS;
+  - README: `app_settings.rss`, cách bật Google News kèm điều khoản (Q-GN), tóm tắt dry-run mới.
+  - Kiểm tra: `pnpm lint` (Prettier cho Markdown).
+  - Commit: `docs: document rss source (spec 002)`
+
+## Nghiệm thu với dịch vụ thật (spec mục 6)
+
+- [ ] **T7.1** **[cần key]** `pnpm --filter worker job:scan-trending --dry-run`.
+  - Kiểm tra:
+    - cả 6 feed trong `niches.yaml` trả tin;
+    - ngách ứng viên hợp lý;
+    - có dòng `fetch_google_news` `skipped` `disabled`.
+  - Ghi lại: số tin mỗi feed, số tin quá cũ, số tin không hợp lệ, thời gian phần RSS.
+- [ ] **T7.2** **[cần key]** Chạy thật `job:scan-trending` hai lần. Kiểm tra bằng `db query --remote --read-only`:
+  - `items` có `source_type = rss`, ứng viên `rss_feed`;
+  - không có `item_metrics` cho tin RSS;
+  - không có `quota_usage` với `source_type = rss`;
+  - scan `succeeded`;
+  - lần hai không tạo trùng `items` (BR-202);
+  - mỗi lượt dưới 2 phút.
+- [ ] **T7.3** **[cần key]** Thêm tạm một feed trả 404 vào `niche_rss_feeds` bằng `supabase db query --remote`, rồi chạy `job:scan-trending`. Kiểm tra:
+  - các feed khác và phần YouTube vẫn chạy;
+  - scan `partial`;
+  - `source_health` của feed đó có `consecutive_failures = 1`.
+  - Sau đó gỡ feed tạm và dòng `source_health` của nó, rồi chạy lại `pnpm db:seed` để xác nhận cấu hình về đúng YAML (0 thay đổi).
+- [ ] **T7.4** Bảng nghiệm thu theo spec mục 6 và ghi chú bàn giao: số tin mỗi feed mỗi lượt, tỷ lệ tin quá cũ, thời gian phần RSS. Chạy lại `pnpm lint`, `pnpm typecheck`, `pnpm test`.
+  - Commit: `docs: record spec 002 acceptance (spec 002)`
