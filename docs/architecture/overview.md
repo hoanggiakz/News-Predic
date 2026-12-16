@@ -54,6 +54,7 @@
 ```
 1. Tạo bản ghi scan (status = running)
 2. sources: lấy dữ liệu → validate → Item[]            (BR-101, BR-106)
+   scan-trending: YouTube, rồi feed RSS, rồi Google News (spec 002)
 3. core: so khớp từ khóa, gắn ngách ứng viên            (BR-203)
 4. db: upsert items, ghi snapshot số liệu, ghi quota    (BR-102, BR-202)
 5. core: lọc tin cũ, tính điểm hot                       (BR-201, BR-204)   ← spec 003
@@ -63,6 +64,13 @@
 9. Cập nhật scan (status = succeeded / partial / failed)
 ```
 Lỗi ở một nguồn không dừng các bước còn lại (BR-105). Scan có nguồn lỗi kết thúc với `status = partial`.
+
+Phần RSS của `scan-trending` (spec 002):
+- Mỗi feed chuyên mục của các ngách đang bật được gọi một lần (gộp theo URL đã chuẩn hóa). Tin gắn `rss_feed` cho mọi ngách khai báo feed đó.
+- Google News chỉ chạy khi bật cờ `app_settings.rss.googleNewsEnabled` (mặc định tắt). Khi bật, mỗi từ khóa `include` được tìm một lần, tin gắn `search`.
+- Tin cũ hơn `maxItemAgeHours` bị bỏ ngay khi thu thập.
+- Tin RSS không có snapshot số liệu và không ghi quota.
+- YouTube hết quota hay lỗi key không chặn phần RSS, và ngược lại.
 
 ### send-digest
 Lấy các chủ đề mức `digest` (và `instant` bị dồn lại) chưa gửi cho từng creator → sắp xếp → gửi tối đa 10 chủ đề (BR-403).

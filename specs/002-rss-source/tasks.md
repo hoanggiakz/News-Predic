@@ -227,11 +227,20 @@
 
 ## R11 — Tài liệu
 
-- [ ] **T6.1** Cập nhật tài liệu (§3.8):
+- [x] **T6.1** Cập nhật tài liệu (§3.8):
   - `data-model.md`: `reason` `search` và `rss_feed`, `source_key` của RSS, `item_metrics` chỉ khi có số liệu;
   - `overview.md`: bước thu thập RSS;
   - README: `app_settings.rss`, cách bật Google News kèm điều khoản (Q-GN), tóm tắt dry-run mới.
   - Kiểm tra: `pnpm lint` (Prettier cho Markdown).
+  - Ghi chú:
+    - `data-model.md` ghi thêm:
+      - cách đặt `source_id` cho RSS (URL đã chuẩn hóa);
+      - `metrics_available` của RSS luôn `false`;
+      - `scans.stats` có `rssItems`, `rssInvalid`, `rssStale`;
+      - không có dòng `quota_usage` cho RSS;
+      - đủ các dạng `source_key`.
+    - README hướng dẫn bật Google News bằng câu SQL `insert … on conflict` trên `app_settings`, vì dashboard cài đặt thuộc spec 007. `pnpm db:seed` không ghi đè khóa `rss` (seed chỉ quản lý các khóa lấy từ YAML).
+    - Glossary không đổi, đúng §3.8.
   - Commit: `docs: document rss source (spec 002)`
 
 ## Nghiệm thu với dịch vụ thật (spec mục 6)
