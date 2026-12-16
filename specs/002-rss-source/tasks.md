@@ -35,7 +35,7 @@
     - Tên tham số theo dõi so khớp không phân biệt hoa thường (`UTM_Term` cũng bị bỏ).
     - Bộ đọc `URL` chuẩn WHATWG luôn thêm `/` cho URL chỉ có tên miền (`https://a.com` → `https://a.com/`). Link bài báo luôn có đường dẫn nên không ảnh hưởng. Đường dẫn khác giữ nguyên dấu `/` cuối như R1.
   - Commit: `feat(core): add url normalization (spec 002, BR-202)`
-- [ ] **T1.2** `src/freshness.ts`: `isItemFresh(publishedAt, now, maxAgeHours)` (§3.2, P6). Export từ `@htr/core`.
+- [x] **T1.2** `src/freshness.ts`: `isItemFresh(publishedAt, now, maxAgeHours)` (§3.2, P6). Export từ `@htr/core`.
   - Test (`BR-201`):
     - đúng 72 giờ vẫn mới, 72 giờ cộng 1 giây là cũ;
     - tin đăng sau `now` vẫn mới;
