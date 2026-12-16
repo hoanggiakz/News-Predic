@@ -55,12 +55,18 @@
 
 ## R2, R3, R4 — `packages/sources/rss`
 
-- [ ] **T3.1** `src/rss/text.ts`: `toPlainText(html)` (bỏ thẻ, giải mã entity có tên và dạng số, gộp khoảng trắng, trả `null` khi rỗng).
+- [x] **T3.1** `src/rss/text.ts`: `toPlainText(html)` (bỏ thẻ, giải mã entity có tên và dạng số, gộp khoảng trắng, trả `null` khi rỗng).
   - Test:
     - mô tả kiểu VnExpress (`<a><img></a></br>chữ`) ra đúng phần chữ;
     - `&amp;`, `&quot;`, `&#39;`, `&#x1F600;` được giải mã;
     - entity không biết thì giữ nguyên;
     - chuỗi chỉ có thẻ ra `null`.
+  - Ghi chú:
+    - Giải mã entity một lượt, nên `&amp;lt;` ra `&lt;` chứ không ra `<`.
+    - Bỏ cả nội dung `<script>`, `<style>` và comment HTML.
+    - Dấu `<` đứng riêng trong chữ thuần (`1 < 2`) được giữ.
+    - Entity số ngoài phạm vi Unicode hoặc là surrogate thì giữ nguyên.
+    - Chưa export khỏi `@htr/sources` (T3.5 export phần RSS).
   - Commit: `feat(sources): add rss plain text helper (spec 002)`
 - [ ] **T3.2** Thêm `fast-xml-parser@^5.12.1` vào `@htr/sources`.
   - Ghi fixture thật vào `tests/fixtures/rss/`, cắt còn vài tin, tránh tin nhắm vào cá nhân:
