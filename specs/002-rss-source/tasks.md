@@ -366,3 +366,25 @@ Project Supabase `Hot-topic` (production), feed VnExpress thật, YouTube Data A
   - Mở PR `feat/002-rss-source` → `main` (máy chưa có `gh`).
   - Nếu muốn bật Google News: đọc điều khoản trong README, rồi ghi `app_settings.rss` theo hướng dẫn ở đó.
   - Thêm lại ba biến quản trị vào `.env.local` khi cần chạy migration hoặc sinh lại kiểu từ máy local.
+
+## Ghi chú bàn giao — 2026-12-16 (phiên xử lý tồn đọng) — Claude Code
+
+Làm trên nhánh `chore/backlog`, tạo từ `feat/002-rss-source`. Mỗi việc một commit, theo lựa chọn của người dùng.
+
+- **Đã xong:**
+  - `.gitleaksignore` (cherry-pick `abec1d4` từ `feat/000-scaffold`): lần đầu file này đi vào nhánh sẽ merge về `main`.
+  - `SEARCH_LIST_COST_UNITS` của `packages/config` lấy từ `YOUTUBE_OPERATION_COSTS['search.list']` của `core`. `config` thêm `@htr/core` (workspace).
+  - `app_settings.youtube` sai giờ cũng thành `ScanConfigError`, như `rss` và `excludeKeywords`. Có test trong `scan-niche.test.ts`.
+  - BR-104: `scan-niche` đổi từ mỗi 4 giờ sang mỗi 12 giờ (quyết định của người dùng).
+    - Đã sửa `business-rules.md` (kèm dòng trong "Lịch sử thay đổi"), một ghi chú trong ADR-002, sơ đồ trong `overview.md` và cron đang tắt trong `jobs.yml`: `37 */12 * * *`, tức 07:37 và 19:37 giờ Việt Nam.
+    - Mỗi ngày quota (theo giờ Los Angeles) có đúng 2 lượt.
+- **Quyết định không đổi gì:** ngách `beauty` giữ category 26. Việc loại video lệch ngách để cho AI chấm độ liên quan (spec 005).
+- **Đang dở:** không có.
+- **Vấn đề phát hiện ngoài phạm vi:**
+  - `docs/product/vision.md` ghi mục tiêu "Độ trễ phát hiện ≤ 1 chu kỳ quét (2–4 giờ)". Với BR-104 mới, tin chỉ tìm được qua `scan-niche` có thể trễ tới 12 giờ; tin thịnh hành và RSS vẫn 2 giờ. Agent không tự sửa `vision.md`.
+  - Cảnh báo peer dependency có sẵn: `eslint` 10 nằm ngoài khoảng peer của `eslint-plugin-import`, `eslint-plugin-jsx-a11y` và `eslint-plugin-react`. Lint vẫn chạy đúng.
+- **Câu hỏi và việc cho người dùng:**
+  - Code của spec 002 chưa vào `main`: PR #8 chỉ merge spec, plan và tasks. Mở PR `feat/002-rss-source` → `main`, rồi PR `chore/backlog` → `main`.
+  - Nhánh `origin/copilot/fix-push-migrations-job` chỉ có một commit rỗng "Initial plan". Agent không đụng vào; người dùng xóa nếu không dùng.
+  - Vẫn còn: thu hồi bot token Telegram; thêm lại ba biến quản trị Supabase CLI vào `.env.local`.
+
