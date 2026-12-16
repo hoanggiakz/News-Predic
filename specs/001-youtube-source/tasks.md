@@ -197,7 +197,12 @@
     - **Lần 3:** `succeeded`, 1,8 giây, cả 10 từ khóa `skipped` với `reason: keyword_limit`, không gọi YouTube, bước ghi `skipped` (`no_items`).
     - **Quota khớp số lời gọi:** 45 dòng `quota_usage` cho 45 lời gọi (`scan-trending` 5; `scan-niche` 20 `search.list` × 100 và 20 `videos.list` × 1), tổng 2.026 đơn vị, bằng tổng `unitsUsed` trong `scans.stats`. Mỗi từ khóa đúng 2 dòng `search.list`; dòng `videos.list` không có `keyword`. `youtube:search` `consecutive_failures = 0`.
     - **BR-202 giữa các scan:** 562 `items` = 298 + 247 + 17, không dòng trùng; 792 `item_metrics` = 298 + 247 + 247 (mỗi item một snapshot mỗi scan).
-- [ ] **T7.4** Chạy `scan-trending` với `YOUTUBE_API_KEY=invalid` đặt ngay trên dòng lệnh (`--env-file-if-exists` không ghi đè biến đã có): job không crash, scan `failed`, `consecutive_failures` tăng, log không chứa key.
+- [x] **T7.4** Chạy `scan-trending` với `YOUTUBE_API_KEY=invalid` đặt ngay trên dòng lệnh (`--env-file-if-exists` không ghi đè biến đã có): job không crash, scan `failed`, `consecutive_failures` tăng, log không chứa key.
+  - Kết quả 2026-12-16 (không phải dry-run, có ghi DB), key giả là một chuỗi dễ dò (`invalid-key-t74`):
+    - Job chạy hết các bước, không crash; 5 lời gọi đều `failed` với `YoutubeApiError`, HTTP 400 `reason: badRequest` ("API key not valid"); bước ghi `skipped` (`no_items`); dòng tổng kết `failed`; mã thoát 1. Tổng 3 giây.
+    - DB: scan `d5e85eb1-…` có `status = failed`, `stats.failedCalls = 5`, `error_summary` là thông báo lỗi của Google. 5 khóa nguồn của `scan-trending` có `consecutive_failures` từ 0 lên 1, `last_error` là thông báo lỗi; `youtube:search` không đổi. Không có `items` mới (vẫn 562).
+    - **Không lộ key:** log không chứa chuỗi key giả, không có `AIza` (tiền tố key Google) hay `key=`; `scans.error_summary` và `source_health.last_error` cũng không chứa các chuỗi này (kiểm bằng truy vấn chỉ đọc).
+    - Ghi chú: client vẫn ghi 5 dòng `quota_usage` × 1 đơn vị cho các lời gọi 400 (plan Q8: 4xx tính phí), dù Google nhiều khả năng không tính vào project với key không hợp lệ; lệch nhỏ theo hướng an toàn. `consecutive_failures = 1` của 5 khóa trên sẽ về 0 ở lần `scan-trending` thành công tiếp theo.
 - [ ] **T7.5** Ghi bảng nghiệm thu và ghi chú bàn giao: quota thực tế mỗi job, số video trung bình mỗi lượt, category không hỗ trợ trending, thời gian một lượt.
   - Commit: `docs: record spec 001 acceptance (spec 001)`
 
@@ -223,7 +228,7 @@
 ## Ghi chú bàn giao — 2026-12-15 — Claude Code
 
 - Đã xong: T4.3–T4.7, T5.1–T5.4, T6.1, T7.1, T7.2 (chi tiết dưới từng task). Nhánh `feat/001-youtube-source` đã đẩy lên `origin` đến hết T7.2.
-- Đang dở: không có. T7.2a và T7.3 xong cùng ngày. Việc tiếp theo là T7.4 (key sai), T7.5 (bảng nghiệm thu).
+- Đang dở: không có. T7.2a và T7.3 xong cùng ngày; T7.4 xong 2026-12-16. Việc tiếp theo là T7.5 (bảng nghiệm thu).
 - Quyết định của người dùng trong phiên: BR-203 chặn mọi lý do ứng viên, kể cả `trending_chart` và `category` (plan §3.8, §3.10).
 - Vấn đề phát hiện ngoài phạm vi:
   - Ngách `beauty` lấy category `26` (Howto & Style) nhận nhiều video không liên quan (T7.2). Cân nhắc đổi category hoặc dựa vào AI lọc ở spec sau.
