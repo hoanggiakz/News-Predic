@@ -133,11 +133,16 @@
     - `RSS_USER_AGENT = 'HotTopicRadar/0.0.0'` là hằng. Có test so với `version` trong `packages/sources/package.json` để hai giá trị luôn khớp, thay vì import JSON lúc chạy.
     - Dùng lại kiểu `Sleep` của `youtube/http.ts`, để tránh trùng tên khi `index.ts` export cả hai.
   - Commit: `feat(sources): add rss http layer (spec 002, BR-505)`
-- [ ] **T3.5** `src/rss/client.ts`: `createRssClient({ fetch?, sleep?, clock? })` với `fetchFeed({ url, kind, feedName, settings })` trả `{ items, invalid, rawBySourceId }`. Export phần RSS từ `@htr/sources`. Thêm `tests/rss-fakes.ts`.
+- [x] **T3.5** `src/rss/client.ts`: `createRssClient({ fetch?, sleep?, clock? })` với `fetchFeed({ url, kind, feedName, settings })` trả `{ items, invalid, rawBySourceId }`. Export phần RSS từ `@htr/sources`. Thêm `tests/rss-fakes.ts`.
   - Test:
     - fixture VnExpress qua fetch giả ra `Item[]` với `authorName` là tên feed;
     - `kind = 'google_news'` đi đúng nhánh chuyển đổi;
     - `BR-101`: chỉ gọi đúng URL được truyền vào.
+  - Ghi chú:
+    - `settings` có kiểu `RssRequestLimits` (một phần của `RssSettings`), nên `sources` không phụ thuộc `config`.
+    - Một client giữ giới hạn tốc độ theo host cho mọi feed nó đọc, nên mỗi lượt quét dùng một client.
+    - Thêm test: feed hỏng từng tin trả về `invalid` (`BR-106`); feed không đọc được ném `RssError` (`BR-105`).
+    - `tests/rss-fakes.ts` có thêm `fakeRssFetch` (trả lời theo URL, ghi lại URL được gọi) và `noSleep`.
   - Commit: `feat(sources): add rss client (spec 002)`
 
 ## R5, R6 — `packages/db`
