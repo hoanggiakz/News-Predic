@@ -1,6 +1,6 @@
 # Spec 002 — Nguồn RSS và Google News
 
-- **Trạng thái:** Bản nháp, chờ duyệt
+- **Trạng thái:** Đã duyệt (2026-12-16), gồm dependency `fast-xml-parser` và các đề xuất ở mục 7
 - **Ngày:** 2026-12-16
 - **Phụ thuộc:** Spec 001 hoàn tất (đã merge vào `main`, PR #7). ADR-001, ADR-002 đã chấp nhận.
 - **BR liên quan:** BR-101, BR-105, BR-106, BR-201 (chỉ dùng lại giá trị 72 giờ), BR-202, BR-203, BR-206, BR-501, BR-503, BR-504, BR-505, BR-601
@@ -19,7 +19,7 @@ Kết thúc spec này, database có tin RSS thật bên cạnh video YouTube, s�
 2. RSS client trong `packages/sources/rss`: đọc feed RSS 2.0, validate, chuyển thành `Item[]`.
 3. Google News theo từ khóa, **nằm sau cờ cấu hình, mặc định tắt** (mục 8, quyết định Q-GN).
 4. Cài đặt chạy RSS (`app_settings.rss`) đọc và validate trong `packages/config`.
-5. Ghép bước thu thập RSS vào job đã có (đề xuất `scan-trending`, xem câu hỏi mở 1).
+5. Ghép bước thu thập RSS vào job `scan-trending` (câu hỏi mở 1).
 6. Sức khỏe nguồn cho từng feed và cho Google News (BR-105).
 7. `--dry-run` có thêm phần RSS.
 8. Cập nhật `data-model.md`, `overview.md`, README cho phần RSS.
@@ -108,7 +108,7 @@ Mỗi `<item>` của feed RSS 2.0 chuyển thành `Item`:
 
 Danh sách feed lấy từ `niche_rss_feeds` có `enabled = true` thuộc ngách đang bật. Không thêm cột hay bảng mới. Ở `--dry-run`, feed đọc từ YAML như spec 001 R9.
 
-### R6 — Ghép vào job (đề xuất `scan-trending`, câu hỏi mở 1)
+### R6 — Ghép vào job `scan-trending` (câu hỏi mở 1)
 
 Sau các bước YouTube của spec 001:
 1. **Feed chuyên mục:** với mỗi URL feed (gộp trùng theo `normalizeUrl`), gọi `fetchRssFeed` một lần. Tin gắn ứng viên cho mọi ngách khai báo feed đó (`reason = rss_feed`, `matched_term = null`).
@@ -190,7 +190,8 @@ Test ở tầng `worker` dùng repository giả trong bộ nhớ và `fetch` gi�
 ## 5. Dependency cần duyệt
 
 **`fast-xml-parser`** để đọc XML.
-- Lý do: feed có CDATA, namespace (`media:`), entity và thuộc tính. Thư viện không có dependency con, có kiểu TypeScript, tắt được xử lý DOCTYPE.
+- Lý do: feed có CDATA, namespace (`media:`), entity và thuộc tính. Thư viện có kiểu TypeScript, tắt được xử lý entity tự khai báo, giấy phép MIT.
+- *Sửa 2026-12-16 (lúc viết plan):* bản nháp ghi "không có dependency con" là sai. Bản 5.12.1 kéo theo 7 gói con (`strnum`, `anynum`, `is-unsafe`, `xml-naming`, `fast-xml-builder`, `@nodable/entities`, `path-expression-matcher`), đều cùng một tác giả với `fast-xml-parser`, giấy phép MIT.
 - Phương án thay thế:
   - Tự viết bộ đọc XML bằng regex: dễ sai với CDATA, entity và namespace.
   - `rss-parser`: kéo theo `xml2js` và tự gọi HTTP, nên khó kiểm soát timeout, thử lại và giới hạn tốc độ theo R3.
@@ -209,6 +210,8 @@ Ngoài ra không thêm thư viện HTTP, thư viện retry hay thư viện bỏ 
 - [ ] Ghi chú bàn giao trong `tasks.md` có: số tin mỗi feed mỗi lượt, tỷ lệ tin quá cũ, thời gian phần RSS.
 
 ## 7. Câu hỏi mở
+
+> **Đã trả lời (người dùng, 2026-12-16):** làm theo mọi đề xuất dưới đây. RSS chạy trong `scan-trending`. Tin cũ hơn 72 giờ bị bỏ lúc thu thập. Cách dùng RSS của báo (tiêu đề, mô tả ngắn, link về bài gốc) được chấp nhận. Không lấy ảnh từ mô tả HTML.
 
 1. **RSS chạy trong job nào?** *Đề xuất: `scan-trending` (mỗi 2 giờ). RSS không tốn quota, và tin báo cần phát hiện nhanh. BR-206 cũng tính theo cửa sổ 2 giờ.*
    - Phương án khác: chạy trong `scan-niche` (mỗi 4 giờ). Cách này tận dụng 4/6 lượt `scan-niche` đang không làm gì (ghi chú bàn giao spec 001), nhưng chậm gấp đôi.
