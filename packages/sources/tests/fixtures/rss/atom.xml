@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Ví dụ Atom</title>
+  <link href="https://example.com/"/>
+  <updated>2026-12-16T02:30:00Z</updated>
+  <id>urn:uuid:60a76c80-d399-11d9-b93C-0003939e0af6</id>
+  <entry>
+    <title>Giá xe điện giảm mạnh cuối năm</title>
+    <link href="https://example.com/gia-xe-dien"/>
+    <id>urn:uuid:1225c695-cfb8-4ebb-aaaa-80da344efa6a</id>
+    <updated>2026-12-16T02:30:00Z</updated>
+    <summary>Nhiều hãng giảm giá xe điện để xả hàng tồn.</summary>
+  </entry>
+</feed>

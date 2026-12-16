@@ -68,7 +68,7 @@
     - Entity số ngoài phạm vi Unicode hoặc là surrogate thì giữ nguyên.
     - Chưa export khỏi `@htr/sources` (T3.5 export phần RSS).
   - Commit: `feat(sources): add rss plain text helper (spec 002)`
-- [ ] **T3.2** Thêm `fast-xml-parser@^5.12.1` vào `@htr/sources`.
+- [x] **T3.2** Thêm `fast-xml-parser@^5.12.1` vào `@htr/sources`.
   - Ghi fixture thật vào `tests/fixtures/rss/`, cắt còn vài tin, tránh tin nhắm vào cá nhân:
     - `vnexpress-category.xml`;
     - `google-news-search.xml`.
@@ -84,6 +84,14 @@
     - HTML và Atom ném `RssFormatError('not_rss')`;
     - XML hỏng ném `invalid_xml`;
     - tài liệu có `<!DOCTYPE` và entity tự khai báo ném `doctype`, không mở rộng entity.
+  - Ghi chú:
+    - Fixture thật ghi ngày 2026-12-16, mỗi file giữ 3 tin:
+      - `vnexpress-category.xml`: feed `oto-xe-may.rss`;
+      - `google-news-search.xml`: tìm `"xe điện"`. Tin thứ ba trùng bài với tin thứ hai của fixture VnExpress, dùng được cho ca "cùng bài, hai URL" (spec 004).
+    - Trang HTML (`<!DOCTYPE html`) báo `not_rss` thay vì `doctype`, để log nói đúng chuyện "nhận về trang web chứ không phải feed". DOCTYPE khác vẫn báo `doctype`.
+    - `<channel>` rỗng trả 0 tin, không báo lỗi.
+    - `tests/rss-fakes.ts` được tạo sớm, chỉ có `rssFixture`. T3.5 thêm `fetch` giả.
+    - `fast-xml-parser` 5.12.1 và 7 gói con đã qua kiểm tra supply-chain của pnpm.
   - Commit: `feat(sources): parse rss feeds (spec 002, BR-106)`
 - [ ] **T3.3** `src/rss/map-item.ts` và `src/rss/google-news.ts`: chuyển `<item>` thô thành `Item` và `raw` theo bảng R2 và §3.4; bỏ hậu tố tên báo; dựng URL tìm kiếm Google News.
   - Test:
