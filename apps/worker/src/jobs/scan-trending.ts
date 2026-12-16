@@ -4,7 +4,14 @@ import type { VideosResult, YoutubeClient } from '@htr/sources';
 
 import type { LogStep } from '../logger';
 
-import { collectRss, rssTargets, type RssFetcher } from './collect-rss';
+import {
+  collectGoogleNews,
+  collectRss,
+  emptyRssCounts,
+  googleNewsTargets,
+  rssTargets,
+  type RssFetcher,
+} from './collect-rss';
 import { ScanCollector } from './collector';
 import { loadScanConfig, type ScanConfig } from './scan-config';
 import { withScan, type ScanDeps, type ScanJobResult, type ScanRun } from './scan-run';
@@ -118,7 +125,7 @@ async function fetchCategoryCharts(ctx: TrendingContext): Promise<void> {
 
 /**
  * Spec 001 R5 and spec 002 R6 (BR-104): the general and per-category trending charts, then the RSS
- * feeds, then keyword matching over everything collected.
+ * feeds and the Google News searches, then keyword matching over everything collected.
  */
 export async function runScanTrending(deps: ScanTrendingDeps): Promise<ScanJobResult> {
   const config = await loadScanConfig(deps.repos.nicheConfig);
@@ -129,7 +136,12 @@ export async function runScanTrending(deps: ScanTrendingDeps): Promise<ScanJobRe
     const feeds = rssTargets(config.niches, deps.logger);
     const health = await SourceHealthTracker.load(
       deps.repos.sourceHealth,
-      [SOURCE_KEYS.mostPopular, ...categoryKeys, ...feeds.map((feed) => feed.sourceKey)],
+      [
+        SOURCE_KEYS.mostPopular,
+        ...categoryKeys,
+        ...feeds.map((feed) => feed.sourceKey),
+        SOURCE_KEYS.googleNews,
+      ],
       deps.logger,
       deps.now,
     );
@@ -137,7 +149,9 @@ export async function runScanTrending(deps: ScanTrendingDeps): Promise<ScanJobRe
 
     await fetchGeneralChart(ctx);
     await fetchCategoryCharts(ctx);
-    const rssCounts = await collectRss(ctx, feeds);
+    const rssCounts = emptyRssCounts();
+    await collectRss(ctx, feeds, rssCounts);
+    await collectGoogleNews(ctx, googleNewsTargets(config.niches), rssCounts);
     await health.save();
     const keywordCandidates = run.matchKeywords(collector, config.niches);
     const persisted = await run.persist(collector);

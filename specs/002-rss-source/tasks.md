@@ -203,12 +203,18 @@
     - `scanHarness` nhận thêm tham số RSS client (mặc định là client giả, coi mọi request là ngoài dự kiến). `dry-run.test.ts` thêm RSS client giả cho feed của ngách tech, và `itemsBySource` có thêm khóa `rss:<url>`.
     - Test nằm trong file mới `collect-rss.test.ts` vì `scan-trending.test.ts` đã dài 310 dòng.
   - Commit: `feat(worker): collect rss feeds in scan-trending (spec 002, BR-105, BR-202)`
-- [ ] **T5.4** `jobs/collect-rss.ts`, phần Google News: `googleNewsTargets`, `collectGoogleNews` (R4, §3.6).
+- [x] **T5.4** `jobs/collect-rss.ts`, phần Google News: `googleNewsTargets`, `collectGoogleNews` (R4, §3.6).
   - Test:
     - cờ tắt: không có lời gọi tới `news.google.com`, có dòng log `skipped` lý do `disabled`, `rss:google-news` không đổi;
     - cờ bật: từ khóa trùng giữa hai ngách chỉ gọi một lần, tin gắn `search` kèm `matched_term` cho cả hai ngách;
     - `BR-203`: từ khóa loại trừ chặn ứng viên `search`;
     - một từ khóa lỗi thì `rss:google-news` tính lỗi một lần cho cả lượt.
+  - Ghi chú:
+    - Từ khóa gộp theo `normalizeText`. Lời gọi dùng cách viết của ngách khai báo đầu tiên, còn `matched_term` của từng ngách giữ đúng cách viết trong cấu hình của ngách đó (R4).
+    - Tin Google News cũng bị bỏ khi quá `maxItemAgeHours` và được cộng chung vào `rssItems`, `rssInvalid`, `rssStale` với feed chuyên mục. Vì vậy `collectRss` và `collectGoogleNews` giờ ghi vào cùng một bộ đếm (`emptyRssCounts`).
+    - Cờ bật nhưng không ngách nào có từ khóa thì không có lời gọi, không có dòng log và `rss:google-news` không đổi (spec không nói tới trường hợp này).
+    - Khóa `rss:google-news` luôn được nạp cùng các khóa khác khi tạo `SourceHealthTracker`, kể cả khi cờ tắt. Việc này chỉ thêm một khóa vào lời đọc, không ghi gì.
+    - Test nằm trong file mới `collect-google-news.test.ts`.
   - Commit: `feat(worker): add google news search behind a flag (spec 002)`
 - [ ] **T5.5** Dry-run (R8, §3.7): ~~`activeNichesFromConfig` thêm `rssFeeds`~~ (đã làm ở T4.1); tóm tắt thêm `rss` (`items`, `invalid`, `stale`) và `latestRssItems` (5 tin mới nhất); `topVideos` chỉ lấy video YouTube.
   - Test: tóm tắt có đủ phần RSS, đúng thứ tự mới nhất, ngách ứng viên đúng; dry-run không có Google News (P4).
