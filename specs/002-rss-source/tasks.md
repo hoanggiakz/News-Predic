@@ -308,5 +308,61 @@
       - Xóa 1 dòng `niche_rss_feeds` và 1 dòng `source_health`. DB còn đúng 5 feed.
       - `pnpm db:seed` báo 0 thay đổi.
       - Dòng `scans` của lượt thử (`partial`) được giữ lại vì là lịch sử thật của lượt quét.
-- [ ] **T7.4** Bảng nghiệm thu theo spec mục 6 và ghi chú bàn giao: số tin mỗi feed mỗi lượt, tỷ lệ tin quá cũ, thời gian phần RSS. Chạy lại `pnpm lint`, `pnpm typecheck`, `pnpm test`.
+- [x] **T7.4** Bảng nghiệm thu theo spec mục 6 và ghi chú bàn giao: số tin mỗi feed mỗi lượt, tỷ lệ tin quá cũ, thời gian phần RSS. Chạy lại `pnpm lint`, `pnpm typecheck`, `pnpm test`.
   - Commit: `docs: record spec 002 acceptance (spec 002)`
+  - Xem mục **Nghiệm thu spec 002** ngay dưới đây và ghi chú bàn giao 2026-12-16.
+
+## Nghiệm thu spec 002 (spec mục 6) — 2026-12-16
+
+Project Supabase `Hot-topic` (production), feed VnExpress thật, YouTube Data API key thật, `config/seed/niches.yaml` sau khi bỏ `tin-xem-nhieu.rss` (5 feed). Agent không tự sửa spec đã duyệt nên các ô ở spec mục 6 để người dùng đánh dấu.
+
+| Tiêu chí (spec mục 6) | Kết quả | Bằng chứng |
+| --- | --- | --- |
+| `pnpm lint`, `pnpm typecheck`, `pnpm test` pass; mọi test ở mục 4 tồn tại và pass | Đạt | 47 file, 364 test (2026-12-16). Đủ 19 dòng của bảng mục 4: `core` (`url`, `freshness`), `config` (`rss-settings`), `sources` (`map-item`, `text`, `parse`, `http`, `client`, `google-news`), `worker` (`collect-rss`, `collect-google-news`, `scan-run`, `dry-run`) |
+| `--dry-run` với feed thật in tin RSS của cả 6 feed, ngách ứng viên hợp lý | Đạt với 5 feed | T7.1: 5 feed có tin, ngách hợp lý. Feed thứ 6 `tin-xem-nhieu.rss` chỉ còn tin 2021–2022 nên người dùng quyết định bỏ khỏi `niches.yaml` |
+| `scan-trending` thật: `items` RSS, ứng viên `rss_feed`, không có `item_metrics` hay `quota_usage` RSS, scan `succeeded` | Đạt | T7.2: 150 tin, 155 ứng viên `rss_feed`, 0 snapshot, 0 dòng quota |
+| Chạy lần hai không tạo trùng `items` (BR-202) | Đạt | T7.2: lần 2 `newItems = 0`, `newCandidates = 0` |
+| Feed 404 tạm: các nguồn khác vẫn chạy, scan `partial`, `consecutive_failures` tăng, gỡ feed sau đó | Đạt | T7.3, feed `example.com` trả 404. Đã gỡ, `db:seed` 0 thay đổi |
+| Cờ Google News tắt: dòng `skipped` `disabled`, không gọi `news.google.com` | Đạt | T7.1, T7.2, T7.3 đều có dòng này. Không có lời gọi Google News nào trong log. Test `collect-google-news.test.ts` kiểm tra không có request |
+| Một lượt `scan-trending` dưới 2 phút | Đạt | 11,1–11,8 giây (13–14 giây tính cả khởi động `tsx`) |
+| Ghi chú bàn giao có số tin mỗi feed, tỷ lệ tin quá cũ, thời gian phần RSS | Đạt | Bảng dưới đây |
+
+**Số liệu thực tế** (T7.2, hai lượt cách nhau khoảng 1 phút cho số giống nhau; thời gian là của lượt 1):
+
+| Feed | Ngách | Tin nhận | Giữ lại | Quá cũ (> 72h) | Không hợp lệ | Thời gian |
+| --- | --- | --- | --- | --- | --- | --- |
+| `oto-xe-may.rss` | auto | 60 | 38 | 22 | 0 | 0,55 s |
+| `giai-tri.rss` | entertainment | 60 | 36 | 24 | 0 | 0,73 s |
+| `bat-dong-san.rss` | real-estate | 60 | 26 | 34 | 0 | 1,01 s |
+| `khoa-hoc-cong-nghe.rss` | tech | 60 | 30 | 30 | 0 | 0,95 s |
+| `tin-noi-bat.rss` | trending | 26 | 26 | 0 | 0 | 0,91 s |
+| **Tổng** | | 266 | 156 | **110 (41%)** | 0 | **4,2 s** |
+
+- **Tin trùng giữa các feed:** 156 tin giữ lại gộp thành 150 `items`, vì 6 bài vừa nằm trong `tin-noi-bat` vừa nằm trong một feed chuyên mục.
+- **Thời gian phần RSS:** khoảng 4,2 giây. Cả 5 feed cùng host `vnexpress.net`, nên gần như toàn bộ thời gian là khoảng chờ 1 giây giữa hai lời gọi (BR-505).
+- **YouTube** trong cùng lượt: 6 đơn vị quota, 298 video, như spec 001.
+- **Feed bị bỏ (T7.1):** `tin-xem-nhieu.rss` trả 60 tin, cả 60 đều quá 72 giờ. Tính cả feed này thì tỷ lệ tin quá cũ là 52%.
+
+## Ghi chú bàn giao — 2026-12-16 — Claude Code
+
+- **Đã xong:** toàn bộ task của spec 002 (T0.1–T7.4). Bảng nghiệm thu ở mục "Nghiệm thu spec 002".
+- **Đang dở:** không có.
+- **Trạng thái dữ liệu thật sau nghiệm thu:**
+  - `niche_rss_feeds` có 5 feed, khớp `niches.yaml` (`db:seed` 0 thay đổi).
+  - `items` có 150 tin `source_type = rss`.
+  - 3 `scans` của spec 002: 2 `succeeded` (T7.2), 1 `partial` (T7.3, feed 404 tạm).
+  - `source_health` có 5 dòng `rss:<url>`, đều `consecutive_failures = 0`. Dòng của feed tạm đã xóa.
+  - `app_settings` không có khóa `rss`, nên Google News đang tắt.
+- **Vấn đề phát hiện ngoài phạm vi:**
+  - `.env.local` hiện không có ba biến quản trị cho Supabase CLI (`SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`). `pnpm db:migrate` và `pnpm db:types` sẽ dừng ở bước báo thiếu biến. T7.2 và T7.3 dùng REST API bằng secret key của app thay cho `db query --remote`, theo lựa chọn của người dùng.
+  - Vòng thử lại của `packages/sources/src/rss/http.ts` gần giống `youtube/http.ts` (P2). Có thể gom lại khi có nguồn thứ ba.
+  - Link Google News là `news.google.com/rss/articles/...`, không giải mã được nếu không cào (BR-101). Cùng một bài từ Google News và từ feed báo vì vậy là hai `items` khác nhau. Việc gộp theo nội dung để cho spec 004.
+  - Feed `khoa-hoc-cong-nghe` của ngách `tech` có cả tin khoa học thuần (ví dụ tin về rùa quý hiếm ở T7.1). Phần lọc này để cho AI (spec 004, 005).
+  - `YoutubeSettingsError` vẫn báo lỗi riêng. Chỉ `RssSettingsError` được bọc thành `ScanConfigError` (T5.2).
+  - `apps/worker/src/jobs/scan-trending.test.ts` đã dài 310 dòng từ trước spec 002.
+  - Việc còn lại từ spec 001: độ hợp của ngách `beauty`; lệch lịch BR-104/BR-103; `SEARCH_LIST_COST_UNITS` trùng hằng trong `core`; `.gitleaksignore` chưa vào `main`; thu hồi bot token Telegram.
+- **Câu hỏi và việc cho người dùng:**
+  - Đánh dấu các ô ở spec 002 mục 6 nếu đồng ý với bảng nghiệm thu. Lưu ý dòng "cả 6 feed" giờ là 5 feed theo quyết định bỏ `tin-xem-nhieu.rss`. Nếu muốn spec ghi đúng con số, người dùng sửa spec.
+  - Mở PR `feat/002-rss-source` → `main` (máy chưa có `gh`).
+  - Nếu muốn bật Google News: đọc điều khoản trong README, rồi ghi `app_settings.rss` theo hướng dẫn ở đó.
+  - Thêm lại ba biến quản trị vào `.env.local` khi cần chạy migration hoặc sinh lại kiểu từ máy local.
