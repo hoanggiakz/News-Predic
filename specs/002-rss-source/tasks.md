@@ -245,12 +245,30 @@
 
 ## Nghiệm thu với dịch vụ thật (spec mục 6)
 
-- [ ] **T7.1** **[cần key]** `pnpm --filter worker job:scan-trending --dry-run`.
+- [x] **T7.1** **[cần key]** `pnpm --filter worker job:scan-trending --dry-run`.
   - Kiểm tra:
     - cả 6 feed trong `niches.yaml` trả tin;
     - ngách ứng viên hợp lý;
     - có dòng `fetch_google_news` `skipped` `disabled`.
   - Ghi lại: số tin mỗi feed, số tin quá cũ, số tin không hợp lệ, thời gian phần RSS.
+  - Kết quả (2026-12-16, dry-run thật, exit 0, cả lượt 6,6 giây, `status = succeeded`, `failedCalls = 0`):
+
+    | Feed | Ngách | Tin nhận | Giữ lại | Quá cũ (> 72h) | Không hợp lệ | Thời gian |
+    |---|---|---|---|---|---|---|
+    | `tin-noi-bat.rss` | trending | 26 | 26 | 0 | 0 | 0,49 s |
+    | `tin-xem-nhieu.rss` | trending | 60 | **0** | **60** | 0 | 0,83 s |
+    | `oto-xe-may.rss` | auto | 60 | 39 | 21 | 0 | 0,96 s |
+    | `bat-dong-san.rss` | real-estate | 60 | 26 | 34 | 0 | 1,03 s |
+    | `khoa-hoc-cong-nghe.rss` | tech | 60 | 30 | 30 | 0 | 0,99 s |
+    | `giai-tri.rss` | entertainment | 60 | 36 | 24 | 0 | 1,05 s |
+    | **Tổng** | | 326 | 157 | 169 (52%) | 0 | 5,35 s |
+
+    - Phần RSS mất khoảng 5,35 giây. Cả 6 feed cùng host `vnexpress.net`, nên mỗi lời gọi chờ đủ `minRequestIntervalMs = 1000` (BR-505).
+    - Có dòng `fetch_google_news` `skipped` `disabled`.
+    - Ngách ứng viên hợp lý. 5 tin mới nhất đều nằm đúng ngách của feed: giải trí, xe điện (auto), bất động sản, khoa học (tech), giải trí. Có 6 ứng viên theo từ khóa và 1 ứng viên bị chặn bởi từ khóa loại trừ.
+    - **Chưa đạt "cả 6 feed trả tin":** `tin-xem-nhieu.rss` trả HTTP 200 với 60 tin, nhưng ngày đăng nằm trong khoảng 30/10/2021–03/11/2021 và một tin 26/12/2022. Chỉ `pubDate` của channel là ngày hiện tại. Feed này không còn được VnExpress cập nhật nên không bao giờ cho tin mới. Đây là vấn đề của `niches.yaml`, không phải của code. Đã đưa vào câu hỏi cho người dùng.
+    - Không tính `tin-xem-nhieu`, tỷ lệ tin quá cũ là 109/266 (41%).
+    - YouTube tốn 6 đơn vị (1 chart chung 2 trang, 4 category).
 - [ ] **T7.2** **[cần key]** Chạy thật `job:scan-trending` hai lần. Kiểm tra bằng `db query --remote --read-only`:
   - `items` có `source_type = rss`, ứng viên `rss_feed`;
   - không có `item_metrics` cho tin RSS;
