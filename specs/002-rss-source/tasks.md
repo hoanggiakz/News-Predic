@@ -115,7 +115,7 @@
     - Hậu tố tên báo chỉ bị bỏ khi khớp đúng nội dung `<source>`. Bỏ xong mà rỗng thì giữ tiêu đề gốc.
     - `authorId` bỏ tiền tố `www.`.
   - Commit: `feat(sources): map rss items (spec 002, BR-106, BR-206, BR-505)`
-- [ ] **T3.4** `src/rss/http.ts`: một lời gọi có thử lại, timeout, giới hạn kích thước, kiểm tra UTF-8, giới hạn tốc độ theo host, `User-Agent` (§3.4). `fetch`, `sleep`, `clock` truyền vào.
+- [x] **T3.4** `src/rss/http.ts`: một lời gọi có thử lại, timeout, giới hạn kích thước, kiểm tra UTF-8, giới hạn tốc độ theo host, `User-Agent` (§3.4). `fetch`, `sleep`, `clock` truyền vào.
   - Test:
     - thử lại khi 503 rồi thành công;
     - thử lại khi hết giờ;
@@ -125,6 +125,13 @@
     - byte không phải UTF-8 và `encoding="windows-1252"` ném `not_utf8`;
     - `BR-505`: hai lời gọi liền nhau tới cùng host chờ đủ `minRequestIntervalMs`, khác host thì không chờ;
     - `User-Agent` không chứa `@` hay tên người.
+  - Ghi chú:
+    - `createRssHttp({ fetch?, sleep?, clock? })` trả về `get(url, limits)`. `limits` gồm `requestTimeoutMs`, `minRequestIntervalMs`, `maxResponseBytes`.
+    - Thân phản hồi được đọc theo luồng và dừng ngay khi vượt giới hạn.
+    - `charset` trong `Content-Type` khác UTF-8 cũng báo `not_utf8`. BOM UTF-8 được bỏ.
+    - Lỗi định dạng (`RssFormatError`) không được thử lại.
+    - `RSS_USER_AGENT = 'HotTopicRadar/0.0.0'` là hằng. Có test so với `version` trong `packages/sources/package.json` để hai giá trị luôn khớp, thay vì import JSON lúc chạy.
+    - Dùng lại kiểu `Sleep` của `youtube/http.ts`, để tránh trùng tên khi `index.ts` export cả hai.
   - Commit: `feat(sources): add rss http layer (spec 002, BR-505)`
 - [ ] **T3.5** `src/rss/client.ts`: `createRssClient({ fetch?, sleep?, clock? })` với `fetchFeed({ url, kind, feedName, settings })` trả `{ items, invalid, rawBySourceId }`. Export phần RSS từ `@htr/sources`. Thêm `tests/rss-fakes.ts`.
   - Test:
