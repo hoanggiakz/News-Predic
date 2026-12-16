@@ -203,8 +203,37 @@
     - DB: scan `d5e85eb1-…` có `status = failed`, `stats.failedCalls = 5`, `error_summary` là thông báo lỗi của Google. 5 khóa nguồn của `scan-trending` có `consecutive_failures` từ 0 lên 1, `last_error` là thông báo lỗi; `youtube:search` không đổi. Không có `items` mới (vẫn 562).
     - **Không lộ key:** log không chứa chuỗi key giả, không có `AIza` (tiền tố key Google) hay `key=`; `scans.error_summary` và `source_health.last_error` cũng không chứa các chuỗi này (kiểm bằng truy vấn chỉ đọc).
     - Ghi chú: client vẫn ghi 5 dòng `quota_usage` × 1 đơn vị cho các lời gọi 400 (plan Q8: 4xx tính phí), dù Google nhiều khả năng không tính vào project với key không hợp lệ; lệch nhỏ theo hướng an toàn. `consecutive_failures = 1` của 5 khóa trên sẽ về 0 ở lần `scan-trending` thành công tiếp theo.
-- [ ] **T7.5** Ghi bảng nghiệm thu và ghi chú bàn giao: quota thực tế mỗi job, số video trung bình mỗi lượt, category không hỗ trợ trending, thời gian một lượt.
+- [x] **T7.5** Ghi bảng nghiệm thu và ghi chú bàn giao: quota thực tế mỗi job, số video trung bình mỗi lượt, category không hỗ trợ trending, thời gian một lượt.
+  - Xem mục **Nghiệm thu spec 001** ngay dưới đây và ghi chú bàn giao 2026-12-16.
   - Commit: `docs: record spec 001 acceptance (spec 001)`
+
+## Nghiệm thu spec 001 (spec mục 6) — 2026-12-16
+
+Project Supabase `Hot-topic` (production), YouTube Data API key thật, `config/seed/niches.yaml` hiện tại (6 ngách, 10 từ khóa `high`). Agent không tự sửa spec đã duyệt nên các ô ở spec mục 6 để người dùng đánh dấu.
+
+| Tiêu chí (spec mục 6) | Kết quả | Bằng chứng |
+| --- | --- | --- |
+| `pnpm lint`, `pnpm typecheck`, `pnpm test` pass; mọi test ở mục 4 tồn tại và pass | Đạt | 34 file, 257 test (2026-12-16). Đủ các test của bảng mục 4: `core` (`keyword-match`, `iso-duration`, `quota`), `sources` (`map-item`, `client`, `http`: BR-106, thử lại, `quotaExceeded`, BR-503), `worker` (`scan-niche`, `scan-trending`: quota, `keyword_limit`, `QuotaExceededError`, BR-202, ba trạng thái), `db` (`plan-niche-seed`, `run-seed`: BR-601, BR-603) |
+| Migration chạy trên project trống, RLS bật cho mọi bảng | Đạt | T4.1, T7.1: 10/10 bảng bật RLS, 0 policy; `db advisors` không cảnh báo |
+| `pnpm db:seed` hai lần, lần hai báo 0 thay đổi | Đạt | T4.7, T7.1 |
+| `--dry-run` với key thật in video thịnh hành VN có ngách ứng viên hợp lý | Đạt, có lưu ý | T7.2: `auto`, `tech` khớp tốt; `entertainment` chấp nhận được; `beauty` (category 26) lệch nhiều |
+| `scan-trending` thật ghi đủ 5 bảng, một `scans` `succeeded` | Đạt | T7.3 |
+| `scan-niche` thật: quota khớp số lời gọi; lần 3 mọi từ khóa `keyword_limit` | Đạt | T7.3: 45 dòng cho 45 lời gọi, 2.026 đơn vị khớp `scans.stats` |
+| Key sai: không crash, scan `failed`, `consecutive_failures` tăng, log không chứa key | Đạt | T7.4 |
+| Một lượt `scan-trending` dưới 2 phút | Đạt | 5,7 giây (8,5 giây tính cả khởi động `tsx`) |
+| Ghi chú bàn giao có quota mỗi job, số video trung bình, category không hỗ trợ | Đạt | Bảng số liệu dưới đây |
+
+**Số liệu thực tế** (một lượt chạy mỗi loại; quota là ước tính phía client, ghi trong `quota_usage`):
+
+| Job | Quota mỗi lượt | Video mỗi lượt | Thời gian một lượt |
+| --- | --- | --- | --- |
+| `scan-trending` | 6 đơn vị (2 trang chung + 4 category) | 298 video khác nhau (100 chung + 4 × 50 category, trùng 2); 305 ứng viên | 5,7 giây |
+| `scan-niche` lần 1, 2 trong ngày | 1.010 đơn vị (10 từ khóa × 101) | 247 video khác nhau (10 × 25, trùng 3); lần 2 có 17 video mới | 12–14 giây |
+| `scan-niche` từ lần 3 trong ngày | 0 (mọi từ khóa `keyword_limit`) | 0 | 1,8 giây |
+
+- **Ước tính một ngày theo lịch BR-104** (trending mỗi 2 giờ, niche mỗi 4 giờ): 12 × 6 + 2 × 1.010 = khoảng **2.092 đơn vị/ngày, khoảng 21%** quota 10.000. 4 trong 6 lượt `scan-niche` mỗi ngày sẽ không gọi YouTube vì BR-103 (2 lần/từ khóa/ngày).
+- **Category không hỗ trợ thịnh hành tại VN** (thử ngày 2026-12-15): `18, 21, 30–44` (400 `videoChartNotFound`, đều là category không gán được) và `19` Travel & Events, `27` Education (404 `notFound`, từ T7.2a cũng coi là không hỗ trợ). Có thịnh hành: `1, 2, 10, 15, 17, 20, 22, 23, 24, 25, 26, 28`.
+- Quota agent dùng ngoài `quota_usage` khi nghiệm thu: khoảng 146 đơn vị (dry-run, ghi fixture, thử category), xem T7.2 và T7.2a.
 
 ## Ghi chú bàn giao — 2026-12-14 — Claude Code
 - Đã xong: T0.1–T0.3, T1.1–T1.5, T2.1, T3.1–T3.3, T4.1, T4.2, T6.2, T6.3 (xem ghi chú dưới từng task). Gộp R8b, R9b của spec 000 và AGENTS.md mục 2.7 do người dùng gửi. Nhánh đã đẩy lên `origin`.
@@ -236,3 +265,16 @@
 - Câu hỏi cho người dùng:
   - (Đã trả lời: có, làm ở T7.2a) 404 `notFound` của lời gọi thịnh hành theo category là category không hỗ trợ.
   - Cần thêm ba repository secret `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `YOUTUBE_API_KEY` trên GitHub trước khi chạy `jobs.yml`, và environment `production` cùng ba secret quản trị cho `migrate.yml`.
+
+## Ghi chú bàn giao — 2026-12-16 — Claude Code
+
+- Đã xong: T7.2a (404 `notFound` của category là không hỗ trợ, theo quyết định của người dùng), T7.3, T7.4, T7.5. **Toàn bộ task của spec 001 đã xong**; bảng nghiệm thu ở mục "Nghiệm thu spec 001".
+- Đang dở: không có.
+- Trạng thái dữ liệu thật sau nghiệm thu: 5 `scans` (1 trending `succeeded`, 3 niche `succeeded`, 1 trending `failed` do key sai ở T7.4), 562 `items`. 5 khóa nguồn trending đang có `consecutive_failures = 1` từ T7.4, sẽ về 0 ở lượt `scan-trending` thành công kế tiếp.
+- Vấn đề phát hiện ngoài phạm vi:
+  - Ngách `beauty` lấy category `26` nhận nhiều video không liên quan; từ khóa chỉ khớp 5/298 video thịnh hành (T7.2). Cân nhắc chỉnh `niches.yaml` hoặc dựa vào AI lọc (spec 004).
+  - Với lịch BR-104 (niche mỗi 4 giờ) và giới hạn BR-103 (2 lần/từ khóa/ngày), 4/6 lượt `scan-niche` mỗi ngày không làm gì. Khi bật lịch, cân nhắc lịch niche 2 lần/ngày hoặc đổi BR.
+  - `SEARCH_LIST_COST_UNITS` trùng hằng trong `core`; `.gitleaksignore` chưa vào `main`; bot token Telegram cần thu hồi (xem ghi chú 2026-12-14).
+- Câu hỏi và việc cho người dùng:
+  - Đánh dấu các ô ở spec 001 mục 6 nếu đồng ý với bảng nghiệm thu, rồi mở PR `feat/001-youtube-source` → `main` (máy chưa có `gh`).
+  - Trên GitHub: ba repository secret cho `jobs.yml`; environment `production` (chỉ `main`, có người duyệt) với ba secret quản trị cho `migrate.yml`.
