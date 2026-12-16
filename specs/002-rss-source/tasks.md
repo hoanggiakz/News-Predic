@@ -292,10 +292,21 @@
     - Không có `item_metrics` nào của tin RSS. Tin RSS có `metrics_available = true`: 0. `quota_usage` với `source_type = rss`: 0.
     - `source_health` có 5 dòng `rss:<url>`, cùng `consecutive_failures = 0`.
     - **Cách kiểm tra:** `.env.local` không có ba biến quản trị cho Supabase CLI, nên không chạy được `db query --remote`. Thay vào đó dùng một script tạm trong scratchpad (không commit), gọi REST API của Supabase bằng `SUPABASE_URL` và `SUPABASE_SECRET_KEY` qua `node --env-file`. Script chỉ dùng `GET`/`HEAD` và chỉ in số đếm, không in giá trị bí mật.
-- [ ] **T7.3** **[cần key]** Thêm tạm một feed trả 404 vào `niche_rss_feeds` bằng `supabase db query --remote`, rồi chạy `job:scan-trending`. Kiểm tra:
+- [x] **T7.3** **[cần key]** Thêm tạm một feed trả 404 vào `niche_rss_feeds` bằng `supabase db query --remote`, rồi chạy `job:scan-trending`. Kiểm tra:
   - các feed khác và phần YouTube vẫn chạy;
   - scan `partial`;
   - `source_health` của feed đó có `consecutive_failures = 1`.
   - Sau đó gỡ feed tạm và dòng `source_health` của nó, rồi chạy lại `pnpm db:seed` để xác nhận cấu hình về đúng YAML (0 thay đổi).
+  - Kết quả (2026-12-16):
+    - **Cách làm (người dùng chọn):** ghi và xóa qua REST API của Supabase bằng `SUPABASE_SECRET_KEY`, vì `.env.local` không có biến quản trị cho Supabase CLI. Script tạm nằm trong scratchpad, không commit, và chỉ in id cùng số đếm.
+    - **Feed tạm:** `https://example.com/rss/khong-ton-tai.rss`, thêm vào ngách `trending`. Một URL không tồn tại của VnExpress không dùng được, vì VnExpress chuyển hướng về trang chủ (HTTP 200, HTML) hoặc trả 406, không trả 404. `example.com` là tên miền dành cho thử nghiệm (RFC 2606) và trả 404 thật.
+    - **Lượt quét:** `status = partial`, `failedCalls = 1`, `error_summary = "RssHttpError: RSS request failed with HTTP 404 (http_404)"`, cả lượt 8,5 giây.
+      - Dòng `fetch_rss` của feed tạm là `failed`, mất 51 ms. Lỗi 404 không được thử lại, đúng R3.
+      - 5 feed còn lại và phần YouTube vẫn `succeeded` (156 tin RSS, 298 snapshot YouTube).
+    - **`source_health`:** dòng `rss:https://example.com/rss/khong-ton-tai.rss` có `consecutive_failures = 1`, có `last_failure_at` và `last_error`. 5 feed khác vẫn ở `consecutive_failures = 0`.
+    - **Dọn dẹp:**
+      - Xóa 1 dòng `niche_rss_feeds` và 1 dòng `source_health`. DB còn đúng 5 feed.
+      - `pnpm db:seed` báo 0 thay đổi.
+      - Dòng `scans` của lượt thử (`partial`) được giữ lại vì là lịch sử thật của lượt quét.
 - [ ] **T7.4** Bảng nghiệm thu theo spec mục 6 và ghi chú bàn giao: số tin mỗi feed mỗi lượt, tỷ lệ tin quá cũ, thời gian phần RSS. Chạy lại `pnpm lint`, `pnpm typecheck`, `pnpm test`.
   - Commit: `docs: record spec 002 acceptance (spec 002)`
