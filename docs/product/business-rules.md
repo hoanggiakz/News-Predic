@@ -27,7 +27,7 @@ Hệ thống ghi lại số đơn vị quota đã dùng trong ngày (theo giờ 
 `search.list` (100 đơn vị/lần) chỉ dùng cho từ khóa có `priority = high`, tối đa **2 lần/ngày** cho mỗi từ khóa (cấu hình). Ưu tiên lấy dữ liệu từ danh sách thịnh hành (`chart=mostPopular`), rồi để AI phân loại ngách.
 
 **BR-104: Chu kỳ quét.**
-Chế độ `trending`: mỗi **2 giờ**. Chế độ `niche`: mỗi **4 giờ** (cấu hình).
+Chế độ `trending`: mỗi **2 giờ**. Chế độ `niche`: mỗi **12 giờ** (cấu hình), tức 2 lượt mỗi ngày quota, khớp giới hạn 2 lần/ngày/từ khóa của BR-103.
 
 **BR-105: Lỗi một nguồn không làm dừng cả hệ thống.**
 Nguồn lỗi thì ghi log và bỏ qua, các nguồn khác vẫn chạy. Một nguồn lỗi **3 lượt quét liên tiếp** thì gửi cảnh báo Telegram cho quản trị viên.
@@ -154,3 +154,4 @@ Mỗi creator đang hoạt động có ít nhất 1 đăng ký (một ngách ho�
 | Ngày | Mã | Thay đổi | Lý do |
 |---|---|---|---|
 | 2026-12-13 | Tất cả | Phiên bản đầu tiên | Khởi tạo dự án |
+| 2026-12-16 | BR-104 | Chế độ `niche` đổi từ mỗi 4 giờ sang mỗi 12 giờ | Với BR-103 (2 lần/ngày/từ khóa), 4 trong 6 lượt `scan-niche` mỗi ngày không gọi YouTube được (nghiệm thu spec 001) |

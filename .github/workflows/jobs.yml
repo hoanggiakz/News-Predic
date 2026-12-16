@@ -17,7 +17,7 @@ on:
   # minute 0, when GitHub's scheduler is busiest. Keep these strings in sync with `resolve`.
   # schedule:
   #   - cron: '17 */2 * * *' # scan-trending, every 2 hours (BR-104)
-  #   - cron: '37 */4 * * *' # scan-niche, every 4 hours (BR-104)
+  #   - cron: '37 */12 * * *' # scan-niche, 07:37 and 19:37 Asia/Ho_Chi_Minh (BR-104)
   #   - cron: '7 1 * * *' # send-digest, 08:07 Asia/Ho_Chi_Minh (BR-403)
   #   - cron: '7 13 * * *' # send-digest, 20:07 Asia/Ho_Chi_Minh (BR-403)
   #   - cron: '47 19 * * *' # cleanup, 02:47 Asia/Ho_Chi_Minh (BR-502)
@@ -41,7 +41,7 @@ jobs:
         run: |
           case "$SCHEDULE" in
             '17 */2 * * *') job=scan-trending ;;
-            '37 */4 * * *') job=scan-niche ;;
+            '37 */12 * * *') job=scan-niche ;;
             '7 1 * * *' | '7 13 * * *') job=send-digest ;;
             '47 19 * * *') job=cleanup ;;
             *) job="$INPUT_JOB" ;;
