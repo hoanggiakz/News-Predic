@@ -67,7 +67,40 @@ pnpm --filter worker job:scan-niche               # tìm theo từ khóa high c�
 pnpm --filter worker job:scan-trending --dry-run  # gọi YouTube thật, không ghi DB, in tóm tắt
 ```
 
-`--dry-run` chỉ dùng được với hai job quét. Chế độ này đọc ngách từ `config/seed/niches.yaml`, không ghi gì vào database (kể cả quota), nhưng **vẫn tiêu quota YouTube thật**. Mỗi bước in một dòng log JSON; cuối dry-run có dòng `dry_run_summary`: số video theo nguồn, theo ngách và 5 video đầu.
+`--dry-run` chỉ dùng được với hai job quét. Chế độ này đọc ngách từ `config/seed/niches.yaml`, không ghi gì vào database (kể cả quota), nhưng **vẫn tiêu quota YouTube thật** và gọi feed RSS thật. Mỗi bước in một dòng log JSON. Cuối dry-run có dòng `dry_run_summary` gồm:
+
+- `itemsBySource`, `itemsByNiche`: số tin theo nguồn và theo ngách ứng viên;
+- `topVideos`: 5 video YouTube đầu;
+- `rss`: số tin RSS giữ lại, không hợp lệ và quá cũ;
+- `latestRssItems`: 5 tin RSS mới nhất, kèm tên báo và ngách ứng viên.
+
+### Cài đặt RSS và Google News
+
+`scan-trending` đọc các feed RSS khai báo trong `niches.yaml` (bảng `niche_rss_feeds`). Không cần khóa hay biến môi trường. Có thể ghi đè giá trị mặc định bằng khóa `rss` trong bảng `app_settings`. Chỉ cần ghi các trường muốn đổi, giá trị sai làm job dừng với lỗi cấu hình. `pnpm db:seed` không đụng tới khóa này.
+
+| Trường                 | Mặc định  | Ý nghĩa                                                       |
+| ---------------------- | --------- | ------------------------------------------------------------- |
+| `googleNewsEnabled`    | `false`   | Bật tìm Google News theo từ khóa (xem bên dưới)               |
+| `googleNewsLanguage`   | `vi`      | Tham số `hl` của Google News                                  |
+| `googleNewsRegion`     | `VN`      | Tham số `gl` của Google News                                  |
+| `requestTimeoutMs`     | `10000`   | Thời gian chờ mỗi lời gọi                                     |
+| `minRequestIntervalMs` | `1000`    | Khoảng cách tối thiểu giữa hai lời gọi tới cùng host (BR-505) |
+| `maxResponseBytes`     | `5000000` | Phản hồi lớn hơn thì bỏ feed đó                               |
+| `maxItemAgeHours`      | `72`      | Tin cũ hơn thì không lưu (BR-201)                             |
+
+**Google News tắt mặc định** (quyết định Q-GN, [spec 002](specs/002-rss-source/spec.md) mục 8). Điều khoản của feed Google News ghi:
+
+> This XML feed is made available solely for the purpose of rendering Google News results within a personal feed reader for personal, non-commercial use. Any other use of the feed is expressly prohibited.
+
+Chỉ bật khi đã chấp nhận điều khoản này cho cách dùng của mình. Để bật, chạy câu SQL sau trên database (ví dụ trong SQL Editor của Supabase):
+
+```sql
+insert into app_settings (key, value)
+values ('rss', '{"googleNewsEnabled": true}')
+on conflict (key) do update set value = excluded.value, updated_at = now();
+```
+
+Câu lệnh trên thay toàn bộ giá trị của khóa `rss`. Nếu khóa đã có trường khác thì ghi đủ các trường cần giữ. Khi tắt, mỗi lượt quét có một dòng log `fetch_google_news` `skipped` `disabled`. `--dry-run` không đọc `app_settings` nên Google News luôn tắt ở chế độ này.
 
 Test E2E cần trình duyệt Chromium của Playwright, chỉ phải cài một lần:
 

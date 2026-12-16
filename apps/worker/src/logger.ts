@@ -7,6 +7,9 @@ export const LOG_STEPS = [
   'fetch_trending',
   'fetch_category',
   'search',
+  // Spec 002 R9: one line per category feed, and one per Google News keyword.
+  'fetch_rss',
+  'fetch_google_news',
   'match',
   'persist',
 ] as const;

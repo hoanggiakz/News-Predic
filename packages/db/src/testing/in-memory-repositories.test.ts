@@ -129,7 +129,28 @@ describe('InMemoryNicheConfigRepository', () => {
         youtubeCategoryIds: ['2'],
         includeKeywords: [{ term: 'xe điện', priority: 'high' }],
         excludeKeywords: ['quảng cáo'],
+        rssFeeds: [],
       },
+    ]);
+  });
+
+  it('loads only the feeds that are switched on (spec 002 R5)', async () => {
+    const { nicheConfig } = createInMemoryRepositories({
+      niches: [
+        {
+          ...niche('n1', 'cars', true),
+          rssFeeds: [
+            { name: 'Xe', url: 'https://vnexpress.net/rss/oto-xe-may.rss', enabled: true },
+            { name: 'Cũ', url: 'https://example.com/old.rss', enabled: false },
+          ],
+        },
+      ],
+    });
+
+    const [active] = await nicheConfig.loadActiveNiches();
+
+    expect(active?.rssFeeds).toEqual([
+      { name: 'Xe', url: 'https://vnexpress.net/rss/oto-xe-may.rss' },
     ]);
   });
 

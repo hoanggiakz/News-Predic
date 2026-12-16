@@ -72,7 +72,7 @@ Từ khóa loại trừ chung (`defaults.excludeKeywords` trong YAML) không lư
 | status | text not null | `running` \| `succeeded` \| `partial` \| `failed` |
 | started_at | timestamptz not null | |
 | finished_at | timestamptz null | |
-| stats | jsonb not null default '{}' | số tin lấy được, mới, lỗi… theo nguồn |
+| stats | jsonb not null default '{}' | số tin lấy được, mới, lỗi… theo nguồn. Spec 002 thêm `rssItems`, `rssInvalid`, `rssStale` (tin RSS giữ lại, không hợp lệ, quá cũ) |
 | error_summary | text null | không chứa bí mật |
 
 ### `items`
@@ -80,7 +80,7 @@ Từ khóa loại trừ chung (`defaults.excludeKeywords` trong YAML) không lư
 |---|---|---|
 | id | uuid PK | |
 | source_type | text not null | `youtube` \| `threads` \| `rss` |
-| source_id | text not null | unique (source_type, source_id) — BR-202 |
+| source_id | text not null | unique (source_type, source_id) — BR-202. Với RSS là URL bài đã chuẩn hóa: bỏ `#…`, `utm_*`, `fbclid`, `gclid`, `zarsrc` (spec 002 R1) |
 | url | text not null | |
 | title | text not null | |
 | description | text null | cắt tối đa 500 ký tự |
@@ -90,13 +90,14 @@ Từ khóa loại trừ chung (`defaults.excludeKeywords` trong YAML) không lư
 | youtube_category_id | text null | |
 | duration_seconds | integer null | |
 | thumbnail_url | text null | |
-| metrics_available | boolean not null | BR-206 |
+| metrics_available | boolean not null | BR-206. Tin RSS luôn `false` |
 | first_seen_scan_id | uuid FK → scans | |
 | last_seen_at | timestamptz not null | |
 | raw | jsonb null | dữ liệu gốc, xóa sau 30 ngày (BR-502) |
 
 ### `item_metrics`
 Snapshot số liệu mỗi lần quét, để tính tốc độ theo thời gian thực sự (không chỉ chia trung bình).
+Chỉ ghi cho tin có `metrics_available = true`, nên tin RSS không có snapshot (spec 002 R6).
 | Cột | Kiểu | Ghi chú |
 |---|---|---|
 | id | uuid PK | |
@@ -113,14 +114,14 @@ Ngách ứng viên trước khi AI xác nhận.
 |---|---|---|
 | item_id | uuid FK → items | PK (item_id, niche_id) |
 | niche_id | uuid FK → niches | |
-| reason | text not null | `trending_chart` \| `category` \| `keyword` \| `search` \| `rss_feed`. `trending_chart`: video trong danh sách thịnh hành chung (không lọc category), gắn vào ngách `trending`, `matched_term = null` (spec 001, Q3) |
+| reason | text not null | `trending_chart` \| `category` \| `keyword` \| `search` \| `rss_feed`. `trending_chart`: video trong danh sách thịnh hành chung (không lọc category), gắn vào ngách `trending`, `matched_term = null` (spec 001, Q3). `search`: tin tìm theo từ khóa, dùng cho cả YouTube search (spec 001) và Google News (spec 002), `matched_term` là từ khóa đúng như cấu hình của ngách. `rss_feed`: tin từ feed chuyên mục mà ngách khai báo, `matched_term = null` (spec 002) |
 | matched_term | text null | |
 
 ### `quota_usage`
 | Cột | Kiểu | Ghi chú |
 |---|---|---|
 | id | uuid PK | |
-| source_type | text not null | |
+| source_type | text not null | RSS không có quota nên không có dòng nào (spec 002) |
 | quota_date | date not null | ngày theo `America/Los_Angeles` với YouTube (BR-102) |
 | operation | text not null | `videos.list`, `search.list`… |
 | units | integer not null | |
@@ -130,7 +131,7 @@ Ngách ứng viên trước khi AI xác nhận.
 ### `source_health`
 | Cột | Kiểu | Ghi chú |
 |---|---|---|
-| source_key | text PK | ví dụ `youtube:mostPopular`, `rss:<url>` |
+| source_key | text PK | `youtube:mostPopular`, `youtube:mostPopular:<categoryId>`, `youtube:search`, `rss:<url feed đã chuẩn hóa>` (mỗi feed chuyên mục một dòng), `rss:google-news` (cả Google News là một nguồn) |
 | consecutive_failures | integer not null default 0 | BR-105 |
 | last_success_at | timestamptz null | |
 | last_failure_at | timestamptz null | |

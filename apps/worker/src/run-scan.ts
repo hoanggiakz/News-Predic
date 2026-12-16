@@ -5,7 +5,7 @@ import {
   type Repositories,
   type ScanJob,
 } from '@htr/db';
-import { createYoutubeClient } from '@htr/sources';
+import { createRssClient, createYoutubeClient } from '@htr/sources';
 
 import type { ScanEnv } from './env';
 import { activeNichesFromConfig, createDryRunRepositories, summarizeDryRun } from './jobs/dry-run';
@@ -39,11 +39,15 @@ function runJob(
   now: () => Date,
 ): Promise<ScanJobResult> {
   const deps = { youtube, repos, logger, now };
-  return job === 'scan-trending' ? runScanTrending(deps) : runScanNiche(deps);
+  // Spec 002 R6: only scan-trending reads RSS feeds.
+  return job === 'scan-trending'
+    ? runScanTrending({ ...deps, rss: createRssClient() })
+    : runScanNiche(deps);
 }
 
 /**
- * Wires a scan job to the real YouTube client and to Supabase, or to the seed file in a dry run.
+ * Wires a scan job to the real YouTube and RSS clients and to Supabase, or to the seed file in a
+ * dry run.
  * The API key and the secret key go to their clients only and are never logged (BR-503).
  */
 export async function runScan(options: RunScanOptions): Promise<ScanJobResult> {

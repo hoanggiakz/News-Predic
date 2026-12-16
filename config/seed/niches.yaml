@@ -39,8 +39,6 @@ niches:
     rss:
       - name: VnExpress - Tin nổi bật
         url: https://vnexpress.net/rss/tin-noi-bat.rss
-      - name: VnExpress - Tin xem nhiều
-        url: https://vnexpress.net/rss/tin-xem-nhieu.rss
 
   - slug: auto
     name: Xe

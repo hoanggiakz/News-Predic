@@ -1,6 +1,13 @@
 import type { NicheConfig } from '@htr/config';
 import type { SourceHealth } from '@htr/core';
-import type { ActiveNiche, Json, PersistBatchResult, Repositories } from '@htr/db';
+import {
+  itemKey,
+  type ActiveNiche,
+  type ItemToPersist,
+  type Json,
+  type PersistBatchResult,
+  type Repositories,
+} from '@htr/db';
 
 import type { ScanJobResult } from './scan-run';
 
@@ -10,6 +17,8 @@ import type { ScanJobResult } from './scan-run';
 const DRY_RUN_SCAN_ID = 'dry-run';
 // Spec 001 R9: the summary lists this many of the collected videos.
 export const DRY_RUN_TOP_VIDEOS = 5;
+// Spec 002 R8: and this many of the newest articles.
+export const DRY_RUN_LATEST_RSS_ITEMS = 5;
 
 /** Enabled niches of the seed file, shaped as the database returns them; the slug stands in for the id. */
 export function activeNichesFromConfig(config: NicheConfig): ActiveNiche[] {
@@ -21,13 +30,16 @@ export function activeNichesFromConfig(config: NicheConfig): ActiveNiche[] {
       youtubeCategoryIds: [...niche.youtube.categoryIds],
       includeKeywords: niche.keywords.map(({ term, priority }) => ({ term, priority })),
       excludeKeywords: [...niche.excludeKeywords],
+      // The seed file has no per-feed switch: every feed it lists is on (spec 002 R5).
+      rssFeeds: niche.rss.map(({ name, url }) => ({ name, url })),
     }));
 }
 
 /** Repositories that read the seed file and discard every write; quota starts at 0 each run. */
 export function createDryRunRepositories(config: NicheConfig): Repositories {
   const niches = activeNichesFromConfig(config);
-  // No youtube key: a dry run uses the default YouTube settings (plan §3.4).
+  // No youtube or rss key: a dry run uses the default settings (spec 001 plan §3.4), so Google News
+  // stays off (spec 002 P4).
   const appSettings: Record<string, Json> = {
     excludeKeywords: [...config.defaults.excludeKeywords],
   };
@@ -60,39 +72,82 @@ export type DryRunSummary = {
   status: ScanJobResult['status'];
   /** Estimated by the client; Google Cloud Console has the real figure (plan §3.6). */
   unitsUsed: number;
-  videosBySource: Record<string, number>;
-  videosByNiche: Record<string, number>;
+  itemsBySource: Record<string, number>;
+  itemsByNiche: Record<string, number>;
+  /** The first YouTube videos collected (spec 001 R9). */
   topVideos: { title: string; views: number | null; niches: string[] }[];
+  /** Spec 002 R8: articles kept, invalid and dropped as too old, over every feed and search. */
+  rss: { items: number; invalid: number; stale: number };
+  /** Spec 002 R8: the newest articles, by publishedAt. */
+  latestRssItems: { title: string; authorName: string | null; niches: string[] }[];
 };
 
-/** Spec 001 R9: what a dry run found, by source and by candidate niche, and its first videos. */
-export function summarizeDryRun(
+/** Candidate niche slugs of each item, keyed by (sourceType, sourceId) as the collector is (BR-202). */
+function candidateNiches(
   result: ScanJobResult,
   niches: readonly ActiveNiche[],
-): DryRunSummary {
+): Map<string, string[]> {
   const slugOf = new Map(niches.map((niche) => [niche.id, niche.slug]));
   const nichesOf = new Map<string, string[]>();
   for (const candidate of result.candidates) {
     const slug = slugOf.get(candidate.nicheId) ?? candidate.nicheId;
-    const list = nichesOf.get(candidate.sourceId) ?? [];
+    const key = itemKey(candidate.sourceType, candidate.sourceId);
+    const list = nichesOf.get(key) ?? [];
     if (!list.includes(slug)) list.push(slug);
-    nichesOf.set(candidate.sourceId, list);
+    nichesOf.set(key, list);
+  }
+  return nichesOf;
+}
+
+const ofSource =
+  (sourceType: ItemToPersist['item']['sourceType']) =>
+  ({ item }: ItemToPersist): boolean =>
+    item.sourceType === sourceType;
+
+/**
+ * Spec 001 R9 and spec 002 R8: what a dry run found, by source and by candidate niche, its first
+ * videos and its newest articles.
+ */
+export function summarizeDryRun(
+  result: ScanJobResult,
+  niches: readonly ActiveNiche[],
+): DryRunSummary {
+  const nichesOf = candidateNiches(result, niches);
+  const nichesOfItem = ({ item }: ItemToPersist): string[] =>
+    nichesOf.get(itemKey(item.sourceType, item.sourceId)) ?? [];
+
+  const itemsByNiche: Record<string, number> = {};
+  for (const slugs of nichesOf.values()) {
+    for (const slug of slugs) itemsByNiche[slug] = (itemsByNiche[slug] ?? 0) + 1;
   }
 
-  const videosByNiche: Record<string, number> = {};
-  for (const slugs of nichesOf.values()) {
-    for (const slug of slugs) videosByNiche[slug] = (videosByNiche[slug] ?? 0) + 1;
-  }
+  const latestArticles = result.items
+    .filter(ofSource('rss'))
+    .sort((a, b) => b.item.publishedAt.getTime() - a.item.publishedAt.getTime())
+    .slice(0, DRY_RUN_LATEST_RSS_ITEMS);
 
   return {
     status: result.status,
     unitsUsed: result.unitsUsed,
-    videosBySource: result.videosBySource,
-    videosByNiche,
-    topVideos: result.items.slice(0, DRY_RUN_TOP_VIDEOS).map(({ item }) => ({
-      title: item.title,
-      views: item.metrics.views,
-      niches: nichesOf.get(item.sourceId) ?? [],
+    itemsBySource: result.itemsBySource,
+    itemsByNiche,
+    topVideos: result.items
+      .filter(ofSource('youtube'))
+      .slice(0, DRY_RUN_TOP_VIDEOS)
+      .map((entry) => ({
+        title: entry.item.title,
+        views: entry.item.metrics.views,
+        niches: nichesOfItem(entry),
+      })),
+    rss: {
+      items: result.counts.rssItems ?? 0,
+      invalid: result.counts.rssInvalid ?? 0,
+      stale: result.counts.rssStale ?? 0,
+    },
+    latestRssItems: latestArticles.map((entry) => ({
+      title: entry.item.title,
+      authorName: entry.item.authorName,
+      niches: nichesOfItem(entry),
     })),
   };
 }

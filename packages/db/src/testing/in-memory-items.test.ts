@@ -124,6 +124,39 @@ describe('InMemoryItemRepository.persistBatch', () => {
     ]);
   });
 
+  it('BR-206: writes no snapshot for an item without metrics, but stores the item and its candidate', async () => {
+    const { items, store, scan1 } = await setup();
+    const article = makeItem({
+      sourceType: 'rss',
+      sourceId: 'https://vnexpress.net/gia-xe-dien-giam-5100004.html',
+      url: 'https://vnexpress.net/gia-xe-dien-giam-5100004.html',
+      youtubeCategoryId: null,
+      durationSeconds: null,
+      metrics: { views: null, likes: null, comments: null },
+      metricsAvailable: false,
+    });
+
+    const result = await items.persistBatch(
+      scan1,
+      [entry(makeItem()), entry(article)],
+      [
+        candidate({
+          sourceType: 'rss',
+          sourceId: article.sourceId,
+          reason: 'rss_feed',
+        }),
+      ],
+      T1,
+    );
+
+    expect(result).toEqual({ items: 2, newItems: 2, snapshots: 1, newCandidates: 1 });
+    expect(store.items.size).toBe(2);
+    expect(store.itemMetrics.size).toBe(1);
+    const [snapshot] = store.itemMetrics.values();
+    expect(snapshot?.views).toBe(100);
+    expect([...store.candidates.values()].map((row) => row.reason)).toEqual(['rss_feed']);
+  });
+
   it('keeps an existing candidate as it was and adds new ones', async () => {
     const { items, store, scan1, scan2 } = await setup();
 

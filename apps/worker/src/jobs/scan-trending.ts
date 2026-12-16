@@ -4,13 +4,22 @@ import type { VideosResult, YoutubeClient } from '@htr/sources';
 
 import type { LogStep } from '../logger';
 
+import {
+  collectGoogleNews,
+  collectRss,
+  emptyRssCounts,
+  googleNewsTargets,
+  rssTargets,
+  type RssFetcher,
+} from './collect-rss';
 import { ScanCollector } from './collector';
 import { loadScanConfig, type ScanConfig } from './scan-config';
 import { withScan, type ScanDeps, type ScanJobResult, type ScanRun } from './scan-run';
 import { SOURCE_KEYS, SourceHealthTracker } from './source-health-tracker';
 
 export type TrendingYoutube = Pick<YoutubeClient, 'fetchMostPopular'>;
-export type ScanTrendingDeps = ScanDeps<TrendingYoutube>;
+/** Spec 002 R6: scan-trending also reads the niches' RSS feeds. */
+export type ScanTrendingDeps = ScanDeps<TrendingYoutube> & { rss: RssFetcher };
 
 type TrendingContext = {
   deps: ScanTrendingDeps;
@@ -64,7 +73,7 @@ async function fetchChart(ctx: TrendingContext, target: ChartTarget): Promise<Vi
   if (outcome.ok) {
     const { value } = outcome;
     health.record(target.sourceKey, { kind: 'success' });
-    collector.addVideos(value, target.sourceKey);
+    collector.addItems(value, target.sourceKey);
     run.logInvalid(target.sourceKey, value.invalid);
     const counts = { items: value.items.length, invalid: value.invalid.length };
     deps.logger.step({ ...base, status: 'succeeded', counts, unitsUsed: value.unitsUsed });
@@ -114,16 +123,25 @@ async function fetchCategoryCharts(ctx: TrendingContext): Promise<void> {
   }
 }
 
-/** Spec 001 R5 (BR-104): the general and per-category trending charts, then keyword matching. */
+/**
+ * Spec 001 R5 and spec 002 R6 (BR-104): the general and per-category trending charts, then the RSS
+ * feeds and the Google News searches, then keyword matching over everything collected.
+ */
 export async function runScanTrending(deps: ScanTrendingDeps): Promise<ScanJobResult> {
   const config = await loadScanConfig(deps.repos.nicheConfig);
   const categoryKeys = [...nichesByCategory(config.niches).keys()].map(SOURCE_KEYS.category);
 
   return withScan('scan-trending', deps, async (run) => {
     const collector = new ScanCollector(config.globalExclude);
+    const feeds = rssTargets(config.niches, deps.logger);
     const health = await SourceHealthTracker.load(
       deps.repos.sourceHealth,
-      [SOURCE_KEYS.mostPopular, ...categoryKeys],
+      [
+        SOURCE_KEYS.mostPopular,
+        ...categoryKeys,
+        ...feeds.map((feed) => feed.sourceKey),
+        SOURCE_KEYS.googleNews,
+      ],
       deps.logger,
       deps.now,
     );
@@ -131,6 +149,9 @@ export async function runScanTrending(deps: ScanTrendingDeps): Promise<ScanJobRe
 
     await fetchGeneralChart(ctx);
     await fetchCategoryCharts(ctx);
+    const rssCounts = emptyRssCounts();
+    await collectRss(ctx, feeds, rssCounts);
+    await collectGoogleNews(ctx, googleNewsTargets(config.niches), rssCounts);
     await health.save();
     const keywordCandidates = run.matchKeywords(collector, config.niches);
     const persisted = await run.persist(collector);
@@ -142,6 +163,7 @@ export async function runScanTrending(deps: ScanTrendingDeps): Promise<ScanJobRe
       excluded: collector.excluded,
       newItems: persisted.newItems,
       newCandidates: persisted.newCandidates,
+      ...rssCounts,
     });
   });
 }

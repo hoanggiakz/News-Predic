@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Xe - VnExpress RSS</title>
+    <link>https://vnexpress.net/rss/oto-xe-may.rss</link>
+    <item>
+      <title>Tin thiếu ngày đăng</title>
+      <description><![CDATA[Bài này không có pubDate.]]></description>
+      <link>https://vnexpress.net/tin-thieu-ngay-dang-5100001.html</link>
+      <guid>https://vnexpress.net/tin-thieu-ngay-dang-5100001.html</guid>
+    </item>
+    <item>
+      <title>Tin có ngày đăng sai</title>
+      <description><![CDATA[Bài này có pubDate không đọc được.]]></description>
+      <pubDate>hôm qua lúc 9 giờ</pubDate>
+      <link>https://vnexpress.net/tin-co-ngay-dang-sai-5100002.html</link>
+      <guid>https://vnexpress.net/tin-co-ngay-dang-sai-5100002.html</guid>
+    </item>
+    <item>
+      <title>Tin thiếu link</title>
+      <description><![CDATA[Bài này không có link.]]></description>
+      <pubDate>Wed, 16 Dec 2026 08:00:00 +0700</pubDate>
+      <guid isPermaLink="false">5100003</guid>
+    </item>
+    <item>
+      <title>Giá xe điện giảm mạnh cuối năm</title>
+      <description><![CDATA[Nhiều hãng giảm giá xe điện để xả hàng tồn.]]></description>
+      <pubDate>Wed, 16 Dec 2026 09:30:00 +0700</pubDate>
+      <link>https://vnexpress.net/gia-xe-dien-giam-manh-cuoi-nam-5100004.html</link>
+      <guid>https://vnexpress.net/gia-xe-dien-giam-manh-cuoi-nam-5100004.html</guid>
+    </item>
+  </channel>
+</rss>
