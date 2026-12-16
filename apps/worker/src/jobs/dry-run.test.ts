@@ -1,10 +1,21 @@
 import { nicheConfigSchema, type NicheConfig } from '@htr/config';
 import { describe, expect, it } from 'vitest';
 
-import { articles, fakeRss, fakeTrendingYoutube, video, videos } from '../../tests/scan-fakes';
+import type { MappedRssItems } from '@htr/sources';
+
+import {
+  article,
+  articles,
+  fakeRss,
+  fakeTrendingYoutube,
+  video,
+  videos,
+  type LogLine,
+} from '../../tests/scan-fakes';
 import { createJobLogger } from '../logger';
 
 import {
+  DRY_RUN_LATEST_RSS_ITEMS,
   DRY_RUN_TOP_VIDEOS,
   activeNichesFromConfig,
   createDryRunRepositories,
@@ -45,22 +56,28 @@ const CONFIG: NicheConfig = nicheConfigSchema.parse({
   ],
 });
 
-async function dryRunTrending(replies: Parameters<typeof fakeTrendingYoutube>[0]) {
-  const lines: string[] = [];
-  const now = () => new Date('2026-12-15T03:00:00Z');
+const SCAN_NOW = new Date('2026-12-15T03:00:00Z');
+const hoursBefore = (hours: number): Date => new Date(SCAN_NOW.getTime() - hours * 3_600_000);
+
+async function dryRunTrending(
+  replies: Parameters<typeof fakeTrendingYoutube>[0],
+  techFeed: MappedRssItems = articles([]),
+) {
+  const lines: LogLine[] = [];
+  const now = () => SCAN_NOW;
   const deps = {
     youtube: fakeTrendingYoutube(replies),
-    rss: fakeRss({ [TECH_FEED]: articles([]) }),
+    rss: fakeRss({ [TECH_FEED]: techFeed }),
     repos: createDryRunRepositories(CONFIG),
     logger: createJobLogger({
       job: 'scan-trending',
       dryRun: true,
-      write: (l) => lines.push(l),
+      write: (l) => lines.push(JSON.parse(l) as LogLine),
       now,
     }),
     now,
   };
-  return { result: await runScanTrending(deps), youtube: deps.youtube };
+  return { result: await runScanTrending(deps), youtube: deps.youtube, rss: deps.rss, lines };
 }
 
 describe('activeNichesFromConfig', () => {
@@ -123,8 +140,50 @@ describe('summarizeDryRun', () => {
           niches: ['trending'],
         })),
       ],
+      rss: { items: 0, invalid: 0, stale: 0 },
+      latestRssItems: [],
     });
     expect(summary.topVideos).toHaveLength(DRY_RUN_TOP_VIDEOS);
+  });
+
+  it('adds the rss counts and the newest articles with their candidate niches (spec 002 R8)', async () => {
+    const feed: MappedRssItems = {
+      items: [
+        article('https://vnexpress.net/a1', 'Bài 1', hoursBefore(6)),
+        article('https://vnexpress.net/a2', 'Xe điện giảm giá', hoursBefore(1)),
+        article('https://vnexpress.net/a3', 'Bài 3', hoursBefore(5)),
+        article('https://vnexpress.net/a4', 'Kết quả xổ số', hoursBefore(2)),
+        article('https://vnexpress.net/a5', 'Bài 5', hoursBefore(4)),
+        article('https://vnexpress.net/a6', 'Bài 6', hoursBefore(3)),
+        article('https://vnexpress.net/cu', 'Bài cũ', hoursBefore(80)),
+      ],
+      rawBySourceId: new Map(),
+      invalid: [{ sourceId: 'https://vnexpress.net/hong', reason: 'missing_pub_date' }],
+    };
+    const { result, rss, lines } = await dryRunTrending(
+      { general: videos([video('v1'), video('v2')]), '28': videos([]) },
+      feed,
+    );
+
+    const summary = summarizeDryRun(result, activeNichesFromConfig(CONFIG));
+
+    expect(summary.rss).toEqual({ items: 6, invalid: 1, stale: 1 });
+    // Articles never take a slot among the videos.
+    expect(summary.topVideos.map((entry) => entry.title)).toEqual(['Video v1', 'Video v2']);
+    expect(summary.latestRssItems).toEqual([
+      { title: 'Xe điện giảm giá', authorName: 'Báo thử', niches: ['tech'] },
+      // The global exclude term "xổ số" keeps it from every niche (BR-203).
+      { title: 'Kết quả xổ số', authorName: 'Báo thử', niches: [] },
+      { title: 'Bài 6', authorName: 'Báo thử', niches: ['tech'] },
+      { title: 'Bài 5', authorName: 'Báo thử', niches: ['tech'] },
+      { title: 'Bài 3', authorName: 'Báo thử', niches: ['tech'] },
+    ]);
+    expect(summary.latestRssItems).toHaveLength(DRY_RUN_LATEST_RSS_ITEMS);
+    // P4: the dry-run settings have no rss key, so Google News stays off.
+    expect(rss.calls.map((call) => call.kind)).toEqual(['feed']);
+    expect(lines.filter((line) => line.step === 'fetch_google_news')).toEqual([
+      expect.objectContaining({ status: 'skipped', reason: 'disabled' }),
+    ]);
   });
 });
 

@@ -216,8 +216,13 @@
     - Khóa `rss:google-news` luôn được nạp cùng các khóa khác khi tạo `SourceHealthTracker`, kể cả khi cờ tắt. Việc này chỉ thêm một khóa vào lời đọc, không ghi gì.
     - Test nằm trong file mới `collect-google-news.test.ts`.
   - Commit: `feat(worker): add google news search behind a flag (spec 002)`
-- [ ] **T5.5** Dry-run (R8, §3.7): ~~`activeNichesFromConfig` thêm `rssFeeds`~~ (đã làm ở T4.1); tóm tắt thêm `rss` (`items`, `invalid`, `stale`) và `latestRssItems` (5 tin mới nhất); `topVideos` chỉ lấy video YouTube.
+- [x] **T5.5** Dry-run (R8, §3.7): ~~`activeNichesFromConfig` thêm `rssFeeds`~~ (đã làm ở T4.1); tóm tắt thêm `rss` (`items`, `invalid`, `stale`) và `latestRssItems` (5 tin mới nhất); `topVideos` chỉ lấy video YouTube.
   - Test: tóm tắt có đủ phần RSS, đúng thứ tự mới nhất, ngách ứng viên đúng; dry-run không có Google News (P4).
+  - Ghi chú:
+    - `rss` lấy từ `counts` của lượt quét (`rssItems`, `rssInvalid`, `rssStale`), nên gồm cả feed chuyên mục lẫn Google News. Với `scan-niche`, ba số này là 0.
+    - Số tin trong `latestRssItems` là hằng `DRY_RUN_LATEST_RSS_ITEMS = 5`, đặt cạnh `DRY_RUN_TOP_VIDEOS`, vì đây là giới hạn hiển thị của bản tóm tắt chứ không phải cấu hình nghiệp vụ.
+    - Mỗi mục `latestRssItems` có `title`, `authorName` và `niches` đúng như §3.7, không thêm `publishedAt`.
+    - Tách `candidateNiches` khỏi `summarizeDryRun` để hàm không vượt 50 dòng.
   - Commit: `feat(worker): add rss to the dry-run summary (spec 002)`
 
 ## R11 — Tài liệu
