@@ -283,6 +283,21 @@ describe('runScanTrending', () => {
     expect(harness.repos.store.scans.size).toBe(0);
   });
 
+  it('rejects invalid rss settings before opening a scan (spec 002 R5)', async () => {
+    const youtube = fakeTrendingYoutube(okReplies());
+    const harness = scanHarness('scan-trending', youtube, {
+      niches: NICHES,
+      appSettings: { ...APP_SETTINGS, rss: { googleNewsEnabled: 'yes' } },
+    });
+
+    const scan = runScanTrending(harness.deps);
+
+    await expect(scan).rejects.toThrow(ScanConfigError);
+    await expect(scan).rejects.toThrow(/^Invalid app_settings\.rss: /);
+    expect(youtube.calls).toEqual([]);
+    expect(harness.repos.store.scans.size).toBe(0);
+  });
+
   it('closes the scan as failed when the write throws', async () => {
     const { repos, lines, run } = setup(okReplies());
     vi.spyOn(repos.items, 'persistBatch').mockRejectedValue(new Error('database unavailable'));

@@ -2,7 +2,9 @@ import type { Item } from '@htr/core';
 import type { Json } from '@htr/db';
 import { createInMemoryRepositories, type NicheRow } from '@htr/db/testing';
 import type {
+  FetchFeedInput,
   FetchMostPopularParams,
+  MappedRssItems,
   SearchResult,
   SearchVideosParams,
   VideosResult,
@@ -50,6 +52,45 @@ export function niche(slug: string, fields: Partial<NicheRow> = {}): NicheRow {
     includeKeywords: [],
     excludeKeywords: [],
     ...fields,
+  };
+}
+
+/** An article as the RSS client maps it (spec 002 R2): no metrics, no YouTube fields. */
+export function article(sourceId: string, title = `Bài ${sourceId}`, publishedAt?: Date): Item {
+  return {
+    sourceType: 'rss',
+    sourceId,
+    url: sourceId,
+    title,
+    description: null,
+    authorName: 'Báo thử',
+    authorId: 'bao-thu.vn',
+    publishedAt: publishedAt ?? new Date('2026-12-15T01:00:00Z'),
+    youtubeCategoryId: null,
+    durationSeconds: null,
+    thumbnailUrl: null,
+    metrics: { views: null, likes: null, comments: null },
+    metricsAvailable: false,
+  };
+}
+
+export function articles(items: Item[]): MappedRssItems {
+  return { items, rawBySourceId: new Map(), invalid: [] };
+}
+
+/** Replies by feed URL: the mapped articles, or the error the request throws. */
+export type FeedReplies = Record<string, MappedRssItems | Error>;
+
+export function fakeRss(replies: FeedReplies) {
+  const calls: FetchFeedInput[] = [];
+  return {
+    calls,
+    fetchFeed(input: FetchFeedInput): Promise<MappedRssItems> {
+      calls.push(input);
+      const reply = replies[input.url];
+      if (reply === undefined) return Promise.reject(new Error('unexpected feed request'));
+      return reply instanceof Error ? Promise.reject(reply) : Promise.resolve(reply);
+    },
   };
 }
 

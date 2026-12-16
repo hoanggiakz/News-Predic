@@ -168,7 +168,7 @@
     - Tóm tắt dry-run gộp ngách ứng viên theo cùng khóa.
     - Tạo mới `collector.test.ts` vì trước đây collector chỉ được test qua các job. Tên `topVideos` giữ nguyên, T5.5 giới hạn nó về video YouTube.
   - Commit: `refactor(worker): key collected items by source type (spec 002, BR-202)`
-- [ ] **T5.2** Chuẩn bị cho RSS:
+- [x] **T5.2** Chuẩn bị cho RSS:
   - `ScanRun.callRss` (§3.6);
   - `SOURCE_KEYS.rssFeed(url)` và `SOURCE_KEYS.googleNews`;
   - `LOG_STEPS` thêm `fetch_rss`, `fetch_google_news`;
@@ -178,6 +178,11 @@
     - `callRss` đếm `RssError` vào `failedCalls` và không ghi `quota_usage`;
     - lỗi khác bị ném tiếp;
     - `app_settings.rss` sai làm job lỗi cấu hình.
+  - Ghi chú:
+    - `callRss` trả `{ ok, value }` hoặc `{ ok: false, error }`, không có `kind` như `call` của YouTube vì RSS không có quota hay category không hỗ trợ.
+    - `ScanConfigError` giờ nhận nguyên thông điệp thay vì chỉ phần chi tiết của `excludeKeywords`. `RssSettingsError` được bọc thành `ScanConfigError` với `cause`, thông điệp giữ nguyên `Invalid app_settings.rss: ...`. `YoutubeSettingsError` không đổi vì ngoài phạm vi.
+    - `scan-fakes.ts` có `article`, `articles` và `fakeRss` (trả lời theo URL feed). Harness chưa nhận RSS client; T5.3 nối vào khi `ScanDeps` có trường này.
+    - Tạo mới `scan-run.test.ts` cho `callRss`.
   - Commit: `feat(worker): add rss call bookkeeping (spec 002, BR-105)`
 - [ ] **T5.3** `jobs/collect-rss.ts`, phần feed chuyên mục: `rssTargets`, `collectRss` (§3.6). Ghép vào `runScanTrending` sau bước category. `run-scan.ts` tạo RSS client.
   - Test:

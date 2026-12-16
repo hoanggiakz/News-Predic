@@ -14,6 +14,7 @@ import type {
 } from '@htr/db';
 import {
   QuotaExceededError,
+  RssError,
   UnsupportedCategoryError,
   YoutubeError,
   type InvalidItem,
@@ -46,6 +47,9 @@ export type ScanJobResult = {
 export type CallOutcome<T> =
   | { ok: true; value: T }
   | { ok: false; kind: 'quota' | 'unsupported' | 'failure'; error: YoutubeError };
+
+/** How one feed request ended (spec 002 R6 step 7): a feed that cannot be read is a failed call. */
+export type RssCallOutcome<T> = { ok: true; value: T } | { ok: false; error: RssError };
 
 const NO_PERSIST: PersistBatchResult = { items: 0, newItems: 0, snapshots: 0, newCandidates: 0 };
 
@@ -109,6 +113,22 @@ export class ScanRun {
     }
     await this.recordUnits(operation, value.unitsUsed, keyword);
     return { ok: true, value };
+  }
+
+  /**
+   * Runs one feed request. RSS has no quota, so nothing goes to quota_usage. A feed that cannot be
+   * read counts as a failed call of the scan (BR-105: the others carry on); any other error is a
+   * bug and propagates.
+   */
+  async callRss<T>(run: () => Promise<T>): Promise<RssCallOutcome<T>> {
+    try {
+      return { ok: true, value: await run() };
+    } catch (error) {
+      if (!(error instanceof RssError)) throw error;
+      this.failedCalls += 1;
+      this.errors.push(`${error.name}: ${error.message}`);
+      return { ok: false, error };
+    }
   }
 
   /** BR-106: invalid videos are dropped with their reason logged; the rest carry on. */

@@ -9,11 +9,14 @@ import type { SourceHealthRepository } from '@htr/db';
 
 import type { JobLogger } from '../logger';
 
-// Spec 001 R8: one health row per call target.
+// Spec 001 R8 and spec 002 R7: one health row per call target. Google News is one source as a
+// whole, like youtube:search; each category feed is its own, keyed by its normalized URL.
 export const SOURCE_KEYS = {
   mostPopular: 'youtube:mostPopular',
   search: 'youtube:search',
   category: (categoryId: string): string => `youtube:mostPopular:${categoryId}`,
+  rssFeed: (normalizedUrl: string): string => `rss:${normalizedUrl}`,
+  googleNews: 'rss:google-news',
 } as const;
 
 /** Tracks the health of each source a scan calls and saves it once the calls are done (BR-105). */
