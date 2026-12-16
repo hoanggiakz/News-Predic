@@ -93,7 +93,7 @@
     - `tests/rss-fakes.ts` được tạo sớm, chỉ có `rssFixture`. T3.5 thêm `fetch` giả.
     - `fast-xml-parser` 5.12.1 và 7 gói con đã qua kiểm tra supply-chain của pnpm.
   - Commit: `feat(sources): parse rss feeds (spec 002, BR-106)`
-- [ ] **T3.3** `src/rss/map-item.ts` và `src/rss/google-news.ts`: chuyển `<item>` thô thành `Item` và `raw` theo bảng R2 và §3.4; bỏ hậu tố tên báo; dựng URL tìm kiếm Google News.
+- [x] **T3.3** `src/rss/map-item.ts` và `src/rss/google-news.ts`: chuyển `<item>` thô thành `Item` và `raw` theo bảng R2 và §3.4; bỏ hậu tố tên báo; dựng URL tìm kiếm Google News.
   - Test:
     - fixture VnExpress ra đúng từng trường;
     - `BR-206`: `metricsAvailable = false`, metrics toàn `null`;
@@ -105,6 +105,15 @@
     - trùng `sourceId` trong một feed giữ tin đầu;
     - `BR-501`, `BR-505`: `raw` không chứa `description` gốc hay `content:encoded`;
     - URL Google News có từ khóa trong ngoặc kép, đã mã hóa, đúng `hl`, `gl`, `ceid`.
+  - Ghi chú:
+    - `mapRssItems(rawItems, context)` nhận `context` là `{ kind: 'feed', feedUrl, feedName }` hoặc `{ kind: 'google_news', feedUrl }`.
+    - Kết quả trả về cùng dạng với YouTube: `{ items, rawBySourceId, invalid }`.
+    - Lý do lỗi được xét theo thứ tự: `missing_title`, `missing_link`, `invalid_link`, `missing_pub_date`, `invalid_pub_date`. Phần tử không phải `<item>` hợp lệ báo `not_an_item`.
+    - `invalid` có `sourceId` khi link đọc được.
+    - Múi giờ hợp lệ của `pubDate` (P5): `GMT`, `UT`, `UTC`, `Z`, các múi giờ Mỹ (`EST`…`PDT`) và độ lệch dạng số.
+    - `google-news.ts` không phụ thuộc `@htr/config`, mà nhận `{ language, region }`, để `sources` vẫn chỉ phụ thuộc `core`.
+    - Hậu tố tên báo chỉ bị bỏ khi khớp đúng nội dung `<source>`. Bỏ xong mà rỗng thì giữ tiêu đề gốc.
+    - `authorId` bỏ tiền tố `www.`.
   - Commit: `feat(sources): map rss items (spec 002, BR-106, BR-206, BR-505)`
 - [ ] **T3.4** `src/rss/http.ts`: một lời gọi có thử lại, timeout, giới hạn kích thước, kiểm tra UTF-8, giới hạn tốc độ theo host, `User-Agent` (§3.4). `fetch`, `sleep`, `clock` truyền vào.
   - Test:
