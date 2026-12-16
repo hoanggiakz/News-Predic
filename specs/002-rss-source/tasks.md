@@ -21,7 +21,7 @@
 
 ## R1, R6 — `packages/core`
 
-- [ ] **T1.1** `src/url.ts`: `normalizeUrl(value)`, hằng `TRACKING_PARAMS` và `TRACKING_PARAM_PREFIX` (§3.2). Export từ `@htr/core`.
+- [x] **T1.1** `src/url.ts`: `normalizeUrl(value)`, hằng `TRACKING_PARAMS` và `TRACKING_PARAM_PREFIX` (§3.2). Export từ `@htr/core`.
   - Test (`BR-202`):
     - bỏ `utm_*`, `fbclid`, `gclid`, `zarsrc`;
     - bỏ fragment;
@@ -31,6 +31,9 @@
     - giữ hoa thường và dấu `/` cuối của đường dẫn;
     - URL không có tham số theo dõi giữ nguyên chuỗi;
     - `ftp:`, `javascript:` và chuỗi không phải URL trả `null`.
+  - Ghi chú:
+    - Tên tham số theo dõi so khớp không phân biệt hoa thường (`UTM_Term` cũng bị bỏ).
+    - Bộ đọc `URL` chuẩn WHATWG luôn thêm `/` cho URL chỉ có tên miền (`https://a.com` → `https://a.com/`). Link bài báo luôn có đường dẫn nên không ảnh hưởng. Đường dẫn khác giữ nguyên dấu `/` cuối như R1.
   - Commit: `feat(core): add url normalization (spec 002, BR-202)`
 - [ ] **T1.2** `src/freshness.ts`: `isItemFresh(publishedAt, now, maxAgeHours)` (§3.2, P6). Export từ `@htr/core`.
   - Test (`BR-201`):

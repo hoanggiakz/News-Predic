@@ -6,3 +6,4 @@ export * from './keyword-match';
 export * from './quota';
 export * from './scan-status';
 export * from './source-health';
+export * from './url';
