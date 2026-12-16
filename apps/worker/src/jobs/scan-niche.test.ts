@@ -12,6 +12,7 @@ import {
   type SearchReplies,
 } from '../../tests/scan-fakes';
 
+import { ScanConfigError } from './scan-config';
 import { runScanNiche, searchCost, searchTargets } from './scan-niche';
 
 const NICHES = [
@@ -205,5 +206,20 @@ describe('runScanNiche', () => {
       'v3>tech:search(pin xe)',
     ]);
     expect(result.counts).toMatchObject({ excluded: 3 });
+  });
+
+  it('rejects invalid youtube settings as a config error before opening a scan', async () => {
+    const youtube = fakeNicheYoutube(okSearches());
+    const harness = scanHarness('scan-niche', youtube, {
+      niches: NICHES,
+      appSettings: { ...APP_SETTINGS, youtube: { searchStopThreshold: 0 } },
+    });
+
+    const scan = runScanNiche(harness.deps);
+
+    await expect(scan).rejects.toThrow(ScanConfigError);
+    await expect(scan).rejects.toThrow(/^Invalid app_settings\.youtube: /);
+    expect(youtube.searchCalls).toEqual([]);
+    expect(harness.repos.store.scans.size).toBe(0);
   });
 });

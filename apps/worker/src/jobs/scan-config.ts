@@ -1,5 +1,6 @@
 import {
   RssSettingsError,
+  YoutubeSettingsError,
   resolveRssSettings,
   resolveYoutubeSettings,
   type RssSettings,
@@ -34,19 +35,22 @@ export class ScanConfigError extends Error {
   }
 }
 
-// Spec 002 R5: a bad rss value stops the scan before it opens, like a bad exclude list.
-function readRssSettings(override: unknown): RssSettings {
+/**
+ * A bad youtube or rss value stops the scan before it opens, like a bad exclude list, and is
+ * reported as the same error whichever key it is in (spec 001 plan §3.4, spec 002 R5).
+ */
+function readSettings<T>(resolve: () => T): T {
   try {
-    return resolveRssSettings(override);
+    return resolve();
   } catch (error) {
-    if (!(error instanceof RssSettingsError)) throw error;
+    if (!(error instanceof YoutubeSettingsError || error instanceof RssSettingsError)) throw error;
     throw new ScanConfigError(error.message, { cause: error });
   }
 }
 
 /**
  * Reads what one scan needs from the niche config, validating app_settings before use. A bad value
- * throws (ScanConfigError or YoutubeSettingsError) before the scan is opened.
+ * throws a ScanConfigError before the scan is opened.
  */
 export async function loadScanConfig(repo: NicheConfigRepository): Promise<ScanConfig> {
   const [niches, appSettings] = await Promise.all([
@@ -60,8 +64,8 @@ export async function loadScanConfig(repo: NicheConfigRepository): Promise<ScanC
   }
   return {
     niches,
-    settings: resolveYoutubeSettings(appSettings[YOUTUBE_SETTINGS_KEY]),
-    rss: readRssSettings(appSettings[RSS_SETTINGS_KEY]),
+    settings: readSettings(() => resolveYoutubeSettings(appSettings[YOUTUBE_SETTINGS_KEY])),
+    rss: readSettings(() => resolveRssSettings(appSettings[RSS_SETTINGS_KEY])),
     globalExclude: exclude.data ?? [],
   };
 }
