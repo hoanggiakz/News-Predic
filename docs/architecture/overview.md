@@ -7,7 +7,7 @@
 
 ```
                     ┌──────────────────────── GitHub Actions (cron) ───────────────────────┐
-                    │  scan-trending (2h) · scan-niche (4h) · send-digest (8h/20h) · cleanup │
+                    │ scan-trending (2h) · scan-niche (12h) · send-digest (8h/20h) · cleanup │
                     └───────────────────────────────┬──────────────────────────────────────┘
                                                     │ chạy lệnh CLI
                                                     ▼

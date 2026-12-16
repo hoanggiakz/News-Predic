@@ -8,7 +8,7 @@
 
 Hệ thống có ba loại công việc:
 
-1. **Job theo lịch:** quét `trending` mỗi 2 giờ, quét `niche` mỗi 4 giờ, gửi bản tổng hợp lúc 8h và 20h, dọn dữ liệu hằng ngày.
+1. **Job theo lịch:** quét `trending` mỗi 2 giờ, quét `niche` mỗi 4 giờ (từ 2026-12-16 là 12 giờ, xem BR-104), gửi bản tổng hợp lúc 8h và 20h, dọn dữ liệu hằng ngày.
 2. **Xử lý theo sự kiện:** nhận phản hồi 👍/👎 từ Telegram (webhook).
 3. **Giao diện:** dashboard quản trị.
 
