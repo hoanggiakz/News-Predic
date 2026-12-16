@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { NicheCandidate } from '../repositories';
 
 import {
+  ACTIVE_NICHE_SELECT,
   candidatesToRows,
   finishScanToRow,
   itemToRow,
@@ -182,6 +183,7 @@ describe('rowToActiveNiche', () => {
           { term: 'ô tô', kind: 'include', priority: 'normal' },
           { term: 'đồ chơi', kind: 'exclude', priority: 'normal' },
         ],
+        niche_rss_feeds: [],
       }),
     ).toEqual({
       id: 'niche-1',
@@ -192,7 +194,24 @@ describe('rowToActiveNiche', () => {
         { term: 'ô tô', priority: 'normal' },
       ],
       excludeKeywords: ['đồ chơi'],
+      rssFeeds: [],
     });
+  });
+
+  it('keeps only the feeds that are switched on (spec 002 R5)', () => {
+    const niche = rowToActiveNiche({
+      id: 'niche-1',
+      slug: 'cars',
+      youtube_category_ids: [],
+      niche_keywords: [],
+      niche_rss_feeds: [
+        { name: 'VnExpress - Xe', url: 'https://vnexpress.net/rss/oto-xe-may.rss', enabled: true },
+        { name: 'Feed cũ', url: 'https://example.com/old.rss', enabled: false },
+      ],
+    });
+    expect(niche.rssFeeds).toEqual([
+      { name: 'VnExpress - Xe', url: 'https://vnexpress.net/rss/oto-xe-may.rss' },
+    ]);
   });
 
   it('rejects a keyword kind the worker does not know', () => {
@@ -202,7 +221,12 @@ describe('rowToActiveNiche', () => {
         slug: 'cars',
         youtube_category_ids: [],
         niche_keywords: [{ term: 'x', kind: 'maybe', priority: 'normal' }],
+        niche_rss_feeds: [],
       }),
     ).toThrow();
+  });
+
+  it('asks Supabase for the feeds of each niche', () => {
+    expect(ACTIVE_NICHE_SELECT).toContain('niche_rss_feeds(name, url, enabled)');
   });
 });

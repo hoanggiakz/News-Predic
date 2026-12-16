@@ -147,8 +147,11 @@
 
 ## R5, R6 — `packages/db`
 
-- [ ] **T4.1** `ActiveNiche.rssFeeds` (chỉ feed `enabled`): select của Supabase lấy thêm `niche_rss_feeds(name, url, enabled)`, bản giả lọc tương tự (§3.5).
+- [x] **T4.1** `ActiveNiche.rssFeeds` (chỉ feed `enabled`): select của Supabase lấy thêm `niche_rss_feeds(name, url, enabled)`, bản giả lọc tương tự (§3.5).
   - Test: bản giả trả feed đang bật, bỏ feed tắt; dòng Supabase chuyển đúng sang `rssFeeds`.
+  - Ghi chú:
+    - `NicheRow` của store giả đổi thành `Omit<ActiveNiche, 'rssFeeds'> & {…}`, vì store giữ feed kèm cờ `enabled`.
+    - `rssFeeds` là trường bắt buộc, nên `activeNichesFromConfig` của dry-run phải có ngay trong task này. Phần đó lấy từ `niche.rss` của YAML: mọi feed trong YAML đều bật. T5.5 không cần làm lại phần này.
   - Commit: `feat(db): load rss feeds of active niches (spec 002)`
 - [ ] **T4.2** `persistBatch` chỉ ghi `item_metrics` khi `metricsAvailable = true`, ở cả Supabase và bản giả. Sửa comment của `ItemRepository`.
   - Test (`BR-206`): lô gồm một video và một tin RSS chỉ tạo một snapshot, `snapshots = 1`; tin RSS vẫn được upsert và có ứng viên.
@@ -189,7 +192,7 @@
     - `BR-203`: từ khóa loại trừ chặn ứng viên `search`;
     - một từ khóa lỗi thì `rss:google-news` tính lỗi một lần cho cả lượt.
   - Commit: `feat(worker): add google news search behind a flag (spec 002)`
-- [ ] **T5.5** Dry-run (R8, §3.7): `activeNichesFromConfig` thêm `rssFeeds`; tóm tắt thêm `rss` (`items`, `invalid`, `stale`) và `latestRssItems` (5 tin mới nhất); `topVideos` chỉ lấy video YouTube.
+- [ ] **T5.5** Dry-run (R8, §3.7): ~~`activeNichesFromConfig` thêm `rssFeeds`~~ (đã làm ở T4.1); tóm tắt thêm `rss` (`items`, `invalid`, `stale`) và `latestRssItems` (5 tin mới nhất); `topVideos` chỉ lấy video YouTube.
   - Test: tóm tắt có đủ phần RSS, đúng thứ tự mới nhất, ngách ứng viên đúng; dry-run không có Google News (P4).
   - Commit: `feat(worker): add rss to the dry-run summary (spec 002)`
 

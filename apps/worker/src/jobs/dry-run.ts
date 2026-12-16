@@ -21,6 +21,8 @@ export function activeNichesFromConfig(config: NicheConfig): ActiveNiche[] {
       youtubeCategoryIds: [...niche.youtube.categoryIds],
       includeKeywords: niche.keywords.map(({ term, priority }) => ({ term, priority })),
       excludeKeywords: [...niche.excludeKeywords],
+      // The seed file has no per-feed switch: every feed it lists is on (spec 002 R5).
+      rssFeeds: niche.rss.map(({ name, url }) => ({ name, url })),
     }));
 }
 

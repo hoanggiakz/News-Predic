@@ -37,6 +37,9 @@ const CONFIG: NicheConfig = nicheConfigSchema.parse({
     nicheEntry('tech', {
       youtube: { categoryIds: ['28'] },
       keywords: [{ term: 'xe điện', priority: 'high' }],
+      rss: [
+        { name: 'Khoa học công nghệ', url: 'https://vnexpress.net/rss/khoa-hoc-cong-nghe.rss' },
+      ],
     }),
     nicheEntry('old', { enabled: false, youtube: { categoryIds: ['10'] } }),
   ],
@@ -68,6 +71,7 @@ describe('activeNichesFromConfig', () => {
         youtubeCategoryIds: [],
         includeKeywords: [],
         excludeKeywords: [],
+        rssFeeds: [],
       },
       {
         id: 'tech',
@@ -75,6 +79,12 @@ describe('activeNichesFromConfig', () => {
         youtubeCategoryIds: ['28'],
         includeKeywords: [{ term: 'xe điện', priority: 'high' }],
         excludeKeywords: [],
+        rssFeeds: [
+          {
+            name: 'Khoa học công nghệ',
+            url: 'https://vnexpress.net/rss/khoa-hoc-cong-nghe.rss',
+          },
+        ],
       },
     ]);
   });

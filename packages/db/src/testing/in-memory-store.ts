@@ -47,7 +47,8 @@ export type CandidateRow = {
   matchedTerm: string | null;
 };
 
-export type NicheRow = ActiveNiche & {
+// rssFeeds is stored with its enabled flag; loadActiveNiches leaves the disabled ones out.
+export type NicheRow = Omit<ActiveNiche, 'rssFeeds'> & {
   name: string;
   enabled: boolean;
   thresholdInstant: number | null;

@@ -123,8 +123,8 @@ export function rowToSourceHealth(row: SourceHealthRow): SourceHealth {
   };
 }
 
-// The select in loadActiveNiches embeds each niche's keywords. kind and priority come back as
-// plain text, so they are checked here before the worker relies on them.
+// The select in loadActiveNiches embeds each niche's keywords and feeds. kind and priority come
+// back as plain text, so they are checked here before the worker relies on them.
 export const activeNicheRowSchema = z.object({
   id: z.string(),
   slug: z.string(),
@@ -136,10 +136,11 @@ export const activeNicheRowSchema = z.object({
       priority: z.enum(KEYWORD_PRIORITIES),
     }),
   ),
+  niche_rss_feeds: z.array(z.object({ name: z.string(), url: z.string(), enabled: z.boolean() })),
 });
 
 export const ACTIVE_NICHE_SELECT =
-  'id, slug, youtube_category_ids, niche_keywords(term, kind, priority)';
+  'id, slug, youtube_category_ids, niche_keywords(term, kind, priority), niche_rss_feeds(name, url, enabled)';
 
 export function rowToActiveNiche(row: unknown): ActiveNiche {
   const niche = activeNicheRowSchema.parse(row);
@@ -153,5 +154,8 @@ export function rowToActiveNiche(row: unknown): ActiveNiche {
     excludeKeywords: niche.niche_keywords
       .filter((keyword) => keyword.kind === 'exclude')
       .map((keyword) => keyword.term),
+    rssFeeds: niche.niche_rss_feeds
+      .filter((feed) => feed.enabled)
+      .map(({ name, url }) => ({ name, url })),
   };
 }

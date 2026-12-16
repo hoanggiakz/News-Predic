@@ -108,6 +108,8 @@ export type ActiveNiche = {
   youtubeCategoryIds: string[];
   includeKeywords: { term: string; priority: KeywordPriority }[];
   excludeKeywords: string[];
+  /** The niche's category feeds that are switched on (spec 002 R5); disabled feeds are left out. */
+  rssFeeds: { name: string; url: string }[];
 };
 
 export interface NicheConfigRepository {
