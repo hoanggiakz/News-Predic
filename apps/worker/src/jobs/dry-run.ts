@@ -1,5 +1,5 @@
 import type { NicheConfig } from '@htr/config';
-import type { SourceHealth } from '@htr/core';
+import type { HotLevel, SourceHealth, VelocityMethod } from '@htr/core';
 import {
   itemKey,
   type ActiveNiche,
@@ -19,6 +19,11 @@ const DRY_RUN_SCAN_ID = 'dry-run';
 export const DRY_RUN_TOP_VIDEOS = 5;
 // Spec 002 R8: and this many of the newest articles.
 export const DRY_RUN_LATEST_RSS_ITEMS = 5;
+// Spec 003 R5: and this many of the highest (item, niche) scores.
+export const DRY_RUN_TOP_SCORES = 10;
+export const DRY_RUN_SCORE_NOTE =
+  'Scores compare items of this dry run only, not the stored items of the last 7 days, so most ' +
+  'niches have fewer than 30 items and use the absolute velocity scale (spec 003 R5).';
 
 /** Enabled niches of the seed file, shaped as the database returns them; the slug stands in for the id. */
 export function activeNichesFromConfig(config: NicheConfig): ActiveNiche[] {
@@ -44,10 +49,11 @@ export function activeNichesFromConfig(config: NicheConfig): ActiveNiche[] {
 export function createDryRunRepositories(config: NicheConfig): Repositories {
   const niches = activeNichesFromConfig(config);
   const batch = new DryRunBatch();
-  // No youtube or rss key: a dry run uses the default settings (spec 001 plan §3.4), so Google News
-  // stays off (spec 002 P4).
+  // No youtube, rss or scoring key: a dry run uses the default settings (spec 001 plan §3.4), so
+  // Google News stays off (spec 002 P4). thresholds comes from the YAML, as the seed writes it.
   const appSettings: Record<string, Json> = {
     excludeKeywords: [...config.defaults.excludeKeywords],
+    thresholds: { ...config.defaults.thresholds },
   };
   return {
     scans: {
@@ -84,7 +90,42 @@ export type DryRunSummary = {
   rss: { items: number; invalid: number; stale: number };
   /** Spec 002 R8: the newest articles, by publishedAt. */
   latestRssItems: { title: string; authorName: string | null; niches: string[] }[];
+  /** Spec 003 R5: the highest (item, niche) scores, with their parts. */
+  topScores: TopScore[];
+  scoreNote: string;
 };
+
+export type TopScore = {
+  title: string;
+  niche: string;
+  hotScore: number;
+  hotLevel: HotLevel;
+  velocityScore: number;
+  coverageScore: number;
+  recencyScore: number;
+  velocityMethod: VelocityMethod;
+};
+
+/** Spec 003 R5: the dry run's scores, highest first; item ids are itemKey (plan P4). */
+function topScores(result: ScanJobResult, niches: readonly ActiveNiche[]): TopScore[] {
+  const slugOf = new Map(niches.map((niche) => [niche.id, niche.slug]));
+  const titleOf = new Map(
+    result.items.map(({ item }) => [itemKey(item.sourceType, item.sourceId), item.title]),
+  );
+  return [...result.scores]
+    .sort((a, b) => b.hotScore - a.hotScore)
+    .slice(0, DRY_RUN_TOP_SCORES)
+    .map(({ itemId, nicheId, hotScore, hotLevel, breakdown }) => ({
+      title: titleOf.get(itemId) ?? itemId,
+      niche: slugOf.get(nicheId) ?? nicheId,
+      hotScore,
+      hotLevel,
+      velocityScore: breakdown.velocityScore,
+      coverageScore: breakdown.coverageScore,
+      recencyScore: breakdown.recencyScore,
+      velocityMethod: breakdown.velocityMethod,
+    }));
+}
 
 /** Candidate niche slugs of each item, keyed by (sourceType, sourceId) as the collector is (BR-202). */
 function candidateNiches(
@@ -109,8 +150,8 @@ const ofSource =
     item.sourceType === sourceType;
 
 /**
- * Spec 001 R9 and spec 002 R8: what a dry run found, by source and by candidate niche, its first
- * videos and its newest articles.
+ * Spec 001 R9, spec 002 R8 and spec 003 R5: what a dry run found, by source and by candidate niche,
+ * its first videos, its newest articles and its highest scores.
  */
 export function summarizeDryRun(
   result: ScanJobResult,
@@ -153,5 +194,7 @@ export function summarizeDryRun(
       authorName: entry.item.authorName,
       niches: nichesOfItem(entry),
     })),
+    topScores: topScores(result, niches),
+    scoreNote: DRY_RUN_SCORE_NOTE,
   };
 }

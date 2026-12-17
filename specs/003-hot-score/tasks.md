@@ -142,12 +142,17 @@
     - `computed_at` là `run.startedAt`, cùng mốc với recency.
     - `ScanRun.finish` nhận thêm `scores` (tham số bắt buộc, để không job nào quên truyền).
     - Test ở `score-step.test.ts`, có thêm trường hợp so với tin đã lưu từ lượt trước (đủ 30 tin thì chuyển sang bách phân vị). Điểm kỳ vọng (26, 76) tính tay, ghi trong comment đầu file.
-- [ ] **T4.3** Dry-run (§3.5, P4): repository dry-run giữ lô trong bộ nhớ cho `loadScoringInputs`; `DryRunSummary` thêm `topScores` và `scoreNote`; `appSettings` dry-run có `thresholds`.
+- [x] **T4.3** Dry-run (§3.5, P4): repository dry-run giữ lô trong bộ nhớ cho `loadScoringInputs`; `DryRunSummary` thêm `topScores` và `scoreNote`; `appSettings` dry-run có `thresholds`.
   - Test:
     - `topScores` gồm 10 cặp điểm cao nhất, có tiêu đề và ngách đúng;
     - tập so sánh chỉ gồm tin của lượt dry-run;
     - dry-run không ghi gì.
   - Commit: `feat(worker): add hot scores to the dry-run summary (spec 003)`
+  - Ghi chú khi làm:
+    - Repository dry-run giữ lô đã làm ở T4.2 (`DryRunBatch`). Task này thêm `topScores` (`DRY_RUN_TOP_SCORES = 10`), `scoreNote` và khóa `thresholds` lấy từ `defaults.thresholds` của YAML trong `appSettings` dry-run.
+    - `scoreNote` viết tiếng Anh như phần còn lại của đầu ra CLI và log (dành cho người vận hành, không phải creator).
+    - `topScores` sắp theo `hotScore` giảm dần; điểm bằng nhau giữ thứ tự của `scoreItems`.
+    - Chưa chạy dry-run thật với YouTube; để T6.2.
 
 ## R8 — Tài liệu
 
