@@ -54,12 +54,17 @@
 
 ## R2 — `packages/config`
 
-- [ ] **T2.1** `src/scoring-settings.ts`: `DEFAULT_SCORING_SETTINGS` (bảng R2), `scoringSettingsSchema`, `ScoringSettingsError`, `resolveScoringSettings(override)` (§3.2). Kiểu ra khớp `HotScoreSettings` của core. Export từ `@htr/config`.
+- [x] **T2.1** `src/scoring-settings.ts`: `DEFAULT_SCORING_SETTINGS` (bảng R2), `scoringSettingsSchema`, `ScoringSettingsError`, `resolveScoringSettings(override)` (§3.2). Kiểu ra khớp `HotScoreSettings` của core. Export từ `@htr/config`.
   - Test:
     - mặc định đúng bảng R2;
     - ghi đè một phần, cả trong `weights` và `velocityFullScore`;
     - tổng trọng số khác 1 bị từ chối;
     - khóa lạ và giá trị âm bị từ chối.
+  - Ghi chú:
+    - `ScoringSettings` là chính kiểu `HotScoreSettings` của core. `resolveScoringSettings` trả về kiểu đó, nên schema lệch với core thì typecheck báo ngay.
+    - `velocityFullScore` trong core đổi thành `Partial<Record<SourceType, number | undefined>>`, vì với `exactOptionalPropertyTypes` thì khóa tùy chọn của Zod có kiểu `number | undefined`. `scoreItems` vốn đã xử lý `undefined`.
+    - Tổng trọng số được phép lệch 0,001, kiểm sau khi ghép override với mặc định.
+    - `minAgeHours` nhận số thực dương (ví dụ 0,5 giờ); các khóa đếm (`maxItemAgeHours`, `percentileWindowDays`, `minPercentileSample`, `coverageCap`) phải là số nguyên dương.
   - Commit: `feat(config): add scoring settings (spec 003, BR-204)`
 - [ ] **T2.2** `src/hot-thresholds.ts`: `DEFAULT_HOT_THRESHOLDS`, `thresholdsSchema` và `checkThresholdOrder` chuyển từ `niche-config.ts` sang, `HotThresholdsError`, `resolveHotThresholds(value)` (§3.2, P1). `niche-config.ts` import lại. Export từ `@htr/config`.
   - Test (`BR-205`):
