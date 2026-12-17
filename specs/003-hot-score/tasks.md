@@ -172,7 +172,13 @@
 
 - [ ] **T6.1** **[cần key quản trị]** `pnpm db:migrate`, rồi `pnpm db:types`. Diff của `database.types.ts` phải rỗng, hoặc chỉ khác thứ tự so với bản sửa tay (P5). Kiểm tra `item_scores` bật RLS.
   - Không có biến quản trị thì dừng và hỏi người dùng (plan mục 8: merge rồi chạy `migrate.yml`).
-- [ ] **T6.2** **[cần key]** `job:scan-trending --dry-run`. Ghi lại `topScores` và số cặp dùng ngưỡng tuyệt đối.
+- [x] **T6.2** **[cần key]** `job:scan-trending --dry-run`. Ghi lại `topScores` và số cặp dùng ngưỡng tuyệt đối.
+  - Kết quả (2026-12-17):
+    - `succeeded`, 6 units YouTube, 5,3 giây cả lượt. 454 tin (294 video, 160 RSS, 106 RSS quá cũ bị bỏ).
+    - Bước `score`: 111 video được chấm, 112 cặp (tin, ngách), 1 ms. 60 `digest`, 52 `ignore`, 0 `instant`.
+    - **0 cặp dùng thang tuyệt đối.** Mỗi chart category trả 50 video, chart chung 100, nên mọi nhóm (ngách, `youtube`) đều đủ 30 tin cho bách phân vị. Spec R5 dự đoán ngược lại; câu `scoreNote` đã sửa cho đúng (commit `fix(worker): reword the dry-run score note`).
+    - `topScores` cao nhất 78 (trending, "All-star 2026…"), rồi 75, 74 (auto), 73 (entertainment), 72, 72 (tech), 71, 69 (beauty), 69, 68. Không tin nào chạm 80: với một nguồn, `coverageScore` chỉ là 1/3 nên điểm tối đa là 50 + 10 + 20 = 80, chỉ đạt khi tốc độ đứng đầu nhóm và tin vừa đăng. Đây đúng là ý của công thức (instant cần nhiều nguồn, spec 004), nhưng nên ghi nhận khi chỉnh ngưỡng.
+- **Kiểm P3 trước T6.3** (2026-12-17, chỉ đọc): chạy chính `SupabaseScoringRepository.loadScoringInputs` với project thật, `since` = 7 ngày trước. 531 tin, 706 ms, toàn YouTube. 334 tin có nhiều snapshot; snapshot đọc qua bảng nhúng trùng snapshot mới nhất đọc riêng ở cả 531 tin. Truy vấn nhúng `order` + `limit 1` chạy đúng, không cần view dự phòng.
 - [ ] **T6.3** **[cần key]** Chạy thật `job:scan-trending` và `job:scan-niche`. Kiểm tra bằng REST chỉ đọc:
   - mỗi video ≤ 72 giờ có điểm cho từng ngách ứng viên;
   - không có điểm cho tin RSS;
