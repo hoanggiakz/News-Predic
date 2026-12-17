@@ -104,13 +104,18 @@
   - Ghi chú khi làm:
     - **Chưa thêm `scoring` vào kiểu `Repositories`.** Thêm vào đó thì mọi nơi dựng `Repositories` phải có ngay bản thật: Supabase (T3.4) và dry-run (T4.3). Vì vậy T3.3 chỉ thêm interface `ScoringRepository` và gắn bản bộ nhớ trong vào `InMemoryRepositories.scoring`. `Repositories.scoring` sẽ được thêm ở T4.2, lúc bước `score` bắt đầu dùng nó. Khi đó dry-run cũng phải có `scoring`, nên phần repository dry-run giữ lô trong bộ nhớ (P4) của T4.3 sẽ chuyển lên làm cùng T4.2. Phần `topScores` vẫn ở T4.3.
     - Bản bộ nhớ trong kiểm như DB sẽ kiểm: khóa ngoại tới scan, tin và ngách; `hot_score` là số nguyên 0–100; một cặp (tin, ngách) không lặp trong cùng một lần ghi, vì Postgres từ chối upsert chạm một dòng hai lần trong một câu lệnh. Vi phạm thì không ghi gì.
-- [ ] **T3.4** Bản Supabase `src/supabase/scoring-repository.ts` (P3): truy vấn nhúng `item_metrics` (`order` + `limit 1`) và `item_niche_candidates`, đọc theo trang 1.000 dòng; `saveItemScores` upsert theo lô. Dòng trả về validate bằng Zod.
+- [x] **T3.4** Bản Supabase `src/supabase/scoring-repository.ts` (P3): truy vấn nhúng `item_metrics` (`order` + `limit 1`) và `item_niche_candidates`, đọc theo trang 1.000 dòng; `saveItemScores` upsert theo lô. Dòng trả về validate bằng Zod.
   - Test:
     - chuyển dòng Supabase thành `ScoringInput`;
     - dòng không có snapshot bị bỏ;
     - dòng sai kiểu báo lỗi rõ ràng;
     - điểm chuyển thành dòng `item_scores` đúng tên cột.
   - Commit: `feat(db): add supabase scoring repository (spec 003)`
+  - Ghi chú khi làm:
+    - Truy vấn nhúng (`order` + `limit 1` trên `item_metrics`, `referencedTable`) chỉ typecheck được, chưa chạy với project thật. Bảng chưa có trên project (T6.1); kiểm ở T6.2. Nếu PostgREST không cắt bảng nhúng như mong đợi thì dùng phương án dự phòng P3 (view `item_latest_metrics`).
+    - `saveItemScores` upsert 500 dòng mỗi request (`SCORES_PER_UPSERT`), để thân request không quá lớn khi một lượt có nhiều cặp điểm.
+    - Dòng sai kiểu báo lỗi `items scoring select returned an invalid row: …`, kèm lỗi Zod đã định dạng.
+    - `createSupabaseRepositories` chưa có `scoring`, chờ T4.2 thêm `Repositories.scoring` (xem ghi chú T3.3).
 
 ## R4, R5, R6 — `apps/worker`
 
