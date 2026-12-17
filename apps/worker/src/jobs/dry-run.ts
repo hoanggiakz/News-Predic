@@ -22,8 +22,9 @@ export const DRY_RUN_LATEST_RSS_ITEMS = 5;
 // Spec 003 R5: and this many of the highest (item, niche) scores.
 export const DRY_RUN_TOP_SCORES = 10;
 export const DRY_RUN_SCORE_NOTE =
-  'Scores compare items of this dry run only, not the stored items of the last 7 days, so most ' +
-  'niches have fewer than 30 items and use the absolute velocity scale (spec 003 R5).';
+  'Scores compare items of this dry run only, not the stored items of the last 7 days, so they ' +
+  'differ from a real scan. velocityMethod "absolute" marks a group with too few items for the ' +
+  'percentile (spec 003 R5).';
 
 /** Enabled niches of the seed file, shaped as the database returns them; the slug stands in for the id. */
 export function activeNichesFromConfig(config: NicheConfig): ActiveNiche[] {

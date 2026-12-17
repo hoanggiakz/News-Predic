@@ -74,7 +74,7 @@ pnpm --filter worker job:scan-trending --dry-run  # gọi YouTube thật, không
 - `rss`: số tin RSS giữ lại, không hợp lệ và quá cũ;
 - `latestRssItems`: 5 tin RSS mới nhất, kèm tên báo và ngách ứng viên;
 - `topScores`: 10 cặp (tin, ngách) điểm hot cao nhất, kèm tiêu đề, ngách, mức hot, ba điểm thành phần và `velocityMethod`;
-- `scoreNote`: nhắc rằng dry-run chỉ so tin với các tin của chính lượt đó (không đọc tin đã lưu), nên đa số ngách dùng thang tuyệt đối và điểm khác lượt quét thật.
+- `scoreNote`: nhắc rằng dry-run chỉ so tin với các tin của chính lượt đó (không đọc tin đã lưu), nên điểm khác lượt quét thật. Nhóm nào không đủ tin để tính bách phân vị thì `velocityMethod` là `absolute`.
 
 Ngưỡng mức hot khi dry-run lấy từ `niches.yaml` (`defaults.thresholds` và `thresholds` của từng ngách).
 
