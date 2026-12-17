@@ -12,6 +12,7 @@ niches 1─< niche_rss_feeds
 niches 1─< subscriptions >─1 creators
 scans  1─< item_metrics >─1 items
 items  1─< item_niche_candidates >─1 niches
+items  1─< item_scores >─1 niches
 topics 1─< topic_items >─1 items
 topics 1─< topic_niches >─1 niches
 topics 1─1 enrichments
@@ -140,12 +141,29 @@ Ngách ứng viên trước khi AI xác nhận.
 
 ## Chấm điểm và chủ đề — spec 003, 004
 
+### `item_scores`
+Điểm hot của tin (spec 003): điểm của một tin cho một ngách ứng viên, tính ở bước `score` cuối mỗi lượt quét, trước khi gom chủ đề.
+- Mỗi cặp (tin, ngách) chỉ giữ **điểm mới nhất**: mỗi lần tính là upsert theo khóa chính.
+- Chỉ chấm tin có số liệu (`metrics_available = true`, BR-206) đăng trong `app_settings.scoring.maxItemAgeHours` giờ (mặc định 72, BR-201). Tin RSS chưa có điểm (spec 004).
+- `computed_at` là thời điểm bắt đầu lượt quét đã tính ra điểm mới nhất, cũng là mốc của điểm thời gian. `created_at` là lúc cặp được chấm lần đầu: upsert không gửi cột này nên giữ nguyên qua các lần chấm sau. Không có `updated_at` (`computed_at` đã cho biết lần tính cuối).
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| item_id | uuid FK → items | PK (item_id, niche_id), `on delete cascade`: tin bị xóa (BR-502) thì điểm bị xóa theo |
+| niche_id | uuid FK → niches | `on delete cascade` |
+| scan_id | uuid FK → scans | lượt quét tính ra điểm này |
+| computed_at | timestamptz not null | |
+| hot_score | smallint not null | 0–100 (BR-204) |
+| hot_level | text not null | `instant` \| `digest` \| `ignore`, theo ngưỡng của ngách lúc tính (BR-205) |
+| score_breakdown | jsonb not null | `velocity`, `velocityScore`, `velocityMethod` (`percentile` \| `absolute`), `sampleSize`, `coverageScore`, `sourceCoverage`, `recencyScore`, `weights`, `thresholds`, `formulaVersion` |
+| created_at | timestamptz not null default now() | lần chấm đầu tiên của cặp |
+
 ### `topics`
 | Cột | Kiểu | Ghi chú |
 |---|---|---|
 | id | uuid PK | |
 | title | text not null | |
-| hot_score | smallint not null | 0–100 |
+| hot_score | smallint not null | 0–100. Điểm hot của **chủ đề** (spec 004), khác điểm của từng tin trong `item_scores` |
 | hot_level | text not null | `instant` \| `digest` \| `ignore` |
 | score_breakdown | jsonb not null | velocityScore, coverageScore, recencyScore, formulaVersion |
 | source_coverage | smallint not null | |
@@ -217,6 +235,7 @@ PK (topic_id, item_id).
 - `items (published_at desc)`, `items (last_seen_at)`
 - `item_metrics (item_id, captured_at desc)`
 - `quota_usage (source_type, quota_date)`, `quota_usage (quota_date, keyword)`
+- `item_scores (niche_id, hot_score desc)`, `item_scores (scan_id)`
 - `topics (hot_level, last_updated_at desc)`
 - `deliveries (creator_id, sent_at desc)`
 

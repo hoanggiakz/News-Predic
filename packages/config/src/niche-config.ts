@@ -1,6 +1,7 @@
 import { YOUTUBE_OPERATION_COSTS } from '@htr/core';
 import { z } from 'zod';
 
+import { checkThresholdOrder, effectiveThresholds, thresholdsSchema } from './hot-thresholds';
 import { DEFAULT_YOUTUBE_SETTINGS } from './youtube-settings';
 
 // Named defaults from business-rules.md (plan spec 000 Q3). The two shared with the run-time
@@ -37,9 +38,6 @@ export const DEFAULT_QUOTA_LIMITS: QuotaLimits = {
 // BR-603: slugs are lowercase English kebab-case and never change once created.
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-const hotScore = z.int().min(0).max(100);
-const thresholdsSchema = z.strictObject({ instant: hotScore, digest: hotScore });
-
 const keywordSchema = z.strictObject({
   term: z.string().trim().min(1),
   priority: z.enum(KEYWORD_PRIORITIES),
@@ -49,31 +47,6 @@ const rssFeedSchema = z.strictObject({
   name: z.string().trim().min(1),
   url: z.url({ protocol: /^https$/ }),
 });
-
-type Thresholds = z.output<typeof thresholdsSchema>;
-type ThresholdOverride = { instant?: number | undefined; digest?: number | undefined } | undefined;
-
-function checkThresholdOrder(
-  thresholds: Thresholds,
-  path: (string | number)[],
-  ctx: z.RefinementCtx,
-): void {
-  // BR-205: instant must sit strictly above digest or the hot levels overlap.
-  if (thresholds.instant <= thresholds.digest) {
-    ctx.addIssue({
-      code: 'custom',
-      path,
-      message: `thresholds.instant (${thresholds.instant}) must be greater than thresholds.digest (${thresholds.digest})`,
-    });
-  }
-}
-
-function effectiveThresholds(defaults: Thresholds, override: ThresholdOverride): Thresholds {
-  return {
-    instant: override?.instant ?? defaults.instant,
-    digest: override?.digest ?? defaults.digest,
-  };
-}
 
 function countHighPriority(keywords: readonly { priority: string }[]): number {
   return keywords.filter((keyword) => keyword.priority === 'high').length;

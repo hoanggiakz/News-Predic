@@ -14,6 +14,7 @@ import type {
 } from '../repositories';
 
 import { InMemoryItemRepository } from './in-memory-items';
+import { InMemoryScoringRepository } from './in-memory-scoring';
 import { InMemoryNicheSeedRepository } from './in-memory-seed';
 import { InMemoryStore, settle, type NicheRow } from './in-memory-store';
 
@@ -101,14 +102,17 @@ export class InMemoryNicheConfigRepository implements NicheConfigRepository {
   loadActiveNiches(): Promise<ActiveNiche[]> {
     const active = [...this.store.niches.values()]
       .filter((niche) => niche.enabled)
-      .map(({ id, slug, youtubeCategoryIds, includeKeywords, excludeKeywords, rssFeeds }) =>
+      .map((niche) =>
         structuredClone({
-          id,
-          slug,
-          youtubeCategoryIds,
-          includeKeywords,
-          excludeKeywords,
-          rssFeeds: rssFeeds.filter((feed) => feed.enabled).map(({ name, url }) => ({ name, url })),
+          id: niche.id,
+          slug: niche.slug,
+          youtubeCategoryIds: niche.youtubeCategoryIds,
+          includeKeywords: niche.includeKeywords,
+          excludeKeywords: niche.excludeKeywords,
+          rssFeeds: niche.rssFeeds
+            .filter((feed) => feed.enabled)
+            .map(({ name, url }) => ({ name, url })),
+          thresholds: { instant: niche.thresholdInstant, digest: niche.thresholdDigest },
         }),
       );
     return Promise.resolve(active);
@@ -127,6 +131,7 @@ export type InMemoryRepositories = Repositories & {
   sourceHealth: InMemorySourceHealthRepository;
   nicheConfig: InMemoryNicheConfigRepository;
   nicheSeed: InMemoryNicheSeedRepository;
+  scoring: InMemoryScoringRepository;
 };
 
 /** All fakes over one shared store, so foreign keys between them hold as in the database. */
@@ -151,5 +156,6 @@ export function createInMemoryRepositories(
     sourceHealth: new InMemorySourceHealthRepository(store),
     nicheConfig: new InMemoryNicheConfigRepository(store),
     nicheSeed: new InMemoryNicheSeedRepository(store),
+    scoring: new InMemoryScoringRepository(store),
   };
 }

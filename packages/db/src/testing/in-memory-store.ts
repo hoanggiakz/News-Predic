@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Item, ScanStatus, SourceHealth } from '@htr/core';
+import type { HotLevel, Item, ScanStatus, ScoreBreakdown, SourceHealth } from '@htr/core';
 
 import type {
   ActiveNiche,
@@ -40,6 +40,16 @@ export type ItemMetricsRow = {
   comments: number | null;
 };
 
+export type ItemScoreRow = {
+  itemId: string;
+  nicheId: string;
+  scanId: string;
+  computedAt: Date;
+  hotScore: number;
+  hotLevel: HotLevel;
+  breakdown: ScoreBreakdown;
+};
+
 export type CandidateRow = {
   itemId: string;
   nicheId: string;
@@ -48,7 +58,8 @@ export type CandidateRow = {
 };
 
 // rssFeeds is stored with its enabled flag; loadActiveNiches leaves the disabled ones out.
-export type NicheRow = Omit<ActiveNiche, 'rssFeeds'> & {
+// thresholds is stored as two columns, as in the niches table.
+export type NicheRow = Omit<ActiveNiche, 'rssFeeds' | 'thresholds'> & {
   name: string;
   enabled: boolean;
   thresholdInstant: number | null;
@@ -64,6 +75,8 @@ export class InMemoryStore {
   readonly itemMetrics = new Map<string, ItemMetricsRow>();
   /** Keyed by `${itemId}:${nicheId}`, the primary key. */
   readonly candidates = new Map<string, CandidateRow>();
+  /** Keyed by `${itemId}:${nicheId}`, the primary key of item_scores. */
+  readonly itemScores = new Map<string, ItemScoreRow>();
   readonly quotaUsage: QuotaUsageRecord[] = [];
   readonly sourceHealth = new Map<string, SourceHealth>();
   readonly niches = new Map<string, NicheRow>();

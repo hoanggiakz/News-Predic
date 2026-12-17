@@ -222,4 +222,19 @@ describe('runScanNiche', () => {
     expect(youtube.searchCalls).toEqual([]);
     expect(harness.repos.store.scans.size).toBe(0);
   });
+
+  it.each([
+    ['scoring', { coverageCap: 0 }],
+    ['thresholds', { instant: 101 }],
+  ])('stops on an invalid app_settings.%s before opening a scan (spec 003)', async (key, value) => {
+    const youtube = fakeNicheYoutube(okSearches());
+    const harness = scanHarness('scan-niche', youtube, {
+      niches: NICHES,
+      appSettings: { ...APP_SETTINGS, [key]: value },
+    });
+
+    await expect(runScanNiche(harness.deps)).rejects.toThrow(ScanConfigError);
+    expect(youtube.searchCalls).toEqual([]);
+    expect(harness.repos.store.scans.size).toBe(0);
+  });
 });

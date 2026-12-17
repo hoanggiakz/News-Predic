@@ -57,7 +57,7 @@
    scan-trending: YouTube, rồi feed RSS, rồi Google News (spec 002)
 3. core: so khớp từ khóa, gắn ngách ứng viên            (BR-203)
 4. db: upsert items, ghi snapshot số liệu, ghi quota    (BR-102, BR-202)
-5. core: lọc tin cũ, tính điểm hot                       (BR-201, BR-204)   ← spec 003
+5. core: lọc tin cũ, tính điểm hot của tin, db: ghi item_scores (BR-201, BR-204, BR-205) ← spec 003
 6. core: gom chủ đề                                      (BR-207)           ← spec 004
 7. ai: làm giàu chủ đề có điểm sơ bộ ≥ ngưỡng digest     (BR-301..306)      ← spec 005
 8. bot: gửi instant theo khung giờ và giới hạn           (BR-401..406)      ← spec 006
@@ -71,6 +71,13 @@ Phần RSS của `scan-trending` (spec 002):
 - Tin cũ hơn `maxItemAgeHours` bị bỏ ngay khi thu thập.
 - Tin RSS không có snapshot số liệu và không ghi quota.
 - YouTube hết quota hay lỗi key không chặn phần RSS, và ngược lại.
+
+Bước 5, phần tin (spec 003):
+- Chạy ở cuối cả hai job, sau khi ghi tin. Đọc mọi tin có số liệu đăng trong `percentileWindowDays` ngày (mặc định 7) làm tập so sánh, gồm cả tin của các lượt trước.
+- Chấm mỗi tin đăng trong `maxItemAgeHours` giờ (mặc định 72) cho từng ngách ứng viên của nó. Tốc độ lan truyền so với nhóm (ngách, loại nguồn); nhóm dưới `minPercentileSample` tin (mặc định 30) thì dùng thang tuyệt đối.
+- Mốc thời gian là lúc bắt đầu lượt quét. Ngưỡng là của ngách, phía nào ngách không đặt thì lấy `app_settings.thresholds`.
+- Tin RSS và tin không có số liệu chưa được chấm (BR-206); điểm chủ đề nhiều nguồn là việc của spec 004.
+- Ghi lỗi thì scan `failed`, tin đã ghi ở bước 4 vẫn còn. `scans.stats` có thêm `scores`, `instant`, `digest`.
 
 ### send-digest
 Lấy các chủ đề mức `digest` (và `instant` bị dồn lại) chưa gửi cho từng creator → sắp xếp → gửi tối đa 10 chủ đề (BR-403).

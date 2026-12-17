@@ -2,6 +2,7 @@ import {
   getQuotaDate,
   resolveScanStatus,
   type FinalScanStatus,
+  type ItemScore,
   type YoutubeOperation,
 } from '@htr/core';
 import type {
@@ -41,6 +42,8 @@ export type ScanJobResult = {
   itemsBySource: Record<string, number>;
   items: ItemToPersist[];
   candidates: NicheCandidate[];
+  /** Spec 003 R4: the scores the score step computed, for the dry-run summary. */
+  scores: ItemScore[];
 };
 
 /** How one YouTube call ended; `quota` and `unsupported` are not source failures (R6, R8). */
@@ -164,7 +167,11 @@ export class ScanRun {
   }
 
   /** Spec 001 R5 step 6: closes the scan with the status its calls earned and logs the summary. */
-  async finish(collector: ScanCollector, counts: Counts): Promise<ScanJobResult> {
+  async finish(
+    collector: ScanCollector,
+    counts: Counts,
+    scores: ItemScore[],
+  ): Promise<ScanJobResult> {
     const status = resolveScanStatus({
       failedCalls: this.failedCalls,
       itemCount: collector.itemCount,
@@ -179,6 +186,7 @@ export class ScanRun {
       unitsUsed: this.unitsUsed,
       itemsBySource: collector.itemsBySource(),
       ...collector.batch(),
+      scores,
     };
   }
 

@@ -178,6 +178,8 @@ describe('rowToActiveNiche', () => {
         id: 'niche-1',
         slug: 'cars',
         youtube_category_ids: ['2'],
+        threshold_instant: null,
+        threshold_digest: null,
         niche_keywords: [
           { term: 'xe điện', kind: 'include', priority: 'high' },
           { term: 'ô tô', kind: 'include', priority: 'normal' },
@@ -195,7 +197,22 @@ describe('rowToActiveNiche', () => {
       ],
       excludeKeywords: ['đồ chơi'],
       rssFeeds: [],
+      thresholds: { instant: null, digest: null },
     });
+  });
+
+  it('BR-205: carries the niche thresholds, null where the niche sets none', () => {
+    const niche = rowToActiveNiche({
+      id: 'niche-1',
+      slug: 'cars',
+      youtube_category_ids: [],
+      threshold_instant: 85,
+      threshold_digest: null,
+      niche_keywords: [],
+      niche_rss_feeds: [],
+    });
+    expect(niche.thresholds).toEqual({ instant: 85, digest: null });
+    expect(ACTIVE_NICHE_SELECT).toContain('threshold_instant, threshold_digest');
   });
 
   it('keeps only the feeds that are switched on (spec 002 R5)', () => {
@@ -203,6 +220,8 @@ describe('rowToActiveNiche', () => {
       id: 'niche-1',
       slug: 'cars',
       youtube_category_ids: [],
+      threshold_instant: null,
+      threshold_digest: null,
       niche_keywords: [],
       niche_rss_feeds: [
         { name: 'VnExpress - Xe', url: 'https://vnexpress.net/rss/oto-xe-may.rss', enabled: true },
@@ -220,6 +239,8 @@ describe('rowToActiveNiche', () => {
         id: 'niche-1',
         slug: 'cars',
         youtube_category_ids: [],
+        threshold_instant: null,
+        threshold_digest: null,
         niche_keywords: [{ term: 'x', kind: 'maybe', priority: 'normal' }],
         niche_rss_feeds: [],
       }),

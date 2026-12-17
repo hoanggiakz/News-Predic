@@ -16,6 +16,8 @@ import { createJobLogger } from '../logger';
 
 import {
   DRY_RUN_LATEST_RSS_ITEMS,
+  DRY_RUN_SCORE_NOTE,
+  DRY_RUN_TOP_SCORES,
   DRY_RUN_TOP_VIDEOS,
   activeNichesFromConfig,
   createDryRunRepositories,
@@ -49,6 +51,7 @@ const CONFIG: NicheConfig = nicheConfigSchema.parse({
     nicheEntry('trending'),
     nicheEntry('tech', {
       youtube: { categoryIds: ['28'] },
+      thresholds: { digest: 40 },
       keywords: [{ term: 'xe điện', priority: 'high' }],
       rss: [{ name: 'Khoa học công nghệ', url: TECH_FEED }],
     }),
@@ -90,6 +93,7 @@ describe('activeNichesFromConfig', () => {
         includeKeywords: [],
         excludeKeywords: [],
         rssFeeds: [],
+        thresholds: { instant: null, digest: null },
       },
       {
         id: 'tech',
@@ -103,6 +107,8 @@ describe('activeNichesFromConfig', () => {
             url: 'https://vnexpress.net/rss/khoa-hoc-cong-nghe.rss',
           },
         ],
+        // BR-205: a side the YAML leaves out is null, as after the seed.
+        thresholds: { instant: null, digest: 40 },
       },
     ]);
   });
@@ -142,6 +148,8 @@ describe('summarizeDryRun', () => {
       ],
       rss: { items: 0, invalid: 0, stale: 0 },
       latestRssItems: [],
+      topScores: expect.any(Array) as unknown,
+      scoreNote: DRY_RUN_SCORE_NOTE,
     });
     expect(summary.topVideos).toHaveLength(DRY_RUN_TOP_VIDEOS);
   });
@@ -187,6 +195,52 @@ describe('summarizeDryRun', () => {
   });
 });
 
+describe('summarizeDryRun topScores (spec 003 R5)', () => {
+  it('lists the ten highest (item, niche) scores with their title, niche and parts', async () => {
+    // 50,000 more views per step: each step adds about 3 points (15 hours old, absolute scale).
+    const chart = Array.from({ length: 12 }, (_, index) => ({
+      ...video(`v${index + 1}`),
+      metrics: { views: (index + 1) * 50_000, likes: null, comments: null },
+    }));
+    const ev = {
+      ...video('ev', 'Xe điện VF3'),
+      metrics: { views: 3_000_000, likes: null, comments: null },
+    };
+    const { result } = await dryRunTrending({ general: videos(chart), '28': videos([ev]) });
+
+    const { topScores } = summarizeDryRun(result, activeNichesFromConfig(CONFIG));
+
+    expect(topScores).toHaveLength(DRY_RUN_TOP_SCORES);
+    expect(topScores[0]).toMatchObject({
+      title: 'Xe điện VF3',
+      niche: 'tech',
+      // BR-205: tech digest is 40 in the YAML, instant falls back to 80.
+      hotScore: 76,
+      hotLevel: 'digest',
+      velocityScore: 1,
+      velocityMethod: 'absolute',
+    });
+    expect(topScores[0]?.coverageScore).toBeCloseTo(1 / 3);
+    expect(topScores[0]?.recencyScore).toBeCloseTo(1 - 15 / 72);
+    expect(topScores.slice(1).map(({ title, niche }) => `${niche}:${title}`)).toEqual(
+      [12, 11, 10, 9, 8, 7, 6, 5, 4].map((n) => `trending:Video v${n}`),
+    );
+  });
+
+  it('compares the items of the dry run only and writes nothing (plan P4)', async () => {
+    const { result } = await dryRunTrending({
+      general: videos([video('v1'), video('v2')]),
+      '28': videos([]),
+    });
+
+    expect(result.scores.map((score) => score.breakdown.sampleSize)).toEqual([2, 2]);
+    expect(result.scores.map((score) => score.itemId)).toEqual(['youtube:v1', 'youtube:v2']);
+    expect(summarizeDryRun(result, activeNichesFromConfig(CONFIG)).scoreNote).toBe(
+      DRY_RUN_SCORE_NOTE,
+    );
+  });
+});
+
 describe('createDryRunRepositories', () => {
   it('writes nothing and starts quota at zero (spec 001 R9)', async () => {
     const repos = createDryRunRepositories(CONFIG);
@@ -201,7 +255,13 @@ describe('createDryRunRepositories', () => {
 
     expect(await repos.quota.getUsageToday('youtube', '2026-12-14')).toBe(0);
     expect(await repos.quota.getKeywordSearchCountToday('2026-12-14', 'xe điện')).toBe(0);
-    expect(await repos.nicheConfig.loadAppSettings()).toEqual({ excludeKeywords: ['xổ số'] });
+    // BR-205: the default thresholds come from the YAML, as the seed writes them (spec 003 P4).
+    expect(await repos.nicheConfig.loadAppSettings()).toEqual({
+      excludeKeywords: ['xổ số'],
+      thresholds: { instant: 80, digest: 50 },
+    });
+    await repos.scoring.saveItemScores('dry-run', [], new Date());
+    expect(await repos.scoring.loadScoringInputs(new Date(0))).toEqual([]);
     expect(await repos.sourceHealth.get(['youtube:search'])).toEqual(new Map());
   });
 });

@@ -54,50 +54,80 @@
 
 ## R2 — `packages/config`
 
-- [ ] **T2.1** `src/scoring-settings.ts`: `DEFAULT_SCORING_SETTINGS` (bảng R2), `scoringSettingsSchema`, `ScoringSettingsError`, `resolveScoringSettings(override)` (§3.2). Kiểu ra khớp `HotScoreSettings` của core. Export từ `@htr/config`.
+- [x] **T2.1** `src/scoring-settings.ts`: `DEFAULT_SCORING_SETTINGS` (bảng R2), `scoringSettingsSchema`, `ScoringSettingsError`, `resolveScoringSettings(override)` (§3.2). Kiểu ra khớp `HotScoreSettings` của core. Export từ `@htr/config`.
   - Test:
     - mặc định đúng bảng R2;
     - ghi đè một phần, cả trong `weights` và `velocityFullScore`;
     - tổng trọng số khác 1 bị từ chối;
     - khóa lạ và giá trị âm bị từ chối.
+  - Ghi chú:
+    - `ScoringSettings` là chính kiểu `HotScoreSettings` của core. `resolveScoringSettings` trả về kiểu đó, nên schema lệch với core thì typecheck báo ngay.
+    - `velocityFullScore` trong core đổi thành `Partial<Record<SourceType, number | undefined>>`, vì với `exactOptionalPropertyTypes` thì khóa tùy chọn của Zod có kiểu `number | undefined`. `scoreItems` vốn đã xử lý `undefined`.
+    - Tổng trọng số được phép lệch 0,001, kiểm sau khi ghép override với mặc định.
+    - `minAgeHours` nhận số thực dương (ví dụ 0,5 giờ); các khóa đếm (`maxItemAgeHours`, `percentileWindowDays`, `minPercentileSample`, `coverageCap`) phải là số nguyên dương.
   - Commit: `feat(config): add scoring settings (spec 003, BR-204)`
-- [ ] **T2.2** `src/hot-thresholds.ts`: `DEFAULT_HOT_THRESHOLDS`, `thresholdsSchema` và `checkThresholdOrder` chuyển từ `niche-config.ts` sang, `HotThresholdsError`, `resolveHotThresholds(value)` (§3.2, P1). `niche-config.ts` import lại. Export từ `@htr/config`.
+- [x] **T2.2** `src/hot-thresholds.ts`: `DEFAULT_HOT_THRESHOLDS`, `thresholdsSchema` và `checkThresholdOrder` chuyển từ `niche-config.ts` sang, `HotThresholdsError`, `resolveHotThresholds(value)` (§3.2, P1). `niche-config.ts` import lại. Export từ `@htr/config`.
   - Test (`BR-205`):
     - thiếu giá trị thì 80/50;
     - giá trị hợp lệ được dùng;
     - `instant <= digest` hay ngoài 0–100 bị từ chối;
     - test hiện có của `niche-config` vẫn pass.
   - Commit: `feat(config): resolve hot thresholds from app settings (spec 003, BR-205)`
+  - Ghi chú khi làm:
+    - `effectiveThresholds` cũng chuyển sang `hot-thresholds.ts` và được export. Hàm nhận cả `null` (một phía không đặt), để T4.2 dùng lại khi ghép ngưỡng của ngách (`ActiveNiche.thresholds`) với ngưỡng chung.
+    - `app_settings.thresholds` thiếu một phía thì phía đó lấy mặc định, rồi mới kiểm `instant > digest`.
 
 ## R3 — `packages/db`
 
-- [ ] **T3.1** Migration `…_spec003_item_scores.sql` (§3.3): bảng, FK cascade, check, index, RLS. `database.types.ts` sửa tay phần `item_scores` (P5). `migrations.test.ts` thêm bảng mới.
+- [x] **T3.1** Migration `…_spec003_item_scores.sql` (§3.3): bảng, FK cascade, check, index, RLS. `database.types.ts` sửa tay phần `item_scores` (P5). `migrations.test.ts` thêm bảng mới.
   - Test: bảng `item_scores` được tạo, bật RLS, có PK `(item_id, niche_id)` và FK `on delete cascade` tới `items` và `niches`.
   - Commit: `feat(db): add item_scores table (spec 003)`
-- [ ] **T3.2** `ActiveNiche.thresholds` (P1): `ACTIVE_NICHE_SELECT` và `rowToActiveNiche` đọc `threshold_instant`, `threshold_digest`; bộ nhớ trong và `activeNichesFromConfig` của dry-run điền trường này.
+  - Ghi chú khi làm:
+    - Migration `20261217140000_spec003_item_scores.sql`. Chưa chạy trên project thật (T6.1).
+    - `scan_id` tham chiếu `scans(id)` không kèm hành động khi xóa, đúng như plan §3.3. Hệ quả: một scan còn được `item_scores` tham chiếu thì không xóa được. Hiện chưa job nào xóa scan; khi làm job dọn dữ liệu (BR-502) cần chọn `on delete cascade` hay `set null` (cột đang `not null`).
+    - Thêm index `item_scores_scan_id_idx` cho khóa ngoại `scan_id`, giống cách spec 001 đánh index các khóa ngoại tới `scans`.
+    - `database.types.ts` sửa tay theo đúng định dạng CLI (khóa sắp theo thứ tự chữ cái, `item_scores` nằm giữa `item_niche_candidates` và `items`).
+- [x] **T3.2** `ActiveNiche.thresholds` (P1): `ACTIVE_NICHE_SELECT` và `rowToActiveNiche` đọc `threshold_instant`, `threshold_digest`; bộ nhớ trong và `activeNichesFromConfig` của dry-run điền trường này.
   - Test: ngưỡng riêng và `null` đi đúng vào `ActiveNiche`, ở cả Supabase (đọc dòng) và bộ nhớ trong.
   - Commit: `feat(db): load niche hot thresholds (spec 003, BR-205)`
-- [ ] **T3.3** `ScoringRepository` trong `Repositories` (`scoring`), bản bộ nhớ trong: `store.itemScores`, `loadScoringInputs(since)`, `saveItemScores(scanId, scores, computedAt)` (§3.3).
+  - Ghi chú khi làm:
+    - Phần `scan-fakes.ts` của T4.1 (`niche()` có `thresholds`) làm luôn ở đây, vì `thresholds` là trường bắt buộc của `ActiveNiche` và vài test worker truyền `niche()` vào chỗ cần `ActiveNiche`, nên typecheck đòi ngay. `niche()` dựng `thresholds` từ `thresholdInstant`, `thresholdDigest`, nên hai cách đặt ngưỡng trong test luôn khớp nhau.
+    - `NicheRow` của bộ nhớ trong bỏ `thresholds` khỏi phần lấy từ `ActiveNiche` và giữ hai cột như bảng `niches`.
+    - Dry-run chưa đưa `defaults.thresholds` của YAML vào `appSettings`, nên ngưỡng chung khi dry-run vẫn là mặc định 80/50. Seed hiện ghi đúng 80/50 nên kết quả như nhau; nếu YAML đổi ngưỡng chung thì T4.1 hoặc T4.3 nên thêm khóa `thresholds` vào `appSettings` của dry-run.
+- [x] **T3.3** `ScoringRepository` trong `Repositories` (`scoring`), bản bộ nhớ trong: `store.itemScores`, `loadScoringInputs(since)`, `saveItemScores(scanId, scores, computedAt)` (§3.3).
   - Test:
     - chỉ tin `metricsAvailable = true` đăng từ `since`, có snapshot;
     - lấy snapshot mới nhất;
     - kèm mọi ngách ứng viên;
     - upsert giữ điểm mới nhất của mỗi cặp.
   - Commit: `feat(db): add in-memory scoring repository (spec 003)`
-- [ ] **T3.4** Bản Supabase `src/supabase/scoring-repository.ts` (P3): truy vấn nhúng `item_metrics` (`order` + `limit 1`) và `item_niche_candidates`, đọc theo trang 1.000 dòng; `saveItemScores` upsert theo lô. Dòng trả về validate bằng Zod.
+  - Ghi chú khi làm:
+    - **Chưa thêm `scoring` vào kiểu `Repositories`.** Thêm vào đó thì mọi nơi dựng `Repositories` phải có ngay bản thật: Supabase (T3.4) và dry-run (T4.3). Vì vậy T3.3 chỉ thêm interface `ScoringRepository` và gắn bản bộ nhớ trong vào `InMemoryRepositories.scoring`. `Repositories.scoring` sẽ được thêm ở T4.2, lúc bước `score` bắt đầu dùng nó. Khi đó dry-run cũng phải có `scoring`, nên phần repository dry-run giữ lô trong bộ nhớ (P4) của T4.3 sẽ chuyển lên làm cùng T4.2. Phần `topScores` vẫn ở T4.3.
+    - Bản bộ nhớ trong kiểm như DB sẽ kiểm: khóa ngoại tới scan, tin và ngách; `hot_score` là số nguyên 0–100; một cặp (tin, ngách) không lặp trong cùng một lần ghi, vì Postgres từ chối upsert chạm một dòng hai lần trong một câu lệnh. Vi phạm thì không ghi gì.
+- [x] **T3.4** Bản Supabase `src/supabase/scoring-repository.ts` (P3): truy vấn nhúng `item_metrics` (`order` + `limit 1`) và `item_niche_candidates`, đọc theo trang 1.000 dòng; `saveItemScores` upsert theo lô. Dòng trả về validate bằng Zod.
   - Test:
     - chuyển dòng Supabase thành `ScoringInput`;
     - dòng không có snapshot bị bỏ;
     - dòng sai kiểu báo lỗi rõ ràng;
     - điểm chuyển thành dòng `item_scores` đúng tên cột.
   - Commit: `feat(db): add supabase scoring repository (spec 003)`
+  - Ghi chú khi làm:
+    - Truy vấn nhúng (`order` + `limit 1` trên `item_metrics`, `referencedTable`) chỉ typecheck được, chưa chạy với project thật. Bảng chưa có trên project (T6.1); kiểm ở T6.2. Nếu PostgREST không cắt bảng nhúng như mong đợi thì dùng phương án dự phòng P3 (view `item_latest_metrics`).
+    - `saveItemScores` upsert 500 dòng mỗi request (`SCORES_PER_UPSERT`), để thân request không quá lớn khi một lượt có nhiều cặp điểm.
+    - Dòng sai kiểu báo lỗi `items scoring select returned an invalid row: …`, kèm lỗi Zod đã định dạng.
+    - `createSupabaseRepositories` chưa có `scoring`, chờ T4.2 thêm `Repositories.scoring` (xem ghi chú T3.3).
 
 ## R4, R5, R6 — `apps/worker`
 
-- [ ] **T4.1** `scan-config.ts`: `ScanConfig` thêm `scoring` và `thresholds`, lỗi thành `ScanConfigError` qua `readSettings` (§3.4). `scan-fakes.ts`: `niche()` có `thresholds`.
+- [x] **T4.1** `scan-config.ts`: `ScanConfig` thêm `scoring` và `thresholds`, lỗi thành `ScanConfigError` qua `readSettings` (§3.4). `scan-fakes.ts`: `niche()` có `thresholds`.
   - Test: `app_settings.scoring` sai và `app_settings.thresholds` sai làm job dừng với `ScanConfigError` trước khi mở scan.
   - Commit: `feat(worker): load scoring settings (spec 003)`
-- [ ] **T4.2** `jobs/score-step.ts`: `scoreScan(ctx)` (§3.4). `LOG_STEPS` thêm `score`. Ghép vào `scan-trending` và `scan-niche` sau `persist`. `ScanJobResult.scores`, `counts` thêm `scores`, `instant`, `digest`.
+  - Ghi chú khi làm:
+    - Phần `scan-fakes.ts` đã làm ở T3.2.
+    - Kiểm thứ tự ngưỡng của từng ngách sau khi ghép (P1) đặt luôn trong `loadScanConfig`, để ngách vi phạm cũng dừng job với `ScanConfigError` trước khi mở scan, như các lỗi cấu hình khác. Lỗi ghi rõ slug: `Invalid thresholds of niche <slug>: …`.
+    - `nicheHotThresholds(niche, defaults)` được export để T4.2 dùng khi dựng `ScoringNiche`.
+    - Test mới ở `scan-config.test.ts` (mặc định, đọc giá trị, hai khóa sai, ngưỡng ngách sai) và một test mức job ở `scan-niche.test.ts`. Không thêm vào `scan-trending.test.ts` vì file đã 310 dòng.
+- [x] **T4.2** `jobs/score-step.ts`: `scoreScan(ctx)` (§3.4). `LOG_STEPS` thêm `score`. Ghép vào `scan-trending` và `scan-niche` sau `persist`. `ScanJobResult.scores`, `counts` thêm `scores`, `instant`, `digest`.
   - Test:
     - `BR-204`: hai job ghi `item_scores` cho mọi cặp (video ≤ 72 giờ, ngách ứng viên), có dòng log `score`;
     - `BR-206`: tin RSS và tin không có số liệu không được chấm;
@@ -106,28 +136,49 @@
     - lỗi ghi `item_scores` làm scan `failed`, tin đã `persist` vẫn còn;
     - `scans.stats` có `scores`, `instant`, `digest`.
   - Commit: `feat(worker): score items after each scan (spec 003, BR-204)`
-- [ ] **T4.3** Dry-run (§3.5, P4): repository dry-run giữ lô trong bộ nhớ cho `loadScoringInputs`; `DryRunSummary` thêm `topScores` và `scoreNote`; `appSettings` dry-run có `thresholds`.
+  - Ghi chú khi làm:
+    - `Repositories` có thêm `scoring`; Supabase, bộ nhớ trong và dry-run đều điền (xem ghi chú T3.3).
+    - Phần repository dry-run của T4.3 (P4) làm luôn ở đây vì dry-run phải có `scoring`: `jobs/dry-run-scoring.ts`, lớp `DryRunBatch` vừa là `items` vừa là `scoring` của dry-run. Nó giữ lô `persistBatch` nhận được và trả lại làm tập so sánh; `itemId` là `itemKey`, không ghi gì. Test ở `dry-run-scoring.test.ts`. T4.3 còn `topScores`, `scoreNote` và khóa `thresholds` trong `appSettings` dry-run.
+    - `computed_at` là `run.startedAt`, cùng mốc với recency.
+    - `ScanRun.finish` nhận thêm `scores` (tham số bắt buộc, để không job nào quên truyền).
+    - Test ở `score-step.test.ts`, có thêm trường hợp so với tin đã lưu từ lượt trước (đủ 30 tin thì chuyển sang bách phân vị). Điểm kỳ vọng (26, 76) tính tay, ghi trong comment đầu file.
+- [x] **T4.3** Dry-run (§3.5, P4): repository dry-run giữ lô trong bộ nhớ cho `loadScoringInputs`; `DryRunSummary` thêm `topScores` và `scoreNote`; `appSettings` dry-run có `thresholds`.
   - Test:
     - `topScores` gồm 10 cặp điểm cao nhất, có tiêu đề và ngách đúng;
     - tập so sánh chỉ gồm tin của lượt dry-run;
     - dry-run không ghi gì.
   - Commit: `feat(worker): add hot scores to the dry-run summary (spec 003)`
+  - Ghi chú khi làm:
+    - Repository dry-run giữ lô đã làm ở T4.2 (`DryRunBatch`). Task này thêm `topScores` (`DRY_RUN_TOP_SCORES = 10`), `scoreNote` và khóa `thresholds` lấy từ `defaults.thresholds` của YAML trong `appSettings` dry-run.
+    - `scoreNote` viết tiếng Anh như phần còn lại của đầu ra CLI và log (dành cho người vận hành, không phải creator).
+    - `topScores` sắp theo `hotScore` giảm dần; điểm bằng nhau giữ thứ tự của `scoreItems`.
+    - Chưa chạy dry-run thật với YouTube; để T6.2.
 
 ## R8 — Tài liệu
 
-- [ ] **T5.1** Cập nhật tài liệu (§3.6):
+- [x] **T5.1** Cập nhật tài liệu (§3.6):
   - `data-model.md`: bảng `item_scores`; `topics.hot_score` là điểm chủ đề;
   - `overview.md`: bước 5, phần tin;
   - README: `app_settings.scoring`, cách đọc `score_breakdown`, `topScores`, hai khóa 72 giờ;
   - glossary: "Điểm hot của tin".
   - Kiểm tra: `pnpm lint`.
   - Commit: `docs: document item hot scores (spec 003)`
+  - Ghi chú khi làm:
+    - README có thêm mục "Điểm hot của tin": bảng khóa `app_settings.scoring`, ngưỡng, hai khóa 72 giờ, cách đọc `score_breakdown` và một câu SQL xem điểm cao nhất của một ngách. Mục dry-run có thêm `topScores`, `scoreNote`.
+    - Glossary: tên trong code là `itemScore` (kiểu `ItemScore`, bảng `item_scores`).
+    - Bảng R3 của spec không có `created_at`, khác quy ước "mọi bảng có `created_at`" của `data-model.md`. Người dùng quyết định thêm (2026-12-17): `created_at timestamptz not null default now()`, sửa thẳng migration `20261217140000` vì migration chưa chạy lên project. Upsert không gửi cột này nên nó giữ lần chấm đầu tiên. `database.types.ts` sửa tay theo.
 
 ## Nghiệm thu với dịch vụ thật (spec mục 6)
 
 - [ ] **T6.1** **[cần key quản trị]** `pnpm db:migrate`, rồi `pnpm db:types`. Diff của `database.types.ts` phải rỗng, hoặc chỉ khác thứ tự so với bản sửa tay (P5). Kiểm tra `item_scores` bật RLS.
   - Không có biến quản trị thì dừng và hỏi người dùng (plan mục 8: merge rồi chạy `migrate.yml`).
-- [ ] **T6.2** **[cần key]** `job:scan-trending --dry-run`. Ghi lại `topScores` và số cặp dùng ngưỡng tuyệt đối.
+- [x] **T6.2** **[cần key]** `job:scan-trending --dry-run`. Ghi lại `topScores` và số cặp dùng ngưỡng tuyệt đối.
+  - Kết quả (2026-12-17):
+    - `succeeded`, 6 units YouTube, 5,3 giây cả lượt. 454 tin (294 video, 160 RSS, 106 RSS quá cũ bị bỏ).
+    - Bước `score`: 111 video được chấm, 112 cặp (tin, ngách), 1 ms. 60 `digest`, 52 `ignore`, 0 `instant`.
+    - **0 cặp dùng thang tuyệt đối.** Mỗi chart category trả 50 video, chart chung 100, nên mọi nhóm (ngách, `youtube`) đều đủ 30 tin cho bách phân vị. Spec R5 dự đoán ngược lại; câu `scoreNote` đã sửa cho đúng (commit `fix(worker): reword the dry-run score note`).
+    - `topScores` cao nhất 78 (trending, "All-star 2026…"), rồi 75, 74 (auto), 73 (entertainment), 72, 72 (tech), 71, 69 (beauty), 69, 68. Không tin nào chạm 80: với một nguồn, `coverageScore` chỉ là 1/3 nên điểm tối đa là 50 + 10 + 20 = 80, chỉ đạt khi tốc độ đứng đầu nhóm và tin vừa đăng. Đây đúng là ý của công thức (instant cần nhiều nguồn, spec 004), nhưng nên ghi nhận khi chỉnh ngưỡng.
+- **Kiểm P3 trước T6.3** (2026-12-17, chỉ đọc): chạy chính `SupabaseScoringRepository.loadScoringInputs` với project thật, `since` = 7 ngày trước. 531 tin, 706 ms, toàn YouTube. 334 tin có nhiều snapshot; snapshot đọc qua bảng nhúng trùng snapshot mới nhất đọc riêng ở cả 531 tin. Truy vấn nhúng `order` + `limit 1` chạy đúng, không cần view dự phòng.
 - [ ] **T6.3** **[cần key]** Chạy thật `job:scan-trending` và `job:scan-niche`. Kiểm tra bằng REST chỉ đọc:
   - mỗi video ≤ 72 giờ có điểm cho từng ngách ứng viên;
   - không có điểm cho tin RSS;

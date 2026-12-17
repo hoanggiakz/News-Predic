@@ -25,6 +25,7 @@ import {
   rowToSourceHealth,
   sourceHealthToRow,
 } from './rows';
+import { SupabaseScoringRepository } from './scoring-repository';
 
 // PostgREST returns at most max_rows (1000, packages/db/supabase/config.jsonc) per request, so
 // reads that can grow past it are paged.
@@ -156,5 +157,6 @@ export function createSupabaseRepositories(db: DbClient): Repositories {
     items: new SupabaseItemRepository(db),
     sourceHealth: new SupabaseSourceHealthRepository(db),
     nicheConfig: new SupabaseNicheConfigRepository(db),
+    scoring: new SupabaseScoringRepository(db),
   };
 }

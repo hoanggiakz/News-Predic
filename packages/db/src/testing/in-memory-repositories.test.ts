@@ -130,8 +130,19 @@ describe('InMemoryNicheConfigRepository', () => {
         includeKeywords: [{ term: 'xe điện', priority: 'high' }],
         excludeKeywords: ['quảng cáo'],
         rssFeeds: [],
+        thresholds: { instant: null, digest: null },
       },
     ]);
+  });
+
+  it('BR-205: loads each niche its own thresholds, null where it sets none', async () => {
+    const { nicheConfig } = createInMemoryRepositories({
+      niches: [{ ...niche('n1', 'cars', true), thresholdInstant: 85 }],
+    });
+
+    const [active] = await nicheConfig.loadActiveNiches();
+
+    expect(active?.thresholds).toEqual({ instant: 85, digest: null });
   });
 
   it('loads only the feeds that are switched on (spec 002 R5)', async () => {

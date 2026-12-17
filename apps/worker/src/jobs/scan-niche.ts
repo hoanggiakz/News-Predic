@@ -12,6 +12,7 @@ import { MAX_VIDEO_IDS_PER_CALL, type YoutubeClient, type YoutubeError } from '@
 
 import { ScanCollector } from './collector';
 import { loadScanConfig, type ScanConfig } from './scan-config';
+import { scoreCounts, scoreScan } from './score-step';
 import { withScan, type ScanDeps, type ScanJobResult, type ScanRun } from './scan-run';
 import { SOURCE_KEYS, SourceHealthTracker } from './source-health-tracker';
 
@@ -192,15 +193,21 @@ export async function runScanNiche(deps: ScanNicheDeps): Promise<ScanJobResult> 
     await health.save();
     const keywordCandidates = run.matchKeywords(collector, config.niches);
     const persisted = await run.persist(collector);
+    const scored = await scoreScan({ deps, config, run });
 
-    return run.finish(collector, {
-      keywords: targets.length,
-      items: collector.itemCount,
-      candidates: collector.batch().candidates.length,
-      keywordCandidates,
-      excluded: collector.excluded,
-      newItems: persisted.newItems,
-      newCandidates: persisted.newCandidates,
-    });
+    return run.finish(
+      collector,
+      {
+        keywords: targets.length,
+        items: collector.itemCount,
+        candidates: collector.batch().candidates.length,
+        keywordCandidates,
+        excluded: collector.excluded,
+        newItems: persisted.newItems,
+        newCandidates: persisted.newCandidates,
+        ...scoreCounts(scored),
+      },
+      scored.scores,
+    );
   });
 }

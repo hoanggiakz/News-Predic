@@ -24,7 +24,7 @@ export type HotScoreSettings = {
   /** Floor of the age a velocity is divided by, so a video minutes old gets no inflated rate. */
   minAgeHours: number;
   /** Views per hour that score 1 on the absolute scale; absent for sources with no metrics. */
-  velocityFullScore: Partial<Record<SourceType, number>>;
+  velocityFullScore: Partial<Record<SourceType, number | undefined>>;
 };
 
 export type HotThresholds = { instant: number; digest: number };
