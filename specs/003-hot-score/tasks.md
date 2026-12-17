@@ -94,13 +94,16 @@
     - Phần `scan-fakes.ts` của T4.1 (`niche()` có `thresholds`) làm luôn ở đây, vì `thresholds` là trường bắt buộc của `ActiveNiche` và vài test worker truyền `niche()` vào chỗ cần `ActiveNiche`, nên typecheck đòi ngay. `niche()` dựng `thresholds` từ `thresholdInstant`, `thresholdDigest`, nên hai cách đặt ngưỡng trong test luôn khớp nhau.
     - `NicheRow` của bộ nhớ trong bỏ `thresholds` khỏi phần lấy từ `ActiveNiche` và giữ hai cột như bảng `niches`.
     - Dry-run chưa đưa `defaults.thresholds` của YAML vào `appSettings`, nên ngưỡng chung khi dry-run vẫn là mặc định 80/50. Seed hiện ghi đúng 80/50 nên kết quả như nhau; nếu YAML đổi ngưỡng chung thì T4.1 hoặc T4.3 nên thêm khóa `thresholds` vào `appSettings` của dry-run.
-- [ ] **T3.3** `ScoringRepository` trong `Repositories` (`scoring`), bản bộ nhớ trong: `store.itemScores`, `loadScoringInputs(since)`, `saveItemScores(scanId, scores, computedAt)` (§3.3).
+- [x] **T3.3** `ScoringRepository` trong `Repositories` (`scoring`), bản bộ nhớ trong: `store.itemScores`, `loadScoringInputs(since)`, `saveItemScores(scanId, scores, computedAt)` (§3.3).
   - Test:
     - chỉ tin `metricsAvailable = true` đăng từ `since`, có snapshot;
     - lấy snapshot mới nhất;
     - kèm mọi ngách ứng viên;
     - upsert giữ điểm mới nhất của mỗi cặp.
   - Commit: `feat(db): add in-memory scoring repository (spec 003)`
+  - Ghi chú khi làm:
+    - **Chưa thêm `scoring` vào kiểu `Repositories`.** Thêm vào đó thì mọi nơi dựng `Repositories` phải có ngay bản thật: Supabase (T3.4) và dry-run (T4.3). Vì vậy T3.3 chỉ thêm interface `ScoringRepository` và gắn bản bộ nhớ trong vào `InMemoryRepositories.scoring`. `Repositories.scoring` sẽ được thêm ở T4.2, lúc bước `score` bắt đầu dùng nó. Khi đó dry-run cũng phải có `scoring`, nên phần repository dry-run giữ lô trong bộ nhớ (P4) của T4.3 sẽ chuyển lên làm cùng T4.2. Phần `topScores` vẫn ở T4.3.
+    - Bản bộ nhớ trong kiểm như DB sẽ kiểm: khóa ngoại tới scan, tin và ngách; `hot_score` là số nguyên 0–100; một cặp (tin, ngách) không lặp trong cùng một lần ghi, vì Postgres từ chối upsert chạm một dòng hai lần trong một câu lệnh. Vi phạm thì không ghi gì.
 - [ ] **T3.4** Bản Supabase `src/supabase/scoring-repository.ts` (P3): truy vấn nhúng `item_metrics` (`order` + `limit 1`) và `item_niche_candidates`, đọc theo trang 1.000 dòng; `saveItemScores` upsert theo lô. Dòng trả về validate bằng Zod.
   - Test:
     - chuyển dòng Supabase thành `ScoringInput`;

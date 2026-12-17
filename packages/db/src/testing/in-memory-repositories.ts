@@ -14,6 +14,7 @@ import type {
 } from '../repositories';
 
 import { InMemoryItemRepository } from './in-memory-items';
+import { InMemoryScoringRepository } from './in-memory-scoring';
 import { InMemoryNicheSeedRepository } from './in-memory-seed';
 import { InMemoryStore, settle, type NicheRow } from './in-memory-store';
 
@@ -130,6 +131,8 @@ export type InMemoryRepositories = Repositories & {
   sourceHealth: InMemorySourceHealthRepository;
   nicheConfig: InMemoryNicheConfigRepository;
   nicheSeed: InMemoryNicheSeedRepository;
+  // Joins Repositories once the score step uses it (spec 003 T4.2).
+  scoring: InMemoryScoringRepository;
 };
 
 /** All fakes over one shared store, so foreign keys between them hold as in the database. */
@@ -154,5 +157,6 @@ export function createInMemoryRepositories(
     sourceHealth: new InMemorySourceHealthRepository(store),
     nicheConfig: new InMemoryNicheConfigRepository(store),
     nicheSeed: new InMemoryNicheSeedRepository(store),
+    scoring: new InMemoryScoringRepository(store),
   };
 }

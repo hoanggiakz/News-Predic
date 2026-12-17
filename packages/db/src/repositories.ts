@@ -1,5 +1,12 @@
 import type { KEYWORD_PRIORITIES } from '@htr/config';
-import type { FinalScanStatus, Item, SourceHealth, SourceType } from '@htr/core';
+import type {
+  FinalScanStatus,
+  Item,
+  ItemScore,
+  ScoringInput,
+  SourceHealth,
+  SourceType,
+} from '@htr/core';
 
 import type { Json } from './database.types';
 import type { NicheSeedPlan, SeedState } from './seed/types';
@@ -117,6 +124,20 @@ export type ActiveNiche = {
    */
   thresholds: { instant: number | null; digest: number | null };
 };
+
+/** Spec 003 R3: what the score step reads and writes. */
+export interface ScoringRepository {
+  /**
+   * Items with metrics (BR-206) published at or after `since`, each with its latest snapshot and
+   * every niche it is a candidate for. Items without a snapshot are left out: nothing to compare.
+   */
+  loadScoringInputs(since: Date): Promise<ScoringInput[]>;
+  /**
+   * Upserts on (item_id, niche_id), so only the latest score of each pair is kept (spec 003 Q5).
+   * Pairs must be unique within one call, as in a single SQL upsert.
+   */
+  saveItemScores(scanId: string, scores: readonly ItemScore[], computedAt: Date): Promise<void>;
+}
 
 export interface NicheConfigRepository {
   /** Enabled niches with their keywords; disabled niches are never scanned (BR-603). */
