@@ -66,13 +66,16 @@
     - Tổng trọng số được phép lệch 0,001, kiểm sau khi ghép override với mặc định.
     - `minAgeHours` nhận số thực dương (ví dụ 0,5 giờ); các khóa đếm (`maxItemAgeHours`, `percentileWindowDays`, `minPercentileSample`, `coverageCap`) phải là số nguyên dương.
   - Commit: `feat(config): add scoring settings (spec 003, BR-204)`
-- [ ] **T2.2** `src/hot-thresholds.ts`: `DEFAULT_HOT_THRESHOLDS`, `thresholdsSchema` và `checkThresholdOrder` chuyển từ `niche-config.ts` sang, `HotThresholdsError`, `resolveHotThresholds(value)` (§3.2, P1). `niche-config.ts` import lại. Export từ `@htr/config`.
+- [x] **T2.2** `src/hot-thresholds.ts`: `DEFAULT_HOT_THRESHOLDS`, `thresholdsSchema` và `checkThresholdOrder` chuyển từ `niche-config.ts` sang, `HotThresholdsError`, `resolveHotThresholds(value)` (§3.2, P1). `niche-config.ts` import lại. Export từ `@htr/config`.
   - Test (`BR-205`):
     - thiếu giá trị thì 80/50;
     - giá trị hợp lệ được dùng;
     - `instant <= digest` hay ngoài 0–100 bị từ chối;
     - test hiện có của `niche-config` vẫn pass.
   - Commit: `feat(config): resolve hot thresholds from app settings (spec 003, BR-205)`
+  - Ghi chú khi làm:
+    - `effectiveThresholds` cũng chuyển sang `hot-thresholds.ts` và được export. Hàm nhận cả `null` (một phía không đặt), để T4.2 dùng lại khi ghép ngưỡng của ngách (`ActiveNiche.thresholds`) với ngưỡng chung.
+    - `app_settings.thresholds` thiếu một phía thì phía đó lấy mặc định, rồi mới kiểm `instant > digest`.
 
 ## R3 — `packages/db`
 
