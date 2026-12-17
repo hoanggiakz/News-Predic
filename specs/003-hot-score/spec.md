@@ -1,6 +1,6 @@
 # Spec 003 — Điểm hot của tin
 
-- **Trạng thái:** Bản nháp, chờ người dùng duyệt (các câu hỏi ở mục 7)
+- **Trạng thái:** Đã duyệt (2026-12-17), gồm các đề xuất ở mục 7
 - **Ngày:** 2026-12-17
 - **Phụ thuộc:** Spec 001 và 002 hoàn tất (đã merge vào `main`, PR #7, #10). Ghi chú tồn đọng đã xử lý (PR #11).
 - **BR liên quan:** BR-201, BR-204, BR-205, BR-206 (chỉ phần "không suy diễn"), BR-207 (chỉ để chừa chỗ cho spec 004), BR-504, BR-601
@@ -160,6 +160,8 @@ Không thêm dependency.
 - [ ] Một lượt `scan-trending` (YouTube, RSS và chấm điểm) dưới 2 phút.
 
 ## 7. Câu hỏi mở
+
+> **Đã trả lời (người dùng, 2026-12-17):** làm theo mọi đề xuất dưới đây. Chấm điểm ở mức tin cho từng ngách ứng viên; tin không có số liệu để spec 004. `velocity` theo glossary (trung bình từ lúc đăng). Ngưỡng tuyệt đối 50.000 lượt xem/giờ. Chỉ giữ điểm mới nhất. Bước `score` ở cuối hai job quét. Phiên bản công thức là hằng trong code. Hai khóa 72 giờ riêng.
 
 1. **Chấm điểm ở mức tin trước khi có chủ đề?** Glossary định nghĩa `hotScore` như điểm của chủ đề, và chủ đề mới là thứ được gửi. BR-207 lại nói điểm chủ đề là "điểm cao nhất trong các tin của nó", tức là tin cũng có điểm. *Đề xuất: spec 003 chấm từng tin cho từng ngách ứng viên (bảng `item_scores`). Spec 004 dùng lại các hàm để chấm chủ đề với độ phủ nguồn của cả chủ đề.*
    - Hệ quả: ở mức tin, `coverageScore` luôn là 1/3, nên điểm tin cao nhất là 80 (50 + 10 + 20). Mức `instant` của tin gần như không xảy ra; mức hot thật để gửi là của chủ đề.
