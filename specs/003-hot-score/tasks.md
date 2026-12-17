@@ -37,7 +37,7 @@
     - `percentileRank` ném `RangeError` với mẫu rỗng, vì mẫu luôn có chính tin đó; mẫu rỗng là lỗi của nơi gọi.
     - `hotScore` làm tròn sau khi bỏ nhiễu số thực (`toFixed(9)`). Test có ví dụ 16,5 mà số thực tính ra 16,499999999999996; `Math.round` thường sẽ cho 16.
   - Commit: `feat(core): add hot score formula v1 (spec 003, BR-204, BR-205)`
-- [ ] **T1.2** `src/score-items.ts`: kiểu `ScoringInput`, `ItemScore`, `ScoreBreakdown`, hàm `scoreItems(input)` (§3.1, P2). Dùng `isItemFresh` có sẵn cho BR-201. Export từ `@htr/core`.
+- [x] **T1.2** `src/score-items.ts`: kiểu `ScoringInput`, `ItemScore`, `ScoreBreakdown`, hàm `scoreItems(input)` (§3.1, P2). Dùng `isItemFresh` có sẵn cho BR-201. Export từ `@htr/core`.
   - Test:
     - `BR-204`: mỗi tin được chấm cho từng ngách ứng viên, so với đúng nhóm `(ngách, sourceType)`; tin khác ngách hay khác loại nguồn không vào mẫu;
     - `BR-204`: tin quá 72 giờ vẫn vào mẫu so sánh nhưng không được chấm (`BR-201`);
@@ -45,6 +45,11 @@
     - `BR-205`: mỗi ngách dùng ngưỡng của mình;
     - `breakdown` đủ trường của spec R3, `sourceCoverage = 1`, `formulaVersion = 'v1'`;
     - `counts` khớp số cặp theo mức hot và số cặp dùng ngưỡng tuyệt đối.
+  - Ghi chú:
+    - `scoreItems` trả `{ scores, counts }`. `ScoringNiche = { id, thresholds }` mang ngưỡng đã ghép xong (của ngách, hoặc mặc định), nên core không cần biết `app_settings`.
+    - Tập so sánh được lọc lại theo `percentileWindowDays` ngay trong core, để hàm đúng BR-204 dù nơi gọi nạp dư.
+    - Tin không có lượt xem (`views = null`) vừa không được chấm vừa không vào mẫu (BR-206).
+    - Loại nguồn chưa có `velocityFullScore` mà mẫu chưa đủ thì cặp đó không được chấm. Test dùng `threads` cho trường hợp này.
   - Commit: `feat(core): score items per candidate niche (spec 003, BR-201, BR-204)`
 
 ## R2 — `packages/config`
