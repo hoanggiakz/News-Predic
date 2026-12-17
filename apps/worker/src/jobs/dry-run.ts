@@ -32,6 +32,11 @@ export function activeNichesFromConfig(config: NicheConfig): ActiveNiche[] {
       excludeKeywords: [...niche.excludeKeywords],
       // The seed file has no per-feed switch: every feed it lists is on (spec 002 R5).
       rssFeeds: niche.rss.map(({ name, url }) => ({ name, url })),
+      // Either side may be left out in the YAML, the same as a null column after the seed.
+      thresholds: {
+        instant: niche.thresholds?.instant ?? null,
+        digest: niche.thresholds?.digest ?? null,
+      },
     }));
 }
 

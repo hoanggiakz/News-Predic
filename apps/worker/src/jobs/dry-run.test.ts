@@ -49,6 +49,7 @@ const CONFIG: NicheConfig = nicheConfigSchema.parse({
     nicheEntry('trending'),
     nicheEntry('tech', {
       youtube: { categoryIds: ['28'] },
+      thresholds: { digest: 40 },
       keywords: [{ term: 'xe điện', priority: 'high' }],
       rss: [{ name: 'Khoa học công nghệ', url: TECH_FEED }],
     }),
@@ -90,6 +91,7 @@ describe('activeNichesFromConfig', () => {
         includeKeywords: [],
         excludeKeywords: [],
         rssFeeds: [],
+        thresholds: { instant: null, digest: null },
       },
       {
         id: 'tech',
@@ -103,6 +105,8 @@ describe('activeNichesFromConfig', () => {
             url: 'https://vnexpress.net/rss/khoa-hoc-cong-nghe.rss',
           },
         ],
+        // BR-205: a side the YAML leaves out is null, as after the seed.
+        thresholds: { instant: null, digest: 40 },
       },
     ]);
   });

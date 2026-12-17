@@ -101,14 +101,17 @@ export class InMemoryNicheConfigRepository implements NicheConfigRepository {
   loadActiveNiches(): Promise<ActiveNiche[]> {
     const active = [...this.store.niches.values()]
       .filter((niche) => niche.enabled)
-      .map(({ id, slug, youtubeCategoryIds, includeKeywords, excludeKeywords, rssFeeds }) =>
+      .map((niche) =>
         structuredClone({
-          id,
-          slug,
-          youtubeCategoryIds,
-          includeKeywords,
-          excludeKeywords,
-          rssFeeds: rssFeeds.filter((feed) => feed.enabled).map(({ name, url }) => ({ name, url })),
+          id: niche.id,
+          slug: niche.slug,
+          youtubeCategoryIds: niche.youtubeCategoryIds,
+          includeKeywords: niche.includeKeywords,
+          excludeKeywords: niche.excludeKeywords,
+          rssFeeds: niche.rssFeeds
+            .filter((feed) => feed.enabled)
+            .map(({ name, url }) => ({ name, url })),
+          thresholds: { instant: niche.thresholdInstant, digest: niche.thresholdDigest },
         }),
       );
     return Promise.resolve(active);

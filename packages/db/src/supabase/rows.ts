@@ -129,6 +129,8 @@ export const activeNicheRowSchema = z.object({
   id: z.string(),
   slug: z.string(),
   youtube_category_ids: z.array(z.string()),
+  threshold_instant: z.number().nullable(),
+  threshold_digest: z.number().nullable(),
   niche_keywords: z.array(
     z.object({
       term: z.string(),
@@ -140,7 +142,8 @@ export const activeNicheRowSchema = z.object({
 });
 
 export const ACTIVE_NICHE_SELECT =
-  'id, slug, youtube_category_ids, niche_keywords(term, kind, priority), niche_rss_feeds(name, url, enabled)';
+  'id, slug, youtube_category_ids, threshold_instant, threshold_digest, ' +
+  'niche_keywords(term, kind, priority), niche_rss_feeds(name, url, enabled)';
 
 export function rowToActiveNiche(row: unknown): ActiveNiche {
   const niche = activeNicheRowSchema.parse(row);
@@ -157,5 +160,6 @@ export function rowToActiveNiche(row: unknown): ActiveNiche {
     rssFeeds: niche.niche_rss_feeds
       .filter((feed) => feed.enabled)
       .map(({ name, url }) => ({ name, url })),
+    thresholds: { instant: niche.threshold_instant, digest: niche.threshold_digest },
   };
 }

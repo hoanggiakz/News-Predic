@@ -111,6 +111,11 @@ export type ActiveNiche = {
   excludeKeywords: string[];
   /** The niche's category feeds that are switched on (spec 002 R5); disabled feeds are left out. */
   rssFeeds: { name: string; url: string }[];
+  /**
+   * The niche's own hot thresholds (BR-205); null where it sets none, so that side falls back to
+   * app_settings.thresholds (spec 003 plan P1).
+   */
+  thresholds: { instant: number | null; digest: number | null };
 };
 
 export interface NicheConfigRepository {

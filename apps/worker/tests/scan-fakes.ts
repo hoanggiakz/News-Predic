@@ -1,5 +1,5 @@
 import type { Item } from '@htr/core';
-import type { Json } from '@htr/db';
+import type { ActiveNiche, Json } from '@htr/db';
 import { createInMemoryRepositories, type NicheRow } from '@htr/db/testing';
 import type {
   FetchFeedInput,
@@ -39,8 +39,15 @@ export function videos(items: Item[], unitsUsed = 1): VideosResult {
   return { items, rawBySourceId: new Map(), invalid: [], unitsUsed };
 }
 
-export function niche(slug: string, fields: Partial<NicheRow> = {}): NicheRow {
-  return {
+/**
+ * A niche row for the in-memory store. It also carries the ActiveNiche thresholds built from its
+ * two columns, so tests can pass it where the jobs take an ActiveNiche.
+ */
+export function niche(
+  slug: string,
+  fields: Partial<NicheRow> = {},
+): NicheRow & Pick<ActiveNiche, 'thresholds'> {
+  const row: NicheRow = {
     id: `niche-${slug}`,
     slug,
     name: slug,
@@ -53,6 +60,7 @@ export function niche(slug: string, fields: Partial<NicheRow> = {}): NicheRow {
     excludeKeywords: [],
     ...fields,
   };
+  return { ...row, thresholds: { instant: row.thresholdInstant, digest: row.thresholdDigest } };
 }
 
 /** An article as the RSS client maps it (spec 002 R2): no metrics, no YouTube fields. */

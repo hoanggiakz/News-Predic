@@ -48,7 +48,8 @@ export type CandidateRow = {
 };
 
 // rssFeeds is stored with its enabled flag; loadActiveNiches leaves the disabled ones out.
-export type NicheRow = Omit<ActiveNiche, 'rssFeeds'> & {
+// thresholds is stored as two columns, as in the niches table.
+export type NicheRow = Omit<ActiveNiche, 'rssFeeds' | 'thresholds'> & {
   name: string;
   enabled: boolean;
   thresholdInstant: number | null;

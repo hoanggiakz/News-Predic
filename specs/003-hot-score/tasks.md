@@ -87,9 +87,13 @@
     - `scan_id` tham chiếu `scans(id)` không kèm hành động khi xóa, đúng như plan §3.3. Hệ quả: một scan còn được `item_scores` tham chiếu thì không xóa được. Hiện chưa job nào xóa scan; khi làm job dọn dữ liệu (BR-502) cần chọn `on delete cascade` hay `set null` (cột đang `not null`).
     - Thêm index `item_scores_scan_id_idx` cho khóa ngoại `scan_id`, giống cách spec 001 đánh index các khóa ngoại tới `scans`.
     - `database.types.ts` sửa tay theo đúng định dạng CLI (khóa sắp theo thứ tự chữ cái, `item_scores` nằm giữa `item_niche_candidates` và `items`).
-- [ ] **T3.2** `ActiveNiche.thresholds` (P1): `ACTIVE_NICHE_SELECT` và `rowToActiveNiche` đọc `threshold_instant`, `threshold_digest`; bộ nhớ trong và `activeNichesFromConfig` của dry-run điền trường này.
+- [x] **T3.2** `ActiveNiche.thresholds` (P1): `ACTIVE_NICHE_SELECT` và `rowToActiveNiche` đọc `threshold_instant`, `threshold_digest`; bộ nhớ trong và `activeNichesFromConfig` của dry-run điền trường này.
   - Test: ngưỡng riêng và `null` đi đúng vào `ActiveNiche`, ở cả Supabase (đọc dòng) và bộ nhớ trong.
   - Commit: `feat(db): load niche hot thresholds (spec 003, BR-205)`
+  - Ghi chú khi làm:
+    - Phần `scan-fakes.ts` của T4.1 (`niche()` có `thresholds`) làm luôn ở đây, vì `thresholds` là trường bắt buộc của `ActiveNiche` và vài test worker truyền `niche()` vào chỗ cần `ActiveNiche`, nên typecheck đòi ngay. `niche()` dựng `thresholds` từ `thresholdInstant`, `thresholdDigest`, nên hai cách đặt ngưỡng trong test luôn khớp nhau.
+    - `NicheRow` của bộ nhớ trong bỏ `thresholds` khỏi phần lấy từ `ActiveNiche` và giữ hai cột như bảng `niches`.
+    - Dry-run chưa đưa `defaults.thresholds` của YAML vào `appSettings`, nên ngưỡng chung khi dry-run vẫn là mặc định 80/50. Seed hiện ghi đúng 80/50 nên kết quả như nhau; nếu YAML đổi ngưỡng chung thì T4.1 hoặc T4.3 nên thêm khóa `thresholds` vào `appSettings` của dry-run.
 - [ ] **T3.3** `ScoringRepository` trong `Repositories` (`scoring`), bản bộ nhớ trong: `store.itemScores`, `loadScoringInputs(since)`, `saveItemScores(scanId, scores, computedAt)` (§3.3).
   - Test:
     - chỉ tin `metricsAvailable = true` đăng từ `since`, có snapshot;
