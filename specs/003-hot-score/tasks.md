@@ -79,9 +79,14 @@
 
 ## R3 — `packages/db`
 
-- [ ] **T3.1** Migration `…_spec003_item_scores.sql` (§3.3): bảng, FK cascade, check, index, RLS. `database.types.ts` sửa tay phần `item_scores` (P5). `migrations.test.ts` thêm bảng mới.
+- [x] **T3.1** Migration `…_spec003_item_scores.sql` (§3.3): bảng, FK cascade, check, index, RLS. `database.types.ts` sửa tay phần `item_scores` (P5). `migrations.test.ts` thêm bảng mới.
   - Test: bảng `item_scores` được tạo, bật RLS, có PK `(item_id, niche_id)` và FK `on delete cascade` tới `items` và `niches`.
   - Commit: `feat(db): add item_scores table (spec 003)`
+  - Ghi chú khi làm:
+    - Migration `20261217140000_spec003_item_scores.sql`. Chưa chạy trên project thật (T6.1).
+    - `scan_id` tham chiếu `scans(id)` không kèm hành động khi xóa, đúng như plan §3.3. Hệ quả: một scan còn được `item_scores` tham chiếu thì không xóa được. Hiện chưa job nào xóa scan; khi làm job dọn dữ liệu (BR-502) cần chọn `on delete cascade` hay `set null` (cột đang `not null`).
+    - Thêm index `item_scores_scan_id_idx` cho khóa ngoại `scan_id`, giống cách spec 001 đánh index các khóa ngoại tới `scans`.
+    - `database.types.ts` sửa tay theo đúng định dạng CLI (khóa sắp theo thứ tự chữ cái, `item_scores` nằm giữa `item_niche_candidates` và `items`).
 - [ ] **T3.2** `ActiveNiche.thresholds` (P1): `ACTIVE_NICHE_SELECT` và `rowToActiveNiche` đọc `threshold_instant`, `threshold_digest`; bộ nhớ trong và `activeNichesFromConfig` của dry-run điền trường này.
   - Test: ngưỡng riêng và `null` đi đúng vào `ActiveNiche`, ở cả Supabase (đọc dòng) và bộ nhớ trong.
   - Commit: `feat(db): load niche hot thresholds (spec 003, BR-205)`

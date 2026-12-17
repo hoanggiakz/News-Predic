@@ -75,6 +75,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"item_scores": {
+                  Row: {
+                    "computed_at": string,"hot_level": string,"hot_score": number,"item_id": string,"niche_id": string,"scan_id": string,"score_breakdown": Json
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "computed_at": string,"hot_level": string,"hot_score": number,"item_id": string,"niche_id": string,"scan_id": string,"score_breakdown": Json
+                  }
+                  Update: {
+                    "computed_at"?: string,"hot_level"?: string,"hot_score"?: number,"item_id"?: string,"niche_id"?: string,"scan_id"?: string,"score_breakdown"?: Json
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "item_scores_item_id_fkey"
+      columns: ["item_id"]
+isOneToOne: false
+      referencedRelation: "items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "item_scores_niche_id_fkey"
+      columns: ["niche_id"]
+isOneToOne: false
+      referencedRelation: "niches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "item_scores_scan_id_fkey"
+      columns: ["scan_id"]
+isOneToOne: false
+      referencedRelation: "scans"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"items": {
                   Row: {
                     "author_id": string | null,"author_name": string | null,"created_at": string,"description": string | null,"duration_seconds": number | null,"first_seen_scan_id": string | null,"id": string,"last_seen_at": string,"metrics_available": boolean,"published_at": string,"raw": Json | null,"source_id": string,"source_type": string,"thumbnail_url": string | null,"title": string,"updated_at": string,"url": string,"youtube_category_id": string | null
