@@ -55,6 +55,8 @@ describe('migrations', () => {
     expect(createdTables(sql)).toContain('item_scores');
     const table = tableDefinition(sql, 'item_scores');
     expect(table).toContain('primary key (item_id, niche_id)');
+    // data-model.md: every table has created_at.
+    expect(table).toContain('created_at timestamptz not null default now()');
     expect(table).toContain('item_id uuid not null references public.items (id) on delete cascade');
     expect(table).toContain(
       'niche_id uuid not null references public.niches (id) on delete cascade',

@@ -145,7 +145,7 @@ Ngách ứng viên trước khi AI xác nhận.
 Điểm hot của tin (spec 003): điểm của một tin cho một ngách ứng viên, tính ở bước `score` cuối mỗi lượt quét, trước khi gom chủ đề.
 - Mỗi cặp (tin, ngách) chỉ giữ **điểm mới nhất**: mỗi lần tính là upsert theo khóa chính.
 - Chỉ chấm tin có số liệu (`metrics_available = true`, BR-206) đăng trong `app_settings.scoring.maxItemAgeHours` giờ (mặc định 72, BR-201). Tin RSS chưa có điểm (spec 004).
-- Không có `created_at`/`updated_at`; `computed_at` là thời điểm bắt đầu lượt quét đã tính ra điểm, cũng là mốc của điểm thời gian.
+- `computed_at` là thời điểm bắt đầu lượt quét đã tính ra điểm mới nhất, cũng là mốc của điểm thời gian. `created_at` là lúc cặp được chấm lần đầu: upsert không gửi cột này nên giữ nguyên qua các lần chấm sau. Không có `updated_at` (`computed_at` đã cho biết lần tính cuối).
 
 | Cột | Kiểu | Ghi chú |
 |---|---|---|
@@ -156,6 +156,7 @@ Ngách ứng viên trước khi AI xác nhận.
 | hot_score | smallint not null | 0–100 (BR-204) |
 | hot_level | text not null | `instant` \| `digest` \| `ignore`, theo ngưỡng của ngách lúc tính (BR-205) |
 | score_breakdown | jsonb not null | `velocity`, `velocityScore`, `velocityMethod` (`percentile` \| `absolute`), `sampleSize`, `coverageScore`, `sourceCoverage`, `recencyScore`, `weights`, `thresholds`, `formulaVersion` |
+| created_at | timestamptz not null default now() | lần chấm đầu tiên của cặp |
 
 ### `topics`
 | Cột | Kiểu | Ghi chú |

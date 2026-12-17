@@ -166,7 +166,7 @@
   - Ghi chú khi làm:
     - README có thêm mục "Điểm hot của tin": bảng khóa `app_settings.scoring`, ngưỡng, hai khóa 72 giờ, cách đọc `score_breakdown` và một câu SQL xem điểm cao nhất của một ngách. Mục dry-run có thêm `topScores`, `scoreNote`.
     - Glossary: tên trong code là `itemScore` (kiểu `ItemScore`, bảng `item_scores`).
-    - `data-model.md` ghi rõ `item_scores` không có `created_at`/`updated_at` (đúng bảng R3 của spec), khác quy ước đầu file "mọi bảng có `created_at`". Đã hỏi người dùng có muốn thêm cột này vào migration trước khi chạy T6.1 không.
+    - Bảng R3 của spec không có `created_at`, khác quy ước "mọi bảng có `created_at`" của `data-model.md`. Người dùng quyết định thêm (2026-12-17): `created_at timestamptz not null default now()`, sửa thẳng migration `20261217140000` vì migration chưa chạy lên project. Upsert không gửi cột này nên nó giữ lần chấm đầu tiên. `database.types.ts` sửa tay theo.
 
 ## Nghiệm thu với dịch vụ thật (spec mục 6)
 

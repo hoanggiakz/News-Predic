@@ -77,14 +77,14 @@ isOneToOne: false
                   ]
                 },"item_scores": {
                   Row: {
-                    "computed_at": string,"hot_level": string,"hot_score": number,"item_id": string,"niche_id": string,"scan_id": string,"score_breakdown": Json
+                    "computed_at": string,"created_at": string,"hot_level": string,"hot_score": number,"item_id": string,"niche_id": string,"scan_id": string,"score_breakdown": Json
                   }
                   ComputedFields: never
                   Insert: {
-                    "computed_at": string,"hot_level": string,"hot_score": number,"item_id": string,"niche_id": string,"scan_id": string,"score_breakdown": Json
+                    "computed_at": string,"created_at"?: string,"hot_level": string,"hot_score": number,"item_id": string,"niche_id": string,"scan_id": string,"score_breakdown": Json
                   }
                   Update: {
-                    "computed_at"?: string,"hot_level"?: string,"hot_score"?: number,"item_id"?: string,"niche_id"?: string,"scan_id"?: string,"score_breakdown"?: Json
+                    "computed_at"?: string,"created_at"?: string,"hot_level"?: string,"hot_score"?: number,"item_id"?: string,"niche_id"?: string,"scan_id"?: string,"score_breakdown"?: Json
                   }
                   Relationships: [
                     {

@@ -14,6 +14,8 @@ create table public.item_scores (
   hot_level text not null check (hot_level in ('instant', 'digest', 'ignore')),
   -- Parts, weights, thresholds and formula version, so a score can be explained later.
   score_breakdown jsonb not null,
+  -- When the pair was first scored. The upsert never sends it, so later scores keep it.
+  created_at timestamptz not null default now(),
   primary key (item_id, niche_id)
 );
 
