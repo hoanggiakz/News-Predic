@@ -1,0 +1,138 @@
+# Tasks — Spec 003 Điểm hot của tin
+
+- **Spec:** [spec.md](./spec.md) · **Plan:** [plan.md](./plan.md) (đã duyệt 2026-12-17)
+- **Nhánh:** `feat/003-hot-score`
+- **Quy ước:** mỗi task làm và kiểm tra trong 15–30 phút, xong thì một commit Conventional Commits. `Rx` trỏ tới yêu cầu trong spec, `Px` trỏ tới quyết định ở plan mục 7, `§x.y` trỏ tới mục của plan.
+
+> **Định nghĩa "Xong"** (AGENTS.md mục 8): mọi task phải pass `pnpm lint && pnpm typecheck && pnpm test` trước khi đánh dấu `[x]`. Test có mã BR trong tên khi task hiện thực BR đó. Không test nào gọi YouTube, feed hay Supabase thật.
+>
+> **Bí mật (BR-503):** lệnh cần key nạp `.env.local` qua `--env-file-if-exists` hoặc `packages/db/scripts/with-env.mjs`. Agent không mở, in hay log file này. Task có nhãn **[cần key]** chỉ chạy được khi `.env.local` có đủ biến tương ứng; **[cần key quản trị]** cần thêm `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`.
+>
+> **Push và PR:** hỏi người dùng trước khi push hoặc mở PR.
+
+---
+
+## Bước 0 — Chuẩn bị
+
+- [x] **T0.1** Nhánh `feat/003-hot-score` tách từ `main` (sau PR #11). Spec đã duyệt, gồm các đề xuất ở spec mục 7. Plan đã duyệt, gồm P1–P5.
+  - Commit: `docs: draft spec 003 hot score (spec 003)`, `docs: add spec 003 plan and record spec approval (spec 003)`
+- [x] **T0.2** Commit tasks và trạng thái duyệt của plan.
+  - Commit: `docs: add tasks for spec 003`
+
+## R1 — `packages/core`
+
+- [x] **T1.1** `src/hot-score.ts`: `HOT_SCORE_FORMULA_VERSION`, kiểu `HotScoreSettings`, `HotThresholds`, các hàm `itemVelocity`, `percentileRank`, `velocityScore`, `coverageScore`, `recencyScore`, `hotScore`, `hotLevel` (§3.1). Export từ `@htr/core`.
+  - Test:
+    - `itemVelocity`: chia theo giờ từ lúc đăng tới lúc chụp số liệu; dưới `minAgeHours` thì dùng `minAgeHours`; `views = null` trả `null`;
+    - `BR-204` `percentileRank`: nhỏ nhất, lớn nhất, bằng nhau (hạng giữa), mẫu một phần tử;
+    - `BR-204` `velocityScore`: 30 mẫu dùng phân vị; 29 mẫu dùng ngưỡng tuyệt đối; vượt ngưỡng tuyệt đối bằng 1; trả `method` và `sampleSize`;
+    - `BR-204` `coverageScore`: 1, 3 và trên 3 nguồn;
+    - `BR-204`, `BR-504` `recencyScore`: vừa đăng là 1, 36 giờ là 0,5, 72 giờ là 0, sau `now` là 1;
+    - `BR-204` `hotScore`: ví dụ tính tay khớp, có làm tròn, dùng trọng số truyền vào;
+    - `BR-205` `hotLevel`: đúng 80, đúng 50, 79, 49, ngưỡng khác mặc định.
+  - Ghi chú:
+    - Thêm `HOT_LEVELS` và kiểu `HotLevel` theo enum trong glossary.
+    - `HotScoreSettings` có cả `percentileWindowDays`, để config và worker dùng chung một kiểu, dù các hàm ở đây không đọc khóa này.
+    - `velocityScore` trả `null` khi mẫu chưa đủ mà loại nguồn không có `velocityFullScore` (chỉ YouTube có số liệu nên chưa xảy ra).
+    - `percentileRank` ném `RangeError` với mẫu rỗng, vì mẫu luôn có chính tin đó; mẫu rỗng là lỗi của nơi gọi.
+    - `hotScore` làm tròn sau khi bỏ nhiễu số thực (`toFixed(9)`). Test có ví dụ 16,5 mà số thực tính ra 16,499999999999996; `Math.round` thường sẽ cho 16.
+  - Commit: `feat(core): add hot score formula v1 (spec 003, BR-204, BR-205)`
+- [x] **T1.2** `src/score-items.ts`: kiểu `ScoringInput`, `ItemScore`, `ScoreBreakdown`, hàm `scoreItems(input)` (§3.1, P2). Dùng `isItemFresh` có sẵn cho BR-201. Export từ `@htr/core`.
+  - Test:
+    - `BR-204`: mỗi tin được chấm cho từng ngách ứng viên, so với đúng nhóm `(ngách, sourceType)`; tin khác ngách hay khác loại nguồn không vào mẫu;
+    - `BR-204`: tin quá 72 giờ vẫn vào mẫu so sánh nhưng không được chấm (`BR-201`);
+    - ngách không có trong danh sách (đã tắt) bị bỏ qua;
+    - `BR-205`: mỗi ngách dùng ngưỡng của mình;
+    - `breakdown` đủ trường của spec R3, `sourceCoverage = 1`, `formulaVersion = 'v1'`;
+    - `counts` khớp số cặp theo mức hot và số cặp dùng ngưỡng tuyệt đối.
+  - Ghi chú:
+    - `scoreItems` trả `{ scores, counts }`. `ScoringNiche = { id, thresholds }` mang ngưỡng đã ghép xong (của ngách, hoặc mặc định), nên core không cần biết `app_settings`.
+    - Tập so sánh được lọc lại theo `percentileWindowDays` ngay trong core, để hàm đúng BR-204 dù nơi gọi nạp dư.
+    - Tin không có lượt xem (`views = null`) vừa không được chấm vừa không vào mẫu (BR-206).
+    - Loại nguồn chưa có `velocityFullScore` mà mẫu chưa đủ thì cặp đó không được chấm. Test dùng `threads` cho trường hợp này.
+  - Commit: `feat(core): score items per candidate niche (spec 003, BR-201, BR-204)`
+
+## R2 — `packages/config`
+
+- [ ] **T2.1** `src/scoring-settings.ts`: `DEFAULT_SCORING_SETTINGS` (bảng R2), `scoringSettingsSchema`, `ScoringSettingsError`, `resolveScoringSettings(override)` (§3.2). Kiểu ra khớp `HotScoreSettings` của core. Export từ `@htr/config`.
+  - Test:
+    - mặc định đúng bảng R2;
+    - ghi đè một phần, cả trong `weights` và `velocityFullScore`;
+    - tổng trọng số khác 1 bị từ chối;
+    - khóa lạ và giá trị âm bị từ chối.
+  - Commit: `feat(config): add scoring settings (spec 003, BR-204)`
+- [ ] **T2.2** `src/hot-thresholds.ts`: `DEFAULT_HOT_THRESHOLDS`, `thresholdsSchema` và `checkThresholdOrder` chuyển từ `niche-config.ts` sang, `HotThresholdsError`, `resolveHotThresholds(value)` (§3.2, P1). `niche-config.ts` import lại. Export từ `@htr/config`.
+  - Test (`BR-205`):
+    - thiếu giá trị thì 80/50;
+    - giá trị hợp lệ được dùng;
+    - `instant <= digest` hay ngoài 0–100 bị từ chối;
+    - test hiện có của `niche-config` vẫn pass.
+  - Commit: `feat(config): resolve hot thresholds from app settings (spec 003, BR-205)`
+
+## R3 — `packages/db`
+
+- [ ] **T3.1** Migration `…_spec003_item_scores.sql` (§3.3): bảng, FK cascade, check, index, RLS. `database.types.ts` sửa tay phần `item_scores` (P5). `migrations.test.ts` thêm bảng mới.
+  - Test: bảng `item_scores` được tạo, bật RLS, có PK `(item_id, niche_id)` và FK `on delete cascade` tới `items` và `niches`.
+  - Commit: `feat(db): add item_scores table (spec 003)`
+- [ ] **T3.2** `ActiveNiche.thresholds` (P1): `ACTIVE_NICHE_SELECT` và `rowToActiveNiche` đọc `threshold_instant`, `threshold_digest`; bộ nhớ trong và `activeNichesFromConfig` của dry-run điền trường này.
+  - Test: ngưỡng riêng và `null` đi đúng vào `ActiveNiche`, ở cả Supabase (đọc dòng) và bộ nhớ trong.
+  - Commit: `feat(db): load niche hot thresholds (spec 003, BR-205)`
+- [ ] **T3.3** `ScoringRepository` trong `Repositories` (`scoring`), bản bộ nhớ trong: `store.itemScores`, `loadScoringInputs(since)`, `saveItemScores(scanId, scores, computedAt)` (§3.3).
+  - Test:
+    - chỉ tin `metricsAvailable = true` đăng từ `since`, có snapshot;
+    - lấy snapshot mới nhất;
+    - kèm mọi ngách ứng viên;
+    - upsert giữ điểm mới nhất của mỗi cặp.
+  - Commit: `feat(db): add in-memory scoring repository (spec 003)`
+- [ ] **T3.4** Bản Supabase `src/supabase/scoring-repository.ts` (P3): truy vấn nhúng `item_metrics` (`order` + `limit 1`) và `item_niche_candidates`, đọc theo trang 1.000 dòng; `saveItemScores` upsert theo lô. Dòng trả về validate bằng Zod.
+  - Test:
+    - chuyển dòng Supabase thành `ScoringInput`;
+    - dòng không có snapshot bị bỏ;
+    - dòng sai kiểu báo lỗi rõ ràng;
+    - điểm chuyển thành dòng `item_scores` đúng tên cột.
+  - Commit: `feat(db): add supabase scoring repository (spec 003)`
+
+## R4, R5, R6 — `apps/worker`
+
+- [ ] **T4.1** `scan-config.ts`: `ScanConfig` thêm `scoring` và `thresholds`, lỗi thành `ScanConfigError` qua `readSettings` (§3.4). `scan-fakes.ts`: `niche()` có `thresholds`.
+  - Test: `app_settings.scoring` sai và `app_settings.thresholds` sai làm job dừng với `ScanConfigError` trước khi mở scan.
+  - Commit: `feat(worker): load scoring settings (spec 003)`
+- [ ] **T4.2** `jobs/score-step.ts`: `scoreScan(ctx)` (§3.4). `LOG_STEPS` thêm `score`. Ghép vào `scan-trending` và `scan-niche` sau `persist`. `ScanJobResult.scores`, `counts` thêm `scores`, `instant`, `digest`.
+  - Test:
+    - `BR-204`: hai job ghi `item_scores` cho mọi cặp (video ≤ 72 giờ, ngách ứng viên), có dòng log `score`;
+    - `BR-206`: tin RSS và tin không có số liệu không được chấm;
+    - `BR-205`: ngưỡng riêng của ngách được dùng, phía thiếu lấy `app_settings.thresholds`;
+    - không có gì để chấm thì log `skipped` lý do `no_items`;
+    - lỗi ghi `item_scores` làm scan `failed`, tin đã `persist` vẫn còn;
+    - `scans.stats` có `scores`, `instant`, `digest`.
+  - Commit: `feat(worker): score items after each scan (spec 003, BR-204)`
+- [ ] **T4.3** Dry-run (§3.5, P4): repository dry-run giữ lô trong bộ nhớ cho `loadScoringInputs`; `DryRunSummary` thêm `topScores` và `scoreNote`; `appSettings` dry-run có `thresholds`.
+  - Test:
+    - `topScores` gồm 10 cặp điểm cao nhất, có tiêu đề và ngách đúng;
+    - tập so sánh chỉ gồm tin của lượt dry-run;
+    - dry-run không ghi gì.
+  - Commit: `feat(worker): add hot scores to the dry-run summary (spec 003)`
+
+## R8 — Tài liệu
+
+- [ ] **T5.1** Cập nhật tài liệu (§3.6):
+  - `data-model.md`: bảng `item_scores`; `topics.hot_score` là điểm chủ đề;
+  - `overview.md`: bước 5, phần tin;
+  - README: `app_settings.scoring`, cách đọc `score_breakdown`, `topScores`, hai khóa 72 giờ;
+  - glossary: "Điểm hot của tin".
+  - Kiểm tra: `pnpm lint`.
+  - Commit: `docs: document item hot scores (spec 003)`
+
+## Nghiệm thu với dịch vụ thật (spec mục 6)
+
+- [ ] **T6.1** **[cần key quản trị]** `pnpm db:migrate`, rồi `pnpm db:types`. Diff của `database.types.ts` phải rỗng, hoặc chỉ khác thứ tự so với bản sửa tay (P5). Kiểm tra `item_scores` bật RLS.
+  - Không có biến quản trị thì dừng và hỏi người dùng (plan mục 8: merge rồi chạy `migrate.yml`).
+- [ ] **T6.2** **[cần key]** `job:scan-trending --dry-run`. Ghi lại `topScores` và số cặp dùng ngưỡng tuyệt đối.
+- [ ] **T6.3** **[cần key]** Chạy thật `job:scan-trending` và `job:scan-niche`. Kiểm tra bằng REST chỉ đọc:
+  - mỗi video ≤ 72 giờ có điểm cho từng ngách ứng viên;
+  - không có điểm cho tin RSS;
+  - `score_breakdown` đủ trường;
+  - mỗi lượt dưới 2 phút, ghi thời gian của bước `score`.
+- [ ] **T6.4** Kiểm tay 5 điểm: tính lại `hot_score` từ `score_breakdown` (và `velocity` từ snapshot). Ghi phân bố: số cặp theo mức hot mỗi ngách, tỷ lệ dùng ngưỡng tuyệt đối.
+- [ ] **T6.5** Bảng nghiệm thu theo spec mục 6 và ghi chú bàn giao. Chạy lại `pnpm lint`, `pnpm typecheck`, `pnpm test`.
+  - Commit: `docs: record spec 003 acceptance (spec 003)`
