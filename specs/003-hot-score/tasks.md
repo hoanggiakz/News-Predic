@@ -21,7 +21,7 @@
 
 ## R1 — `packages/core`
 
-- [ ] **T1.1** `src/hot-score.ts`: `HOT_SCORE_FORMULA_VERSION`, kiểu `HotScoreSettings`, `HotThresholds`, các hàm `itemVelocity`, `percentileRank`, `velocityScore`, `coverageScore`, `recencyScore`, `hotScore`, `hotLevel` (§3.1). Export từ `@htr/core`.
+- [x] **T1.1** `src/hot-score.ts`: `HOT_SCORE_FORMULA_VERSION`, kiểu `HotScoreSettings`, `HotThresholds`, các hàm `itemVelocity`, `percentileRank`, `velocityScore`, `coverageScore`, `recencyScore`, `hotScore`, `hotLevel` (§3.1). Export từ `@htr/core`.
   - Test:
     - `itemVelocity`: chia theo giờ từ lúc đăng tới lúc chụp số liệu; dưới `minAgeHours` thì dùng `minAgeHours`; `views = null` trả `null`;
     - `BR-204` `percentileRank`: nhỏ nhất, lớn nhất, bằng nhau (hạng giữa), mẫu một phần tử;
@@ -30,6 +30,12 @@
     - `BR-204`, `BR-504` `recencyScore`: vừa đăng là 1, 36 giờ là 0,5, 72 giờ là 0, sau `now` là 1;
     - `BR-204` `hotScore`: ví dụ tính tay khớp, có làm tròn, dùng trọng số truyền vào;
     - `BR-205` `hotLevel`: đúng 80, đúng 50, 79, 49, ngưỡng khác mặc định.
+  - Ghi chú:
+    - Thêm `HOT_LEVELS` và kiểu `HotLevel` theo enum trong glossary.
+    - `HotScoreSettings` có cả `percentileWindowDays`, để config và worker dùng chung một kiểu, dù các hàm ở đây không đọc khóa này.
+    - `velocityScore` trả `null` khi mẫu chưa đủ mà loại nguồn không có `velocityFullScore` (chỉ YouTube có số liệu nên chưa xảy ra).
+    - `percentileRank` ném `RangeError` với mẫu rỗng, vì mẫu luôn có chính tin đó; mẫu rỗng là lỗi của nơi gọi.
+    - `hotScore` làm tròn sau khi bỏ nhiễu số thực (`toFixed(9)`). Test có ví dụ 16,5 mà số thực tính ra 16,499999999999996; `Math.round` thường sẽ cho 16.
   - Commit: `feat(core): add hot score formula v1 (spec 003, BR-204, BR-205)`
 - [ ] **T1.2** `src/score-items.ts`: kiểu `ScoringInput`, `ItemScore`, `ScoreBreakdown`, hàm `scoreItems(input)` (§3.1, P2). Dùng `isItemFresh` có sẵn cho BR-201. Export từ `@htr/core`.
   - Test:
