@@ -119,9 +119,14 @@
 
 ## R4, R5, R6 — `apps/worker`
 
-- [ ] **T4.1** `scan-config.ts`: `ScanConfig` thêm `scoring` và `thresholds`, lỗi thành `ScanConfigError` qua `readSettings` (§3.4). `scan-fakes.ts`: `niche()` có `thresholds`.
+- [x] **T4.1** `scan-config.ts`: `ScanConfig` thêm `scoring` và `thresholds`, lỗi thành `ScanConfigError` qua `readSettings` (§3.4). `scan-fakes.ts`: `niche()` có `thresholds`.
   - Test: `app_settings.scoring` sai và `app_settings.thresholds` sai làm job dừng với `ScanConfigError` trước khi mở scan.
   - Commit: `feat(worker): load scoring settings (spec 003)`
+  - Ghi chú khi làm:
+    - Phần `scan-fakes.ts` đã làm ở T3.2.
+    - Kiểm thứ tự ngưỡng của từng ngách sau khi ghép (P1) đặt luôn trong `loadScanConfig`, để ngách vi phạm cũng dừng job với `ScanConfigError` trước khi mở scan, như các lỗi cấu hình khác. Lỗi ghi rõ slug: `Invalid thresholds of niche <slug>: …`.
+    - `nicheHotThresholds(niche, defaults)` được export để T4.2 dùng khi dựng `ScoringNiche`.
+    - Test mới ở `scan-config.test.ts` (mặc định, đọc giá trị, hai khóa sai, ngưỡng ngách sai) và một test mức job ở `scan-niche.test.ts`. Không thêm vào `scan-trending.test.ts` vì file đã 310 dòng.
 - [ ] **T4.2** `jobs/score-step.ts`: `scoreScan(ctx)` (§3.4). `LOG_STEPS` thêm `score`. Ghép vào `scan-trending` và `scan-niche` sau `persist`. `ScanJobResult.scores`, `counts` thêm `scores`, `instant`, `digest`.
   - Test:
     - `BR-204`: hai job ghi `item_scores` cho mọi cặp (video ≤ 72 giờ, ngách ứng viên), có dòng log `score`;
