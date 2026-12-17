@@ -17,6 +17,7 @@
 | Tin thô | `rawItem` | Dữ liệu gốc trả về từ nguồn, trước khi chuẩn hóa. |
 | Chủ đề | `topic` | Nhóm các tin cùng nói về một sự kiện, có thể đến từ nhiều nguồn. **Đơn vị được gửi cho creator là chủ đề, không phải tin.** |
 | Điểm hot | `hotScore` | Số nguyên 0–100 đo mức độ chiếm sóng. Công thức ở BR-204. |
+| Điểm hot của tin | `itemScore` (bảng `item_scores`) | Điểm hot của một tin cho một ngách ứng viên, tính sau mỗi lượt quét, trước khi gom chủ đề (spec 003). Tốc độ lan truyền của tin được so với các tin cùng ngách và cùng loại nguồn trong `percentileWindowDays` ngày. Mỗi cặp (tin, ngách) chỉ giữ điểm mới nhất. Khác điểm hot của chủ đề (spec 004). |
 | Mức hot | `hotLevel` | Phân loại từ điểm hot: `instant`, `digest`, `ignore` (BR-205). |
 | Tốc độ lan truyền | `velocity` | Lượt xem (hoặc tương tác) trên mỗi giờ kể từ lúc đăng. |
 | Độ phủ nguồn | `sourceCoverage` | Số loại nguồn khác nhau cùng nhắc tới một chủ đề. |

@@ -156,13 +156,17 @@
 
 ## R8 — Tài liệu
 
-- [ ] **T5.1** Cập nhật tài liệu (§3.6):
+- [x] **T5.1** Cập nhật tài liệu (§3.6):
   - `data-model.md`: bảng `item_scores`; `topics.hot_score` là điểm chủ đề;
   - `overview.md`: bước 5, phần tin;
   - README: `app_settings.scoring`, cách đọc `score_breakdown`, `topScores`, hai khóa 72 giờ;
   - glossary: "Điểm hot của tin".
   - Kiểm tra: `pnpm lint`.
   - Commit: `docs: document item hot scores (spec 003)`
+  - Ghi chú khi làm:
+    - README có thêm mục "Điểm hot của tin": bảng khóa `app_settings.scoring`, ngưỡng, hai khóa 72 giờ, cách đọc `score_breakdown` và một câu SQL xem điểm cao nhất của một ngách. Mục dry-run có thêm `topScores`, `scoreNote`.
+    - Glossary: tên trong code là `itemScore` (kiểu `ItemScore`, bảng `item_scores`).
+    - `data-model.md` ghi rõ `item_scores` không có `created_at`/`updated_at` (đúng bảng R3 của spec), khác quy ước đầu file "mọi bảng có `created_at`". Đã hỏi người dùng có muốn thêm cột này vào migration trước khi chạy T6.1 không.
 
 ## Nghiệm thu với dịch vụ thật (spec mục 6)
 

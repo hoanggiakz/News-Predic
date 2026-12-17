@@ -72,7 +72,11 @@ pnpm --filter worker job:scan-trending --dry-run  # gọi YouTube thật, không
 - `itemsBySource`, `itemsByNiche`: số tin theo nguồn và theo ngách ứng viên;
 - `topVideos`: 5 video YouTube đầu;
 - `rss`: số tin RSS giữ lại, không hợp lệ và quá cũ;
-- `latestRssItems`: 5 tin RSS mới nhất, kèm tên báo và ngách ứng viên.
+- `latestRssItems`: 5 tin RSS mới nhất, kèm tên báo và ngách ứng viên;
+- `topScores`: 10 cặp (tin, ngách) điểm hot cao nhất, kèm tiêu đề, ngách, mức hot, ba điểm thành phần và `velocityMethod`;
+- `scoreNote`: nhắc rằng dry-run chỉ so tin với các tin của chính lượt đó (không đọc tin đã lưu), nên đa số ngách dùng thang tuyệt đối và điểm khác lượt quét thật.
+
+Ngưỡng mức hot khi dry-run lấy từ `niches.yaml` (`defaults.thresholds` và `thresholds` của từng ngách).
 
 ### Cài đặt RSS và Google News
 
@@ -101,6 +105,44 @@ on conflict (key) do update set value = excluded.value, updated_at = now();
 ```
 
 Câu lệnh trên thay toàn bộ giá trị của khóa `rss`. Nếu khóa đã có trường khác thì ghi đủ các trường cần giữ. Khi tắt, mỗi lượt quét có một dòng log `fetch_google_news` `skipped` `disabled`. `--dry-run` không đọc `app_settings` nên Google News luôn tắt ở chế độ này.
+
+### Điểm hot của tin
+
+Cuối mỗi lượt quét (cả `scan-trending` và `scan-niche`), bước `score` chấm điểm hot 0–100 cho từng video YouTube đăng trong 72 giờ, với mỗi ngách ứng viên của nó, rồi ghi vào bảng `item_scores` (chỉ giữ điểm mới nhất của mỗi cặp). Công thức ở BR-204, chi tiết ở [spec 003](specs/003-hot-score/spec.md). Tin RSS chưa được chấm (spec 004).
+
+Có thể ghi đè giá trị mặc định bằng khóa `scoring` trong bảng `app_settings`, cũng chỉ cần ghi các trường muốn đổi, kể cả từng trường bên trong `weights` hay `velocityFullScore`. Giá trị sai làm job dừng với lỗi cấu hình. `pnpm db:seed` không đụng tới khóa này.
+
+| Trường                      | Mặc định                                             | Ý nghĩa                                                                            |
+| --------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `weights`                   | `{"velocity": 0.5, "coverage": 0.3, "recency": 0.2}` | Trọng số ba thành phần, tổng phải bằng 1 (BR-204)                                  |
+| `maxItemAgeHours`           | `72`                                                 | Tin cũ hơn thì không chấm (BR-201)                                                 |
+| `percentileWindowDays`      | `7`                                                  | Tập so sánh gồm các tin đăng trong chừng này ngày                                  |
+| `minPercentileSample`       | `30`                                                 | Nhóm (ngách, loại nguồn) ít tin hơn thì dùng thang tuyệt đối thay cho bách phân vị |
+| `coverageCap`               | `3`                                                  | Độ phủ nguồn đạt mức này thì điểm độ phủ là 1                                      |
+| `minAgeHours`               | `1`                                                  | Tuổi tối thiểu khi chia lượt xem, để video vừa đăng không có tốc độ ảo             |
+| `velocityFullScore.youtube` | `50000`                                              | Thang tuyệt đối: tốc độ (lượt xem/giờ) đạt mức này thì điểm tốc độ là 1            |
+
+Ngưỡng mức hot chung nằm ở khóa `thresholds` (`pnpm db:seed` ghi từ `defaults.thresholds`, mặc định `instant` 80, `digest` 50, BR-205). Ngách có thể đặt riêng một hoặc cả hai phía, phía còn lại lấy ngưỡng chung.
+
+**Hai khóa 72 giờ khác nhau:** `rss.maxItemAgeHours` quyết định tin RSS nào được **lưu**, còn `scoring.maxItemAgeHours` quyết định tin nào được **chấm**. Đổi một khóa không ảnh hưởng khóa kia.
+
+**Đọc `score_breakdown`:** mỗi dòng `item_scores` giữ đủ để tính lại điểm bằng tay:
+
+- `velocity`: lượt xem trên giờ kể từ lúc đăng; `velocityScore` (0–1) là bách phân vị của nó trong nhóm (ngách, loại nguồn) khi `velocityMethod = percentile`, hoặc `velocity / velocityFullScore` khi `velocityMethod = absolute`; `sampleSize` là số tin của nhóm;
+- `coverageScore` = min(`sourceCoverage`, `coverageCap`) / `coverageCap`; một tin luôn có `sourceCoverage` = 1 nên với mặc định điểm này là 1/3. `recencyScore` = 1 − tuổi tin / `maxItemAgeHours`, tuổi tính tới lúc bắt đầu lượt quét;
+- `hot_score` = 100 × tổng ba điểm nhân `weights`, làm tròn; `hot_level` so với `thresholds`; `formulaVersion` là phiên bản công thức.
+
+Ví dụ xem 10 tin điểm cao nhất của một ngách:
+
+```sql
+select i.title, s.hot_score, s.hot_level, s.score_breakdown
+from item_scores s
+join items i on i.id = s.item_id
+join niches n on n.id = s.niche_id
+where n.slug = 'tech'
+order by s.hot_score desc
+limit 10;
+```
 
 Test E2E cần trình duyệt Chromium của Playwright, chỉ phải cài một lần:
 
