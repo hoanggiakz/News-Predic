@@ -1,9 +1,11 @@
 # Plan — Spec 003 Điểm hot của tin
 
 - **Spec:** [spec.md](./spec.md) (đã duyệt 2026-12-17)
-- **Trạng thái plan:** Bản nháp, chờ người dùng duyệt
+- **Trạng thái plan:** Đã duyệt (2026-12-17)
 - **Nhánh:** `feat/003-hot-score` (tách từ `main` sau PR #11)
 - **Người viết:** Claude Code, 2026-12-17
+
+Người dùng đã duyệt plan, gồm các đề xuất P1–P5, ngày 2026-12-17. Danh sách task ở [tasks.md](./tasks.md).
 
 ## 1. Điều kiện trước khi bắt đầu
 
