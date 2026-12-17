@@ -131,7 +131,6 @@ export type InMemoryRepositories = Repositories & {
   sourceHealth: InMemorySourceHealthRepository;
   nicheConfig: InMemoryNicheConfigRepository;
   nicheSeed: InMemoryNicheSeedRepository;
-  // Joins Repositories once the score step uses it (spec 003 T4.2).
   scoring: InMemoryScoringRepository;
 };
 

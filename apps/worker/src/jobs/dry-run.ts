@@ -5,10 +5,10 @@ import {
   type ActiveNiche,
   type ItemToPersist,
   type Json,
-  type PersistBatchResult,
   type Repositories,
 } from '@htr/db';
 
+import { DryRunBatch } from './dry-run-scoring';
 import type { ScanJobResult } from './scan-run';
 
 // Spec 001 R9: a dry run calls YouTube for real and runs the whole job, but reads niches from the
@@ -43,6 +43,7 @@ export function activeNichesFromConfig(config: NicheConfig): ActiveNiche[] {
 /** Repositories that read the seed file and discard every write; quota starts at 0 each run. */
 export function createDryRunRepositories(config: NicheConfig): Repositories {
   const niches = activeNichesFromConfig(config);
+  const batch = new DryRunBatch();
   // No youtube or rss key: a dry run uses the default settings (spec 001 plan §3.4), so Google News
   // stays off (spec 002 P4).
   const appSettings: Record<string, Json> = {
@@ -58,10 +59,7 @@ export function createDryRunRepositories(config: NicheConfig): Repositories {
       getUsageToday: () => Promise.resolve(0),
       getKeywordSearchCountToday: () => Promise.resolve(0),
     },
-    items: {
-      persistBatch: (): Promise<PersistBatchResult> =>
-        Promise.resolve({ items: 0, newItems: 0, snapshots: 0, newCandidates: 0 }),
-    },
+    items: batch,
     sourceHealth: {
       get: () => Promise.resolve(new Map<string, SourceHealth>()),
       save: () => Promise.resolve(),
@@ -70,6 +68,7 @@ export function createDryRunRepositories(config: NicheConfig): Repositories {
       loadActiveNiches: () => Promise.resolve(structuredClone(niches)),
       loadAppSettings: () => Promise.resolve(structuredClone(appSettings)),
     },
+    scoring: batch,
   };
 }
 

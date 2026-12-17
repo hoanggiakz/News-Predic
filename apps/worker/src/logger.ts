@@ -12,6 +12,8 @@ export const LOG_STEPS = [
   'fetch_google_news',
   'match',
   'persist',
+  // Spec 003 R4: hot scores of the items, after persist.
+  'score',
 ] as const;
 export type LogStep = (typeof LOG_STEPS)[number];
 

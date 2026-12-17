@@ -31,7 +31,7 @@ describe('ScanRun.callRss', () => {
       const ok = await run.callRss(fetchFeed(FEED_OK));
       expect(gone).toMatchObject({ ok: false, error: { name: 'RssHttpError', status: 404 } });
       if (ok.ok) collector.addItems(ok.value, `rss:${FEED_OK}`);
-      return run.finish(collector, {});
+      return run.finish(collector, {}, []);
     });
 
     expect(result).toMatchObject({ status: 'partial', unitsUsed: 0 });
@@ -52,7 +52,7 @@ describe('ScanRun.callRss', () => {
       await run.callRss(fetchFeed(FEED_OK));
       expect(run.failedCalls).toBe(1);
       expect(run.unitsUsed).toBe(0);
-      return run.finish(new ScanCollector([]), {});
+      return run.finish(new ScanCollector([]), {}, []);
     });
 
     expect(repos.store.quotaUsage).toEqual([]);
@@ -63,7 +63,7 @@ describe('ScanRun.callRss', () => {
 
     const scan = withScan('scan-trending', deps, async (run) => {
       await run.callRss(() => Promise.reject(new TypeError('bug in the caller')));
-      return run.finish(new ScanCollector([]), {});
+      return run.finish(new ScanCollector([]), {}, []);
     });
 
     await expect(scan).rejects.toThrow('bug in the caller');

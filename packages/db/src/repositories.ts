@@ -161,4 +161,5 @@ export type Repositories = {
   items: ItemRepository;
   sourceHealth: SourceHealthRepository;
   nicheConfig: NicheConfigRepository;
+  scoring: ScoringRepository;
 };

@@ -127,7 +127,7 @@
     - Kiểm thứ tự ngưỡng của từng ngách sau khi ghép (P1) đặt luôn trong `loadScanConfig`, để ngách vi phạm cũng dừng job với `ScanConfigError` trước khi mở scan, như các lỗi cấu hình khác. Lỗi ghi rõ slug: `Invalid thresholds of niche <slug>: …`.
     - `nicheHotThresholds(niche, defaults)` được export để T4.2 dùng khi dựng `ScoringNiche`.
     - Test mới ở `scan-config.test.ts` (mặc định, đọc giá trị, hai khóa sai, ngưỡng ngách sai) và một test mức job ở `scan-niche.test.ts`. Không thêm vào `scan-trending.test.ts` vì file đã 310 dòng.
-- [ ] **T4.2** `jobs/score-step.ts`: `scoreScan(ctx)` (§3.4). `LOG_STEPS` thêm `score`. Ghép vào `scan-trending` và `scan-niche` sau `persist`. `ScanJobResult.scores`, `counts` thêm `scores`, `instant`, `digest`.
+- [x] **T4.2** `jobs/score-step.ts`: `scoreScan(ctx)` (§3.4). `LOG_STEPS` thêm `score`. Ghép vào `scan-trending` và `scan-niche` sau `persist`. `ScanJobResult.scores`, `counts` thêm `scores`, `instant`, `digest`.
   - Test:
     - `BR-204`: hai job ghi `item_scores` cho mọi cặp (video ≤ 72 giờ, ngách ứng viên), có dòng log `score`;
     - `BR-206`: tin RSS và tin không có số liệu không được chấm;
@@ -136,6 +136,12 @@
     - lỗi ghi `item_scores` làm scan `failed`, tin đã `persist` vẫn còn;
     - `scans.stats` có `scores`, `instant`, `digest`.
   - Commit: `feat(worker): score items after each scan (spec 003, BR-204)`
+  - Ghi chú khi làm:
+    - `Repositories` có thêm `scoring`; Supabase, bộ nhớ trong và dry-run đều điền (xem ghi chú T3.3).
+    - Phần repository dry-run của T4.3 (P4) làm luôn ở đây vì dry-run phải có `scoring`: `jobs/dry-run-scoring.ts`, lớp `DryRunBatch` vừa là `items` vừa là `scoring` của dry-run. Nó giữ lô `persistBatch` nhận được và trả lại làm tập so sánh; `itemId` là `itemKey`, không ghi gì. Test ở `dry-run-scoring.test.ts`. T4.3 còn `topScores`, `scoreNote` và khóa `thresholds` trong `appSettings` dry-run.
+    - `computed_at` là `run.startedAt`, cùng mốc với recency.
+    - `ScanRun.finish` nhận thêm `scores` (tham số bắt buộc, để không job nào quên truyền).
+    - Test ở `score-step.test.ts`, có thêm trường hợp so với tin đã lưu từ lượt trước (đủ 30 tin thì chuyển sang bách phân vị). Điểm kỳ vọng (26, 76) tính tay, ghi trong comment đầu file.
 - [ ] **T4.3** Dry-run (§3.5, P4): repository dry-run giữ lô trong bộ nhớ cho `loadScoringInputs`; `DryRunSummary` thêm `topScores` và `scoreNote`; `appSettings` dry-run có `thresholds`.
   - Test:
     - `topScores` gồm 10 cặp điểm cao nhất, có tiêu đề và ngách đúng;
