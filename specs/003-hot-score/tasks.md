@@ -209,5 +209,38 @@
     - Cỡ nhóm so sánh (ngách, `youtube`) trong 7 ngày: entertainment 101, beauty 96, auto 85, tech 83, trending 65, real-estate 47. Tất cả ≥ 30, nên **tỷ lệ dùng thang tuyệt đối là 0/357**.
     - Điểm cao nhất trong bảng là 78. Không có `instant`, đúng như ghi chú T6.2.
     - Tin còn trong khung 72 giờ đều mới có một snapshot. Phần tin có nhiều snapshot (từ 17/12) chỉ nằm trong tập so sánh; cỡ mẫu và bách phân vị khớp nên cách lấy snapshot mới nhất của chúng cũng đúng.
-- [ ] **T6.5** Bảng nghiệm thu theo spec mục 6 và ghi chú bàn giao. Chạy lại `pnpm lint`, `pnpm typecheck`, `pnpm test`.
+- [x] **T6.5** Bảng nghiệm thu theo spec mục 6 và ghi chú bàn giao. Chạy lại `pnpm lint`, `pnpm typecheck`, `pnpm test`.
   - Commit: `docs: record spec 003 acceptance (spec 003)`
+
+## Bảng nghiệm thu (spec mục 6) — 2026-12-25
+
+Ô đánh dấu trong mục 6 của `spec.md` để người dùng tick; bảng này ghi bằng chứng.
+
+| Tiêu chí | Kết quả | Bằng chứng |
+|---|---|---|
+| `pnpm lint`, `pnpm typecheck`, `pnpm test` pass; mọi test ở mục 4 tồn tại và pass | Đạt | Chạy lại 2026-12-25: lint, typecheck sạch; 56 file, 451 test pass. Mỗi dòng của mục 4 có test: `hot-score.test.ts`, `score-items.test.ts` (core), `scoring-settings.test.ts`, `hot-thresholds.test.ts` (config), `migrations.test.ts`, `in-memory-scoring.test.ts` (db), `score-step.test.ts`, `scan-config.test.ts`, `dry-run.test.ts` (worker) |
+| Migration chạy trên project thật; `item_scores` bật RLS | Đạt | `migrate.yml` thành công 2026-12-25 11:41 UTC. Secret key thấy 358 dòng, publishable key thấy 0 (T6.1). `pnpm db:types` chưa chạy, xem ghi chú bàn giao |
+| `scan-trending`, `scan-niche` thật: mỗi video ≤ 72 giờ có điểm cho từng ngách ứng viên; `score_breakdown` đủ trường; không có điểm cho tin RSS | Đạt | Thiếu 0/357 cặp; 358/358 dòng đủ 10 trường; 0 điểm cho tin RSS (T6.3) |
+| Kiểm tay 5 tin: tính lại từ `score_breakdown` ra đúng `hot_score` | Đạt | 5 ví dụ ở T6.4, và script tính lại độc lập cả 357 cặp: khớp 357/357 |
+| Phân bố điểm thật ghi vào ghi chú bàn giao | Đạt | Ghi chú bàn giao dưới đây và T6.4 |
+| Một lượt `scan-trending` (YouTube, RSS, chấm điểm) dưới 2 phút | Đạt | 11,2 giây, bước `score` 430 ms (T6.3) |
+
+## Ghi chú bàn giao — 2026-12-25 — Claude Code
+
+- **Đã xong:**
+  - Spec 003 T0.1–T6.5. Code đã merge vào `main` qua PR #13 (tới `564111f`). Các commit sau đó trên `feat/003-hot-score` chỉ là ghi nghiệm thu (`ec8c98a`, `0ca19d3` và commit này), cần một PR nữa để vào `main`.
+  - Bước `score` chạy ở cuối `scan-trending` và `scan-niche`, ghi `item_scores` (giữ điểm mới nhất mỗi cặp tin–ngách); dry-run có `topScores`.
+  - Phân bố điểm thật (lượt `scan-niche` 2026-12-25, 357 cặp, instant / digest / ignore): real-estate 0 / 14 / 33; trending 0 / 15 / 11; beauty 0 / 28 / 54; auto 0 / 16 / 50; entertainment 0 / 23 / 52; tech 0 / 13 / 48. Tỷ lệ dùng thang tuyệt đối 0/357 (nhóm nhỏ nhất 47 tin). Điểm cao nhất 78.
+- **Đang dở:**
+  - `pnpm db:types` chưa chạy vì `.env.local` không có `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`. Phần `item_scores` trong `database.types.ts` vẫn là bản sửa tay (P5). Khi có ba biến này, chạy `pnpm db:types`: diff phải rỗng hoặc chỉ khác thứ tự.
+- **Vấn đề phát hiện ngoài phạm vi:**
+  - **Điểm của tin quá 72 giờ không bị xóa.** Bước `score` không chấm lại chúng, nên dòng `item_scores` giữ giá trị cuối cùng mãi (ví dụ thật ở T6.3). Spec 004 và bản tổng hợp phải lọc theo tuổi tin hoặc `computed_at`; job `cleanup` (BR-502) có thể xóa chúng.
+  - **`item_scores.scan_id` không có hành động khi xóa** (đúng plan §3.3): một scan còn điểm trỏ tới thì không xóa được. Job `cleanup` cần chọn `on delete cascade` hoặc bỏ `not null` rồi `set null`.
+  - **Mức `instant` không xảy ra ở mức tin** với trọng số mặc định: một nguồn thì `coverageScore` = 1/3, điểm tối đa 80 chỉ đạt khi bách phân vị bằng 1 (không bao giờ). Đúng như spec câu hỏi 1 dự đoán; mức hot để gửi là của chủ đề (spec 004).
+  - **Spec R5 dự đoán sai về dry-run:** dry-run không dùng thang tuyệt đối vì mỗi chart category trả 50 video. Câu `scoreNote` và README đã sửa (`52b8adf`); spec đã duyệt không sửa.
+  - **Thông báo của `packages/db/scripts/with-env.mjs` dễ gây nhầm trong CI:** khi thiếu biến, nó bảo đặt vào `.env.local`, trong khi trên GitHub phải đặt secret của environment `production`. Nên đổi câu chữ (spec 000).
+  - **Project Supabase gói Free bị tạm dừng sau khoảng 7 ngày không hoạt động** (đã xảy ra 17–25/12, phải restore). Khi `jobs.yml` được bật lại (ADR-002), các lượt quét theo lịch sẽ giữ project hoạt động; trước đó, nghỉ lâu thì phải restore tay.
+- **Câu hỏi cho người dùng:**
+  - Tick các ô ở mục 6 của `specs/003-hot-score/spec.md` nếu đồng ý với bảng nghiệm thu.
+  - Mở PR đưa ba commit ghi nghiệm thu vào `main`.
+  - Thêm ba biến quản trị vào `.env.local` khi tiện, để chạy `pnpm db:types`.
