@@ -23,7 +23,7 @@
 
 ## Bước 1 — Bộ cặp gán nhãn (R7, §3.6)
 
-- [ ] **T1.1** **[cần key]** Script tạm trong scratchpad, chỉ đọc DB qua REST, chọn 60 cặp tin đăng trong 48 giờ gần nhất (§3.6 bước 1):
+- [x] **T1.1** **[cần key]** Script tạm trong scratchpad, chỉ đọc DB qua REST, chọn 60 cặp tin đăng trong 48 giờ gần nhất (§3.6 bước 1):
   - mọi cặp có độ giống ≥ 0,25;
   - các cặp chung mẫu tiêu đề;
   - các cặp chọn ngẫu nhiên.
@@ -36,6 +36,17 @@
   - Fixture đặt trong `packages/config` chứ không trong `packages/core` như plan §3.6: test độ chính xác phải dùng ngưỡng mặc định, mà ngưỡng mặc định nằm trong config, và core không được import config (xem T4.2).
   - Kiểm tra: số cặp đúng 60; không có cặp trùng; mọi tin trong cặp đều có trong `idf-titles.json`.
   - Commit: `test(config): add topic pairs to label (spec 004, BR-207)`
+  - Ghi chú khi làm (2026-12-25):
+    - Chụp lúc 12:22 UTC: 643 tin trong 7 ngày (tập IDF), 284 tin trong 48 giờ, 40.186 cặp. 33 cặp có độ giống ≥ 0,25, 8 cặp ≥ 0,40. Chưa có lượt quét mới từ lúc đo cho spec, nên số liệu gần như trùng spec mục 7.
+    - 60 cặp gồm bốn nhóm (trường `group` trong `pairs.json`, không hiện trong `labels.md`):
+      - `high`: 33 cặp, mọi cặp ≥ 0,25;
+      - `cross-source`: 8 cặp YouTube–RSS có độ giống từ 0,10 tới dưới 0,25, để tìm cặp đúng mà cách đo hiện tại bỏ sót;
+      - `same-author`: 8 cặp cùng tác giả từ 0,12 tới dưới 0,25, để kiểm luật cùng tác giả;
+      - `random`: 11 cặp ngẫu nhiên dưới 0,25 (nhiều hơn 8 dự kiến vì nhóm `high` chỉ có 33 thay vì 36).
+    - Tổng cộng 20 cặp cùng tác giả và 24 cặp khác loại nguồn.
+    - Thứ tự xáo trộn bằng bộ sinh số giả ngẫu nhiên có hạt giống cố định. `labels.md` không có điểm độ giống. `labels.md` có link và tên tác giả để người dùng xem; `pairs.json` chỉ có mã băm SHA-256 của `authorId`.
+    - Kiểm tra: 60 cặp, không trùng, mọi tiêu đề trong cặp có trong `idf-titles.json`.
+    - `labels.md` cho phép nhãn `unsure`; cặp `unsure` bị bỏ khỏi bộ đo ở T1.3 và được ghi lại.
 - [ ] **T1.2** **[chờ người dùng]** Người dùng điền `same` hoặc `different` cho từng cặp trong `labels.md`.
 - [ ] **T1.3** Chép nhãn từ `labels.md` vào `pairs.json`. Ghi số cặp `same` và `different` vào ghi chú của task.
   - Kiểm tra: mọi cặp có nhãn hợp lệ; nhãn trong hai file khớp nhau.
