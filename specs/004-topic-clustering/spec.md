@@ -1,6 +1,6 @@
 # Spec 004 — Gom chủ đề
 
-- **Trạng thái:** Bản nháp, chờ người dùng duyệt (gồm các câu hỏi ở mục 7)
+- **Trạng thái:** Đã duyệt (2026-12-25), gồm các đề xuất ở mục 7
 - **Ngày:** 2026-12-25
 - **Phụ thuộc:** Spec 003 hoàn tất (đã merge vào `main`, PR #12, #13, #14; nghiệm thu 2026-12-25).
 - **BR liên quan:** BR-201, BR-204, BR-205, BR-206, BR-207, BR-502 (xóa theo tin), BR-504, BR-603
@@ -237,6 +237,8 @@ Không thêm dependency. TF-IDF và cosine viết trong core.
 - [ ] Một lượt `scan-trending` (thu thập, chấm điểm, gom chủ đề) dưới 2 phút.
 
 ## 7. Câu hỏi mở
+
+> **Đã trả lời (người dùng, 2026-12-25):** làm theo mọi đề xuất dưới đây. Gom bằng TF-IDF trên tiêu đề, không gom tin cùng tác giả, ghi vào ADR-003. Điểm chủ đề trong bảng `topic_scores` theo từng ngách. Thang tốc độ được nhắc tới `min(số tin / 3, 1)`. Gán dần, không gộp chủ đề. Bộ 60 cặp gán nhãn. Hai job quét dùng chung nhóm `concurrency`.
 
 Số liệu đo trên database thật ngày 2026-12-25: 285 tin đăng trong 48 giờ (118 RSS, 167 YouTube), IDF tính trên 643 tiêu đề của 7 ngày, tiêu đề tách theo âm tiết.
 
