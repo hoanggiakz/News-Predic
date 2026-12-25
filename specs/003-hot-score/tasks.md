@@ -191,6 +191,23 @@
     - Kiểm bằng REST sau `scan-niche`: 354 video ≤ 72 giờ (tính từ lúc `scan-niche` bắt đầu), đều có snapshot; 357 cặp (video, ngách ứng viên đang bật) cần có điểm, **thiếu 0**. Không có điểm nào cho tin RSS. Cả 358 dòng có `score_breakdown` đủ 10 trường, `formulaVersion` `v1`.
     - 358 cặp đều dùng bách phân vị, 0 cặp dùng thang tuyệt đối. 0 `instant` (xem ghi chú T6.2: một nguồn thì tối đa 80).
     - Dòng thứ 358 là của `scan-trending`: video 71,995 giờ tuổi lúc `scan-trending` bắt đầu, 72,002 giờ lúc `scan-niche` bắt đầu, nên lượt sau không chấm lại. Đúng thiết kế (chỉ giữ điểm mới nhất, tin quá 72 giờ không chấm), nhưng nghĩa là **điểm của tin đã quá 72 giờ vẫn nằm trong bảng với giá trị cuối cùng**. Spec 004 và bản tổng hợp đọc `item_scores` cần lọc theo tuổi tin hoặc `computed_at`; job dọn dữ liệu (BR-502) có thể xóa chúng.
-- [ ] **T6.4** Kiểm tay 5 điểm: tính lại `hot_score` từ `score_breakdown` (và `velocity` từ snapshot). Ghi phân bố: số cặp theo mức hot mỗi ngách, tỷ lệ dùng ngưỡng tuyệt đối.
+- [x] **T6.4** Kiểm tay 5 điểm: tính lại `hot_score` từ `score_breakdown` (và `velocity` từ snapshot). Ghi phân bố: số cặp theo mức hot mỗi ngách, tỷ lệ dùng ngưỡng tuyệt đối.
+  - Kết quả (2026-12-25), trên 357 cặp lượt `scan-niche` ghi. Script tính lại độc lập, không dùng code của repo: đọc `items`, mọi `item_metrics` và `item_niche_candidates` qua REST, tự lấy snapshot mới nhất, tính `velocity`, bách phân vị trong nhóm (ngách, loại nguồn) 7 ngày, `recencyScore` theo lúc lượt quét bắt đầu, rồi điểm và mức. Đồng thời tính lại `hot_score` chỉ từ `score_breakdown` đã lưu (cách README hướng dẫn).
+    - **357/357 cặp khớp** cả hai cách: `hot_score`, `hot_level`, `velocity`, `velocityScore`, `recencyScore`, `sampleSize`.
+    - Năm ví dụ:
+
+      | Ngách | Tin | Lượt xem | Tuổi (giờ) | velocity (/giờ) | Mẫu | velocityScore | recencyScore | Điểm | Mức |
+      |---|---|---|---|---|---|---|---|---|---|
+      | real-estate | "TS Bùi Ngọc Sơn: lãi suất cao…" | 20.950 | 6,2 | 3.365,6 | 47 | 0,9894 | 0,9136 | 78 | digest |
+      | trending | "LK Bolero không quảng cáo…" | 177.007 | 2,6 | 67.266,6 | 65 | 0,9462 | 0,9634 | 77 | digest |
+      | tech | "tinh tế quá #muaiphone…" | 26.189 | 3,2 | 8.213,2 | 83 | 0,8494 | 0,9557 | 72 | digest |
+      | beauty (trung vị) | "POV: How #millennials…" | 644.081 | 42,3 | 15.227,9 | 96 | 0,4115 | 0,4126 | 39 | ignore |
+      | real-estate (thấp nhất) | "Giá chung cư Vinhomes Ocean Park…" | 107 | 71,8 | 1,5 | 47 | 0,0106 | 0,0031 | 11 | ignore |
+
+      Kiểm tay dòng tech: 100 × (0,5 × 0,8494 + 0,3 × 1/3 + 0,2 × 0,9557) = 71,58 → 72.
+    - Phân bố theo ngách (instant / digest / ignore): real-estate 0 / 14 / 33; trending 0 / 15 / 11; beauty 0 / 28 / 54; auto 0 / 16 / 50; entertainment 0 / 23 / 52; tech 0 / 13 / 48. Tổng 0 / 109 / 248.
+    - Cỡ nhóm so sánh (ngách, `youtube`) trong 7 ngày: entertainment 101, beauty 96, auto 85, tech 83, trending 65, real-estate 47. Tất cả ≥ 30, nên **tỷ lệ dùng thang tuyệt đối là 0/357**.
+    - Điểm cao nhất trong bảng là 78. Không có `instant`, đúng như ghi chú T6.2.
+    - Tin còn trong khung 72 giờ đều mới có một snapshot. Phần tin có nhiều snapshot (từ 17/12) chỉ nằm trong tập so sánh; cỡ mẫu và bách phân vị khớp nên cách lấy snapshot mới nhất của chúng cũng đúng.
 - [ ] **T6.5** Bảng nghiệm thu theo spec mục 6 và ghi chú bàn giao. Chạy lại `pnpm lint`, `pnpm typecheck`, `pnpm test`.
   - Commit: `docs: record spec 003 acceptance (spec 003)`
