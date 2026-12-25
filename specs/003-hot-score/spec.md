@@ -152,12 +152,12 @@ Không thêm dependency.
 
 ## 6. Tiêu chí nghiệm thu
 
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test` pass. Mọi test ở mục 4 tồn tại và pass.
-- [ ] Migration chạy trên project thật; `item_scores` bật RLS.
-- [ ] `scan-trending` và `scan-niche` thật: mỗi video ≤ 72 giờ có điểm cho từng ngách ứng viên; `score_breakdown` đủ trường; không có điểm cho tin RSS.
-- [ ] Kiểm tra tay 5 tin: tính lại từ `score_breakdown` ra đúng `hot_score`.
-- [ ] Phân bố điểm thật được ghi vào ghi chú bàn giao: số cặp theo mức hot mỗi ngách, tỷ lệ dùng ngưỡng tuyệt đối.
-- [ ] Một lượt `scan-trending` (YouTube, RSS và chấm điểm) dưới 2 phút.
+- [x] `pnpm lint`, `pnpm typecheck`, `pnpm test` pass. Mọi test ở mục 4 tồn tại và pass.
+- [x] Migration chạy trên project thật; `item_scores` bật RLS.
+- [x] `scan-trending` và `scan-niche` thật: mỗi video ≤ 72 giờ có điểm cho từng ngách ứng viên; `score_breakdown` đủ trường; không có điểm cho tin RSS.
+- [x] Kiểm tra tay 5 tin: tính lại từ `score_breakdown` ra đúng `hot_score`.
+- [x] Phân bố điểm thật được ghi vào ghi chú bàn giao: số cặp theo mức hot mỗi ngách, tỷ lệ dùng ngưỡng tuyệt đối.
+- [x] Một lượt `scan-trending` (YouTube, RSS và chấm điểm) dưới 2 phút.
 
 ## 7. Câu hỏi mở
 
