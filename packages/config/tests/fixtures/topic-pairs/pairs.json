@@ -1,0 +1,1026 @@
+{
+  "capturedAt": "2026-12-25T12:22:38.816Z",
+  "windowHours": 48,
+  "pairs": [
+    {
+      "id": "p01",
+      "group": "high",
+      "a": {
+        "title": "ID. ERA 9X – SUV REEV đầu tiên của Volkswagen giá 3 tỷ, bất ngờ vì vẫn rất Đức! |Autodaily.vn",
+        "sourceType": "youtube",
+        "authorHash": "66a351ecfdf4d5b0d232851f47952ab15ce858b68fc02a7d563ed103dbe5c1d0",
+        "publishedAt": "2026-12-24T09:47:03+00:00"
+      },
+      "b": {
+        "title": "Volkswagen ID. ERA 9X ra mắt: động cơ EREV, giá 3 tỷ đồng",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T17:00:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p02",
+      "group": "high",
+      "a": {
+        "title": "Honda X-ADV lần đầu về Việt Nam, giá từ 369,9 triệu đồng",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T07:07:03+00:00"
+      },
+      "b": {
+        "title": "Honda SH 350i 2027 ra mắt Việt Nam, giá từ 153,89 triệu đồng",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T22:00:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p03",
+      "group": "cross-source",
+      "a": {
+        "title": "Điện thoại cục gạch: phải dùng cạn pin mới sạc? Ký ức 8x 9x #shorts",
+        "sourceType": "youtube",
+        "authorHash": "8efd91947fe9a6fc4848e4c3f671541c3c53a456277ebfa878eaf6502b4b9818",
+        "publishedAt": "2026-12-24T05:00:35+00:00"
+      },
+      "b": {
+        "title": "Dat Bike: 'Đi xe máy điện không đồng nghĩa phải sạc pin mỗi ngày'",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T07:30:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p04",
+      "group": "random",
+      "a": {
+        "title": "Xe đẹp, giá giảm sâu: Cập nhật giá 24/12 cùng Hiền Toyota!",
+        "sourceType": "youtube",
+        "authorHash": "eb5355edee3ff0c69e3ebcc8b388728c551619bef0ddee36dee52a62f31c5252",
+        "publishedAt": "2026-12-24T02:30:35+00:00"
+      },
+      "b": {
+        "title": "Trung Quốc dọa trả đũa khi ông Trump nói sẽ ký dự luật siết bán chip",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T05:00:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p05",
+      "group": "high",
+      "a": {
+        "title": "Thanh Lý Điện Thoại Cũ Giá Rẻ 24/12/2026",
+        "sourceType": "youtube",
+        "authorHash": "698d8074b253ebff60dbb150a950cec1bd0adbe2926999e9594e3864b40f02da",
+        "publishedAt": "2026-12-24T04:04:05+00:00"
+      },
+      "b": {
+        "title": "24 tháng 12, 2026",
+        "sourceType": "youtube",
+        "authorHash": "e00351558f85ccc981434c72a78d38f96e254a38ce93bc27e257176941bec046",
+        "publishedAt": "2026-12-24T06:29:01+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p06",
+      "group": "high",
+      "a": {
+        "title": "Xuất hiện căn MIPEC RUBIK giá ~ 90tr/m2",
+        "sourceType": "youtube",
+        "authorHash": "a3ed298d9da55b8a463b802408389f28ada5db6936e16c1ba3db772d5f452d58",
+        "publishedAt": "2026-12-24T06:06:31+00:00"
+      },
+      "b": {
+        "title": "Siêu Trăng xuất hiện đêm Giáng sinh",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T17:00:22+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p07",
+      "group": "high",
+      "a": {
+        "title": "3.000 Doanh Nghiệp BĐS “Thở Oxy”, Giá Chung Cư Hà Nội Giảm Sâu: Đã Đến Lúc Bắt Đáy?",
+        "sourceType": "youtube",
+        "authorHash": "68f36ac22ebfb1e5928fa08d0c3b8387e71bda99589f23cbbf61d74f4a155935",
+        "publishedAt": "2026-12-24T02:00:07+00:00"
+      },
+      "b": {
+        "title": "Chung cư Hà Nội giảm giá mà căn 10 tỷ vẫn bán được, ai đang mua?",
+        "sourceType": "youtube",
+        "authorHash": "4cb92abf79d251d27f3081ccc306a863c32eb26ba7d12bc8bc8e0da94e1b5551",
+        "publishedAt": "2026-12-24T11:06:06+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p08",
+      "group": "cross-source",
+      "a": {
+        "title": "Ứng tuyển người yêu ❤️ #funny  #meoxanh #cosplay #ohnoteam",
+        "sourceType": "youtube",
+        "authorHash": "3a1d91728f7c261523f8836c4144709c3ae1bad71b39b276a403c6a98c7a80e5",
+        "publishedAt": "2026-12-24T03:50:02+00:00"
+      },
+      "b": {
+        "title": "Chủ tịch Samsung Việt Nam: 'AI cần thích ứng với con người'",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T08:00:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p09",
+      "group": "cross-source",
+      "a": {
+        "title": "Chuyên gia Hàn Quốc tìm thuê không còn phòng – Căn hộ Yên Bình Complex Phổ Yên",
+        "sourceType": "youtube",
+        "authorHash": "adc5235c9e34222ac3333897d2bdbb81bcfa78d5013bceea685edf8d114f62a5",
+        "publishedAt": "2026-12-24T09:01:15+00:00"
+      },
+      "b": {
+        "title": "Mỹ nhân 'Tiếu ngạo giang hồ' bình yên bên chồng triệu phú",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T12:00:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p10",
+      "group": "high",
+      "a": {
+        "title": "Tôi Phát Hiện Làng Sinh Tố Siêu Thực Tế",
+        "sourceType": "youtube",
+        "authorHash": "45b38edefdd5627f0af9b652111b7192d45754ad04dcc9380889a75d8cdb05be",
+        "publishedAt": "2026-12-24T10:45:23+00:00"
+      },
+      "b": {
+        "title": "Siêu Trăng xuất hiện đêm Giáng sinh",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T17:00:22+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p11",
+      "group": "high",
+      "a": {
+        "title": "Merry Christmas | Oppa Huy",
+        "sourceType": "youtube",
+        "authorHash": "d2627d7d3ec258ea357a128870153aa4f83037cb8f32269f3092e56082e87313",
+        "publishedAt": "2026-12-24T09:00:04+00:00"
+      },
+      "b": {
+        "title": "Nấp khớp | Oppa Huy",
+        "sourceType": "youtube",
+        "authorHash": "b58823848252d3d3cfae5918e43a13586383520208cdb77bd9ef93e060675563",
+        "publishedAt": "2026-12-24T10:30:02+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p12",
+      "group": "high",
+      "a": {
+        "title": "king movie cast fees ❤️🎬 #king #shorts #trending #trendingshorts #trendingvideo",
+        "sourceType": "youtube",
+        "authorHash": "21ea688d91c6f8a4a2712c7095b69db1c41eec29d803125649400999cb052adf",
+        "publishedAt": "2026-12-23T14:48:07+00:00"
+      },
+      "b": {
+        "title": "KING MOVIE REVIEW | public reaction ? #shorts",
+        "sourceType": "youtube",
+        "authorHash": "42257200ca6ce453de169bd77906b43b2615cdf49db58ab546dd046ff47221af",
+        "publishedAt": "2026-12-24T03:17:13+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p13",
+      "group": "high",
+      "a": {
+        "title": "Người trẻ chi hàng chục triệu đồng vào bộ sưu tập mô hình ôtô",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-23T23:00:00+00:00"
+      },
+      "b": {
+        "title": "MPV cỡ nhỏ đua giảm giá hàng chục triệu đồng cận Tết",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T04:41:16+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p14",
+      "group": "high",
+      "a": {
+        "title": "Bước tiến của tên lửa tái sử dụng trong năm 2026",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-23T17:00:00+00:00"
+      },
+      "b": {
+        "title": "'Đêm tất bật' của SpaceX giữa hai cú bắt tên lửa lịch sử",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T12:30:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p15",
+      "group": "high",
+      "a": {
+        "title": "Máy thông dịch AI đa ngôn ngữ #Davidvo #cuocsongmy #haihuoc #nailtech #maythongdichAI",
+        "sourceType": "youtube",
+        "authorHash": "2a7ffd5d8eb24e34cdb384bb955e950712b8801994249e900744783d4c0eee84",
+        "publishedAt": "2026-12-23T16:40:42+00:00"
+      },
+      "b": {
+        "title": "AI code quá nhanh, ngôn ngữ cũ theo không kịp nữa rồi! #fyp #tech #ai #laptrinh #claude",
+        "sourceType": "youtube",
+        "authorHash": "0c560f6c70b5a66648ea7adde7ea13d398662c272174780a5224061889f7238a",
+        "publishedAt": "2026-12-24T13:03:21+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p16",
+      "group": "high",
+      "a": {
+        "title": "Robot Curiosity của NASA lập kỷ lục hoạt động lâu nhất trên Sao Hỏa",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T08:00:00+00:00"
+      },
+      "b": {
+        "title": "Người Mỹ chi số tiền kỷ lục mua ôtô mới",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T08:02:40+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p17",
+      "group": "cross-source",
+      "a": {
+        "title": "Xe ba gác chạy điện",
+        "sourceType": "youtube",
+        "authorHash": "df4b32c9bd2db8a3b8db14ab37646f2a5c3049b59fc28b96b452c1675f06ee42",
+        "publishedAt": "2026-12-23T14:20:54+00:00"
+      },
+      "b": {
+        "title": "Xe Tesla tự chạy từ nhà máy đến nhà người mua",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T22:29:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p18",
+      "group": "high",
+      "a": {
+        "title": "Người Việt chi tiền gấp đôi cho ứng dụng AI năm 2026",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T01:28:31+00:00"
+      },
+      "b": {
+        "title": "Ứng tuyển người yêu ❤️ #funny  #meoxanh #cosplay #ohnoteam",
+        "sourceType": "youtube",
+        "authorHash": "3a1d91728f7c261523f8836c4144709c3ae1bad71b39b276a403c6a98c7a80e5",
+        "publishedAt": "2026-12-24T03:50:02+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p19",
+      "group": "cross-source",
+      "a": {
+        "title": "Hai người đi xe máy bị xe tải húc khi qua ngã tư - ai sai?",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T03:23:32+00:00"
+      },
+      "b": {
+        "title": "Bê Đá Giúp Lại Bị Xô Ngã Xe Máy Điện:Màn Đáp Trả Đầy Dứt Khoát Của Hai Chị Em Khiến Chủ Xe Cứng Họng",
+        "sourceType": "youtube",
+        "authorHash": "8a434554ac8b9630cde7dd76982e5a369d95f67c8a1cfc8c2154aaae5f489c99",
+        "publishedAt": "2026-12-24T12:00:31+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p20",
+      "group": "high",
+      "a": {
+        "title": "Nhà ở vừa túi tiền có 'cứu' thanh khoản bất động sản?",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-23T23:00:00+00:00"
+      },
+      "b": {
+        "title": "Vừa ăn vừa xem phim.",
+        "sourceType": "youtube",
+        "authorHash": "8216cc9214c1c608743b0c1cec9c79fe102a31232ddb228cac3b580a747e1ef5",
+        "publishedAt": "2026-12-24T10:35:25+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p21",
+      "group": "random",
+      "a": {
+        "title": "Trực tiếp | 2v2 Random | Chim Sẻ Đi Nắng - Xuân Thứ vs BiBi - Hồng Anh | Ngày 23/12/2026",
+        "sourceType": "youtube",
+        "authorHash": "35182ae4c63a676099901464371eaaaa5c51152083af5a087d2ce4b97889f2fd",
+        "publishedAt": "2026-12-23T16:03:51+00:00"
+      },
+      "b": {
+        "title": "Phú Thọ tìm chủ đầu tư đại đô thị hơn 112.000 tỷ đồng",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T09:39:24+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p22",
+      "group": "random",
+      "a": {
+        "title": "Cô gái ngã xe máy vì pháo hoa nổ giữa đường",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T09:00:27+00:00"
+      },
+      "b": {
+        "title": "Tin showbiz | Phương Oanh giữa biến cố gia đình, vẫn kiên cường chăm sóc hai con  #tinshowbiz",
+        "sourceType": "youtube",
+        "authorHash": "c5e0b60f19455a879bccceeeb89ac239dc08dfa181d44556068d8619af2e59f8",
+        "publishedAt": "2026-12-25T02:30:16+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p23",
+      "group": "high",
+      "a": {
+        "title": "Căn hộ studio TP HCM 25 m² giá 3 tỷ: có nên mua không?",
+        "sourceType": "youtube",
+        "authorHash": "6096ed9885e64ce802615ed5371841e261244c1e15ff7c447b5f475a11310042",
+        "publishedAt": "2026-12-23T13:30:08+00:00"
+      },
+      "b": {
+        "title": "Dấu ấn phát triển căn hộ của Vạn Xuân Group tại TP HCM",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T08:00:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p24",
+      "group": "high",
+      "a": {
+        "title": "GIÁ CHUNG CƯ CAO CẤP 10 TỶ . THẤY CHO ANH 10 CĂN !",
+        "sourceType": "youtube",
+        "authorHash": "483b46b0a0bd7c931666ad6ad10cfe81cda2563d940a2fa194e927c11fe72f4a",
+        "publishedAt": "2026-12-24T04:53:30+00:00"
+      },
+      "b": {
+        "title": "Chung cư Hà Nội giảm giá mà căn 10 tỷ vẫn bán được, ai đang mua?",
+        "sourceType": "youtube",
+        "authorHash": "4cb92abf79d251d27f3081ccc306a863c32eb26ba7d12bc8bc8e0da94e1b5551",
+        "publishedAt": "2026-12-24T11:06:06+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p25",
+      "group": "high",
+      "a": {
+        "title": "Hai người đi xe máy bị xe tải húc khi qua ngã tư - ai sai?",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T03:23:32+00:00"
+      },
+      "b": {
+        "title": "Lái ôtô đâm người đi xe máy ở vòng xoay - ai sai?",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T03:33:11+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p26",
+      "group": "high",
+      "a": {
+        "title": "Chung cư Hà Nội giảm giá mà căn 10 tỷ vẫn bán được, ai đang mua?",
+        "sourceType": "youtube",
+        "authorHash": "4cb92abf79d251d27f3081ccc306a863c32eb26ba7d12bc8bc8e0da94e1b5551",
+        "publishedAt": "2026-12-24T11:06:06+00:00"
+      },
+      "b": {
+        "title": "Chung cư giảm giá, sao người mua vẫn đứng ngoài? #taichinh #chungcu #laisuat",
+        "sourceType": "youtube",
+        "authorHash": "6fbb684b94fbd17cfd5ac9057fae4cf5e21be305272f1f0ebd0bab1faec9ab63",
+        "publishedAt": "2026-12-24T12:40:58+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p27",
+      "group": "high",
+      "a": {
+        "title": "Đêm Giáng sinh ở trung tâm TP HCM và Hà Nội nhìn từ trên cao",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T19:00:02+00:00"
+      },
+      "b": {
+        "title": "Vinhomes khai trương trung tâm bán hàng hơn 21.000 m2 tại TP HCM",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T03:45:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p28",
+      "group": "high",
+      "a": {
+        "title": "Nhà văn Hoàng Quốc Hải qua đời",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T01:27:50+00:00"
+      },
+      "b": {
+        "title": "Mỹ Linh, Hoàng Hải 'kể chuyện mùa đông'",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T04:35:14+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p29",
+      "group": "high",
+      "a": {
+        "title": "Hà Nội chi hơn 7.000 tỷ đồng cho khoa học công nghệ",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-23T13:50:45+00:00"
+      },
+      "b": {
+        "title": "'Hỗ trợ khoa học công nghệ mà muốn chắc ăn thì khó'",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T13:00:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p30",
+      "group": "random",
+      "a": {
+        "title": "Một xã ở Tây Ninh hướng tới đô thị loại III, quy hoạch thêm hơn 900 ha đất xây dựng | CafeLand",
+        "sourceType": "youtube",
+        "authorHash": "4f951a392e294419713fd917f6754ad62042cf36d06053da16572f3412f4ac29",
+        "publishedAt": "2026-12-24T00:30:06+00:00"
+      },
+      "b": {
+        "title": "First Day First Show of Shah Rukh Khan’s KING, Review in 3 hours #srk",
+        "sourceType": "youtube",
+        "authorHash": "48f7f30b7f79ebaa6ebfb209b0e82e9acc08d08ccac3d93af764271eb53ad063",
+        "publishedAt": "2026-12-24T02:36:05+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p31",
+      "group": "same-author",
+      "a": {
+        "title": "Cú 'hat-trick' tại Mobility Awards - dấu ấn Hyundai Thành Công năm 2026",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T01:00:00+00:00"
+      },
+      "b": {
+        "title": "Dấu ấn phát triển căn hộ của Vạn Xuân Group tại TP HCM",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T08:00:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p32",
+      "group": "same-author",
+      "a": {
+        "title": "Người Việt chi tiền gấp đôi cho ứng dụng AI năm 2026",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T01:28:31+00:00"
+      },
+      "b": {
+        "title": "Chủ tịch Samsung Việt Nam: 'AI cần thích ứng với con người'",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T08:00:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p33",
+      "group": "high",
+      "a": {
+        "title": "king movie cast fees ❤️🎬 #king #shorts #trending #trendingshorts #trendingvideo",
+        "sourceType": "youtube",
+        "authorHash": "21ea688d91c6f8a4a2712c7095b69db1c41eec29d803125649400999cb052adf",
+        "publishedAt": "2026-12-23T14:48:07+00:00"
+      },
+      "b": {
+        "title": "King public review | shahrukh | first day second Show| king movie review",
+        "sourceType": "youtube",
+        "authorHash": "99f9d781484297d3ef5f3a0e96b770f326f88491520f7389c97750cd03aaf6ac",
+        "publishedAt": "2026-12-24T08:47:07+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p34",
+      "group": "high",
+      "a": {
+        "title": "'Đũa' gắp tên lửa làm nên kỳ tích của SpaceX",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T02:48:17+00:00"
+      },
+      "b": {
+        "title": "'Đêm tất bật' của SpaceX giữa hai cú bắt tên lửa lịch sử",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T12:30:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p35",
+      "group": "cross-source",
+      "a": {
+        "title": "Hà Nội sắp mở bán hơn 2.600 căn nhà xã hội gần 30 triệu đồng mỗi m2",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-23T17:21:00+00:00"
+      },
+      "b": {
+        "title": "Chung cư Hà Nội giảm giá mà căn 10 tỷ vẫn bán được, ai đang mua?",
+        "sourceType": "youtube",
+        "authorHash": "4cb92abf79d251d27f3081ccc306a863c32eb26ba7d12bc8bc8e0da94e1b5551",
+        "publishedAt": "2026-12-24T11:06:06+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p36",
+      "group": "high",
+      "a": {
+        "title": "Mất điện thoại mà ảnh vẫn còn? Bí mật nằm ở đâu? 🤯",
+        "sourceType": "youtube",
+        "authorHash": "a9d1d340fe5595cd6a92c58af921f0a51c0e27a6329e58c1a19d16d80d3aad90",
+        "publishedAt": "2026-12-23T23:31:36+00:00"
+      },
+      "b": {
+        "title": "Tiền đâu mà mua máy mới sửa đi vẫn dùng tốt #not20ultra",
+        "sourceType": "youtube",
+        "authorHash": "c9c58022f27034980c9e54893234b718ccc421bdee90e8f20169d33447eb8618",
+        "publishedAt": "2026-12-24T11:03:27+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p37",
+      "group": "random",
+      "a": {
+        "title": "Một xã ở Tây Ninh hướng tới đô thị loại III, quy hoạch thêm hơn 900 ha đất xây dựng | CafeLand",
+        "sourceType": "youtube",
+        "authorHash": "4f951a392e294419713fd917f6754ad62042cf36d06053da16572f3412f4ac29",
+        "publishedAt": "2026-12-24T00:30:06+00:00"
+      },
+      "b": {
+        "title": "Nhịp sống TP HCM thập niên 1980-1990 qua ảnh",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T17:00:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p38",
+      "group": "high",
+      "a": {
+        "title": "Thị Trường Vàng Chính Thức Xác Nhận Bước Vào Thị Trường Giảm Giá , Rủi Ro Mà Bạn Cần Phải Biết",
+        "sourceType": "youtube",
+        "authorHash": "9dd703bbab4d2cb8e19168754444e5a981708c4d9acaa413ab2f4a7643c92421",
+        "publishedAt": "2026-12-23T12:55:06+00:00"
+      },
+      "b": {
+        "title": "Trường là nhà mà",
+        "sourceType": "youtube",
+        "authorHash": "b3b38d768e365b1e1292dd4ae89840f5d40979fee893d1bc3cb0ca7f45371b29",
+        "publishedAt": "2026-12-24T04:00:12+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p39",
+      "group": "same-author",
+      "a": {
+        "title": "Ngôi nhà hơn 400 năm tuổi đón Giáng sinh như trong cổ tích",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T17:00:00+00:00"
+      },
+      "b": {
+        "title": "5.000 người dự thánh lễ Giáng sinh tại nhà thờ 150 năm tuổi",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T20:25:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p40",
+      "group": "high",
+      "a": {
+        "title": "Khám phá ngôi nhà giả tưởng 1,2 triệu USD của ông già Noel",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-23T17:00:00+00:00"
+      },
+      "b": {
+        "title": "Ông già Noel hắc hoá",
+        "sourceType": "youtube",
+        "authorHash": "7800a940b1e3dc1729f8b23651725170ffd5225710a701d625cdd6c2a48f9fae",
+        "publishedAt": "2026-12-24T10:55:16+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p41",
+      "group": "random",
+      "a": {
+        "title": "VinhTheGamer DÙNG TRÁI VENOM ĐƯỢC REWORK ĐỂ SĂN BOUNTY TRONG BLOX FRUIT...",
+        "sourceType": "youtube",
+        "authorHash": "149afc15d043378b7e7921ba8030f40f19ebc277018518438071ba20a73e2016",
+        "publishedAt": "2026-12-25T00:00:16+00:00"
+      },
+      "b": {
+        "title": "Hôm nay đóng cổng Chung kết Tech Awards 2026",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T04:00:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p42",
+      "group": "high",
+      "a": {
+        "title": "First Day First Show of Shah Rukh Khan’s KING, Review in 3 hours #srk",
+        "sourceType": "youtube",
+        "authorHash": "48f7f30b7f79ebaa6ebfb209b0e82e9acc08d08ccac3d93af764271eb53ad063",
+        "publishedAt": "2026-12-24T02:36:05+00:00"
+      },
+      "b": {
+        "title": "King public review | shahrukh | first day second Show| king movie review",
+        "sourceType": "youtube",
+        "authorHash": "99f9d781484297d3ef5f3a0e96b770f326f88491520f7389c97750cd03aaf6ac",
+        "publishedAt": "2026-12-24T08:47:07+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p43",
+      "group": "random",
+      "a": {
+        "title": "Đội Trưởng Tìm Cửa Sau Hang Chuột Bằng Chiêu Không Ai Ngờ Tới",
+        "sourceType": "youtube",
+        "authorHash": "4bb7755b71a6037461082e4d51c3a720128b14f9bb60baf7eed49c082cfe6ae7",
+        "publishedAt": "2026-12-24T04:00:05+00:00"
+      },
+      "b": {
+        "title": "[ROBLOX] JayGray Trộm Trứng Steal An Egg 52🐣😭Tiêu 10.000 ROBUX Mua DIVINE Giáng Sinh Màu Xanh Vàng",
+        "sourceType": "youtube",
+        "authorHash": "4ef05fd477b8688222910ea2c66b94161dfb386f80f103409f888fb559da8668",
+        "publishedAt": "2026-12-24T11:07:07+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p44",
+      "group": "cross-source",
+      "a": {
+        "title": "Hà Nội chi hơn 7.000 tỷ đồng cho khoa học công nghệ",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-23T13:50:45+00:00"
+      },
+      "b": {
+        "title": "Chung cư Hà Nội giảm giá mà căn 10 tỷ vẫn bán được, ai đang mua?",
+        "sourceType": "youtube",
+        "authorHash": "4cb92abf79d251d27f3081ccc306a863c32eb26ba7d12bc8bc8e0da94e1b5551",
+        "publishedAt": "2026-12-24T11:06:06+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p45",
+      "group": "same-author",
+      "a": {
+        "title": "Ông Trump dọa 'kết liễu' Iran trong thông điệp Giáng sinh",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T02:26:38+00:00"
+      },
+      "b": {
+        "title": "Trung Quốc dọa trả đũa khi ông Trump nói sẽ ký dự luật siết bán chip",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T05:00:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p46",
+      "group": "random",
+      "a": {
+        "title": "MC Khánh Vy viral với màn chúc mừng tại concert Sao Nhập Ngũ #backstageshowbiz #khanhvy",
+        "sourceType": "youtube",
+        "authorHash": "0c51c40a739a9a9e0801b2dec4d0273c5378073f65fe7f4685fc9255b60d9c7b",
+        "publishedAt": "2026-12-23T12:42:53+00:00"
+      },
+      "b": {
+        "title": "Lisa là sao châu Á mặc đẹp nhất năm 2026",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T07:49:23+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p47",
+      "group": "high",
+      "a": {
+        "title": "KING MOVIE REVIEW | public reaction ? #shorts",
+        "sourceType": "youtube",
+        "authorHash": "42257200ca6ce453de169bd77906b43b2615cdf49db58ab546dd046ff47221af",
+        "publishedAt": "2026-12-24T03:17:13+00:00"
+      },
+      "b": {
+        "title": "King public review | shahrukh | first day second Show| king movie review",
+        "sourceType": "youtube",
+        "authorHash": "99f9d781484297d3ef5f3a0e96b770f326f88491520f7389c97750cd03aaf6ac",
+        "publishedAt": "2026-12-24T08:47:07+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p48",
+      "group": "cross-source",
+      "a": {
+        "title": "trái Tim đỏ của mình bay mất rồi",
+        "sourceType": "youtube",
+        "authorHash": "7863f1cff537f4bb40c0e8f113143222beb270b38eb3f348a1f59fbc1dedb409",
+        "publishedAt": "2026-12-24T10:00:28+00:00"
+      },
+      "b": {
+        "title": "Sân bay Long Thành diễn tập phục vụ chuyến bay quốc tế",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T22:46:11+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p49",
+      "group": "high",
+      "a": {
+        "title": "Xe đẹp, giá giảm sâu: Cập nhật giá 24/12 cùng Hiền Toyota!",
+        "sourceType": "youtube",
+        "authorHash": "eb5355edee3ff0c69e3ebcc8b388728c551619bef0ddee36dee52a62f31c5252",
+        "publishedAt": "2026-12-24T02:30:35+00:00"
+      },
+      "b": {
+        "title": "24 tháng 12, 2026",
+        "sourceType": "youtube",
+        "authorHash": "e00351558f85ccc981434c72a78d38f96e254a38ce93bc27e257176941bec046",
+        "publishedAt": "2026-12-24T06:29:01+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p50",
+      "group": "same-author",
+      "a": {
+        "title": "Giá nhà biến động thế nào khi thay đổi cơ chế định giá đất",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T06:15:00+00:00"
+      },
+      "b": {
+        "title": "Lộ trình dự kiến chuyển đổi xe xăng của TP HCM thay đổi ra sao?",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T00:39:34+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p51",
+      "group": "high",
+      "a": {
+        "title": "Hà Nội sắp mở bán hơn 2.600 căn nhà xã hội gần 30 triệu đồng mỗi m2",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-23T17:21:00+00:00"
+      },
+      "b": {
+        "title": "FLC bán nhà xã hội hơn 33 triệu đồng mỗi m2 gần Aeon Mall Hà Đông",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T12:03:43+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p52",
+      "group": "same-author",
+      "a": {
+        "title": "Bước tiến của tên lửa tái sử dụng trong năm 2026",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-23T17:00:00+00:00"
+      },
+      "b": {
+        "title": "'Đũa' gắp tên lửa làm nên kỳ tích của SpaceX",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T02:48:17+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p53",
+      "group": "high",
+      "a": {
+        "title": "Sửa lỗi pin phù zfold 3 / Thay pin mới tại Phùng khánh mobile SĐT 0906....0978....39 Q10 hcm",
+        "sourceType": "youtube",
+        "authorHash": "816b8fb058cbc13c21757090bf7949986e342d5289b18d97c879a04e154ab9da",
+        "publishedAt": "2026-12-24T03:48:56+00:00"
+      },
+      "b": {
+        "title": "Sửa lưng sau bể zflip 4 / Thay lưng sau mới màu xanh tại Phùng khánh mobile SĐT 0906...0978..39 Q10",
+        "sourceType": "youtube",
+        "authorHash": "816b8fb058cbc13c21757090bf7949986e342d5289b18d97c879a04e154ab9da",
+        "publishedAt": "2026-12-24T07:28:46+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p54",
+      "group": "random",
+      "a": {
+        "title": "GDP TĂNG KHỦNG KHIẾP: Giải Mã Những Sự Thật Phía Sau Con Số?",
+        "sourceType": "youtube",
+        "authorHash": "798aaf8e6a24ed97bc0f02a800da0875bad570fb907df237466c3261687dcc75",
+        "publishedAt": "2026-12-23T13:45:06+00:00"
+      },
+      "b": {
+        "title": "Sam sung S25 ultra 5g chính hãng qua dùng còn mới giá rẻ tại didongnhatnam",
+        "sourceType": "youtube",
+        "authorHash": "fafb2d4f67013e489a47f0ad395e6d4949c3a74534f41511205633f886cf1913",
+        "publishedAt": "2026-12-24T06:23:40+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p55",
+      "group": "same-author",
+      "a": {
+        "title": "Siêu Trăng xuất hiện đêm Giáng sinh",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T17:00:22+00:00"
+      },
+      "b": {
+        "title": "Đêm Giáng sinh ở trung tâm TP HCM và Hà Nội nhìn từ trên cao",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-24T19:00:02+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p56",
+      "group": "same-author",
+      "a": {
+        "title": "Hà Nội chi hơn 7.000 tỷ đồng cho khoa học công nghệ",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-23T13:50:45+00:00"
+      },
+      "b": {
+        "title": "Hà Nội sắp mở bán hơn 2.600 căn nhà xã hội gần 30 triệu đồng mỗi m2",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-23T17:21:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p57",
+      "group": "high",
+      "a": {
+        "title": "Hà Nội chi hơn 7.000 tỷ đồng cho khoa học công nghệ",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-23T13:50:45+00:00"
+      },
+      "b": {
+        "title": "Hà Nội phá dỡ một phần Đại học Bách khoa để mở rộng quốc lộ 1",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T00:33:01+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p58",
+      "group": "random",
+      "a": {
+        "title": "Tôi Đã Mở Khoá Và Thành Thạo Trái RỒNG PHƯƠNG BẮC... | Blox Fruits Update 32",
+        "sourceType": "youtube",
+        "authorHash": "5eb363d2edfca85bceaa359f55b86c4e248e31637d1bb56561d9042ae6b308b0",
+        "publishedAt": "2026-12-24T23:15:19+00:00"
+      },
+      "b": {
+        "title": "Những bộ đầm đẹp của Ivanka Trump năm 2026",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T00:20:19+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p59",
+      "group": "random",
+      "a": {
+        "title": "Tặng quà cho Huỳnh Thái/kỳ kỳ tv & Family #shortvideo",
+        "sourceType": "youtube",
+        "authorHash": "1f29a43613eebd5ceebd64ec4d9dd5d09b04b979896dc48f9b4d171aa5d5d11c",
+        "publishedAt": "2026-12-24T08:30:36+00:00"
+      },
+      "b": {
+        "title": "Hôm nay đóng cổng Chung kết Tech Awards 2026",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T04:00:00+00:00"
+      },
+      "label": null
+    },
+    {
+      "id": "p60",
+      "group": "high",
+      "a": {
+        "title": "RÚNG ĐỘNG: AI “sinh con”, tổ chức đám cưới: Chuyên gia đưa ra cảnh báo rùng mình | VTC News",
+        "sourceType": "youtube",
+        "authorHash": "32681ef94469271e2f6e6f9db618d5a5225249d1980eb9a66fe648f82519d7aa",
+        "publishedAt": "2026-12-24T02:00:27+00:00"
+      },
+      "b": {
+        "title": "Vụ AI tổ chức đám cưới 'có tác động của con người'",
+        "sourceType": "rss",
+        "authorHash": "a47be11eef7e36094dc3ff36767ade0536f73fe00181a2f045d42e57a7965abd",
+        "publishedAt": "2026-12-25T02:00:00+00:00"
+      },
+      "label": null
+    }
+  ]
+}
