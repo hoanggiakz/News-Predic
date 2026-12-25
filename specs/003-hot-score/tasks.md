@@ -172,6 +172,7 @@
 
 - [ ] **T6.1** **[cần key quản trị]** `pnpm db:migrate`, rồi `pnpm db:types`. Diff của `database.types.ts` phải rỗng, hoặc chỉ khác thứ tự so với bản sửa tay (P5). Kiểm tra `item_scores` bật RLS.
   - Không có biến quản trị thì dừng và hỏi người dùng (plan mục 8: merge rồi chạy `migrate.yml`).
+  - Tiến độ (2026-12-25): người dùng merge PR #13 rồi chạy `migrate.yml` từ `main`, lượt chạy thành công lúc 11:41 UTC. Trước đó project bị Supabase tạm dừng vì không hoạt động và phải restore; secret `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN` của environment `production` được đặt lại. Kiểm bằng REST: `item_scores` có, kèm `created_at`; secret key thấy 358 dòng, publishable key thấy 0 dòng (RLS bật, không policy). **Chưa chạy `pnpm db:types`** vì `.env.local` không có ba biến quản trị, nên chưa so được bản sửa tay của `database.types.ts` (P5).
 - [x] **T6.2** **[cần key]** `job:scan-trending --dry-run`. Ghi lại `topScores` và số cặp dùng ngưỡng tuyệt đối.
   - Kết quả (2026-12-17):
     - `succeeded`, 6 units YouTube, 5,3 giây cả lượt. 454 tin (294 video, 160 RSS, 106 RSS quá cũ bị bỏ).
@@ -179,11 +180,34 @@
     - **0 cặp dùng thang tuyệt đối.** Mỗi chart category trả 50 video, chart chung 100, nên mọi nhóm (ngách, `youtube`) đều đủ 30 tin cho bách phân vị. Spec R5 dự đoán ngược lại; câu `scoreNote` đã sửa cho đúng (commit `fix(worker): reword the dry-run score note`).
     - `topScores` cao nhất 78 (trending, "All-star 2026…"), rồi 75, 74 (auto), 73 (entertainment), 72, 72 (tech), 71, 69 (beauty), 69, 68. Không tin nào chạm 80: với một nguồn, `coverageScore` chỉ là 1/3 nên điểm tối đa là 50 + 10 + 20 = 80, chỉ đạt khi tốc độ đứng đầu nhóm và tin vừa đăng. Đây đúng là ý của công thức (instant cần nhiều nguồn, spec 004), nhưng nên ghi nhận khi chỉnh ngưỡng.
 - **Kiểm P3 trước T6.3** (2026-12-17, chỉ đọc): chạy chính `SupabaseScoringRepository.loadScoringInputs` với project thật, `since` = 7 ngày trước. 531 tin, 706 ms, toàn YouTube. 334 tin có nhiều snapshot; snapshot đọc qua bảng nhúng trùng snapshot mới nhất đọc riêng ở cả 531 tin. Truy vấn nhúng `order` + `limit 1` chạy đúng, không cần view dự phòng.
-- [ ] **T6.3** **[cần key]** Chạy thật `job:scan-trending` và `job:scan-niche`. Kiểm tra bằng REST chỉ đọc:
+- [x] **T6.3** **[cần key]** Chạy thật `job:scan-trending` và `job:scan-niche`. Kiểm tra bằng REST chỉ đọc:
   - mỗi video ≤ 72 giờ có điểm cho từng ngách ứng viên;
   - không có điểm cho tin RSS;
   - `score_breakdown` đủ trường;
   - mỗi lượt dưới 2 phút, ghi thời gian của bước `score`.
-- [ ] **T6.4** Kiểm tay 5 điểm: tính lại `hot_score` từ `score_breakdown` (và `velocity` từ snapshot). Ghi phân bố: số cặp theo mức hot mỗi ngách, tỷ lệ dùng ngưỡng tuyệt đối.
+  - Kết quả (2026-12-25):
+    - `scan-trending` `succeeded`, 11,2 giây. 471 tin (179 RSS), 450 tin mới. Bước `score` 430 ms: 111 video, 113 cặp, 59 `digest`, 54 `ignore`.
+    - `scan-niche` `succeeded`, 13,4 giây, 10 từ khóa. 246 tin, 244 tin mới. Bước `score` 747 ms: 354 video, 357 cặp, 109 `digest`, 248 `ignore`. Lượt này chấm lại mọi video ≤ 72 giờ trong DB, gồm cả video của `scan-trending`.
+    - Kiểm bằng REST sau `scan-niche`: 354 video ≤ 72 giờ (tính từ lúc `scan-niche` bắt đầu), đều có snapshot; 357 cặp (video, ngách ứng viên đang bật) cần có điểm, **thiếu 0**. Không có điểm nào cho tin RSS. Cả 358 dòng có `score_breakdown` đủ 10 trường, `formulaVersion` `v1`.
+    - 358 cặp đều dùng bách phân vị, 0 cặp dùng thang tuyệt đối. 0 `instant` (xem ghi chú T6.2: một nguồn thì tối đa 80).
+    - Dòng thứ 358 là của `scan-trending`: video 71,995 giờ tuổi lúc `scan-trending` bắt đầu, 72,002 giờ lúc `scan-niche` bắt đầu, nên lượt sau không chấm lại. Đúng thiết kế (chỉ giữ điểm mới nhất, tin quá 72 giờ không chấm), nhưng nghĩa là **điểm của tin đã quá 72 giờ vẫn nằm trong bảng với giá trị cuối cùng**. Spec 004 và bản tổng hợp đọc `item_scores` cần lọc theo tuổi tin hoặc `computed_at`; job dọn dữ liệu (BR-502) có thể xóa chúng.
+- [x] **T6.4** Kiểm tay 5 điểm: tính lại `hot_score` từ `score_breakdown` (và `velocity` từ snapshot). Ghi phân bố: số cặp theo mức hot mỗi ngách, tỷ lệ dùng ngưỡng tuyệt đối.
+  - Kết quả (2026-12-25), trên 357 cặp lượt `scan-niche` ghi. Script tính lại độc lập, không dùng code của repo: đọc `items`, mọi `item_metrics` và `item_niche_candidates` qua REST, tự lấy snapshot mới nhất, tính `velocity`, bách phân vị trong nhóm (ngách, loại nguồn) 7 ngày, `recencyScore` theo lúc lượt quét bắt đầu, rồi điểm và mức. Đồng thời tính lại `hot_score` chỉ từ `score_breakdown` đã lưu (cách README hướng dẫn).
+    - **357/357 cặp khớp** cả hai cách: `hot_score`, `hot_level`, `velocity`, `velocityScore`, `recencyScore`, `sampleSize`.
+    - Năm ví dụ:
+
+      | Ngách | Tin | Lượt xem | Tuổi (giờ) | velocity (/giờ) | Mẫu | velocityScore | recencyScore | Điểm | Mức |
+      |---|---|---|---|---|---|---|---|---|---|
+      | real-estate | "TS Bùi Ngọc Sơn: lãi suất cao…" | 20.950 | 6,2 | 3.365,6 | 47 | 0,9894 | 0,9136 | 78 | digest |
+      | trending | "LK Bolero không quảng cáo…" | 177.007 | 2,6 | 67.266,6 | 65 | 0,9462 | 0,9634 | 77 | digest |
+      | tech | "tinh tế quá #muaiphone…" | 26.189 | 3,2 | 8.213,2 | 83 | 0,8494 | 0,9557 | 72 | digest |
+      | beauty (trung vị) | "POV: How #millennials…" | 644.081 | 42,3 | 15.227,9 | 96 | 0,4115 | 0,4126 | 39 | ignore |
+      | real-estate (thấp nhất) | "Giá chung cư Vinhomes Ocean Park…" | 107 | 71,8 | 1,5 | 47 | 0,0106 | 0,0031 | 11 | ignore |
+
+      Kiểm tay dòng tech: 100 × (0,5 × 0,8494 + 0,3 × 1/3 + 0,2 × 0,9557) = 71,58 → 72.
+    - Phân bố theo ngách (instant / digest / ignore): real-estate 0 / 14 / 33; trending 0 / 15 / 11; beauty 0 / 28 / 54; auto 0 / 16 / 50; entertainment 0 / 23 / 52; tech 0 / 13 / 48. Tổng 0 / 109 / 248.
+    - Cỡ nhóm so sánh (ngách, `youtube`) trong 7 ngày: entertainment 101, beauty 96, auto 85, tech 83, trending 65, real-estate 47. Tất cả ≥ 30, nên **tỷ lệ dùng thang tuyệt đối là 0/357**.
+    - Điểm cao nhất trong bảng là 78. Không có `instant`, đúng như ghi chú T6.2.
+    - Tin còn trong khung 72 giờ đều mới có một snapshot. Phần tin có nhiều snapshot (từ 17/12) chỉ nằm trong tập so sánh; cỡ mẫu và bách phân vị khớp nên cách lấy snapshot mới nhất của chúng cũng đúng.
 - [ ] **T6.5** Bảng nghiệm thu theo spec mục 6 và ghi chú bàn giao. Chạy lại `pnpm lint`, `pnpm typecheck`, `pnpm test`.
   - Commit: `docs: record spec 003 acceptance (spec 003)`
