@@ -193,9 +193,14 @@
 - [ ] **T6.4** Dry-run: `DryRunBatch` có `ClusteringRepository` (§3.5). File mới `jobs/dry-run-topics.ts` cho `topTopics`, rồi thêm `topTopics` và `topicNote` vào `DryRunSummary`.
   - Test: dry-run có `topTopics` đúng thứ tự điểm và đủ trường của spec R9; không ghi DB; tóm tắt không có id chủ đề.
   - Commit: `feat(worker): show top topics in dry runs (spec 004)`
-- [ ] **T6.5** `.github/workflows/jobs.yml`: nhóm `concurrency` chung `scan` cho `scan-trending` và `scan-niche`, các job khác giữ `job-<tên>` (P9).
+- [x] **T6.5** `.github/workflows/jobs.yml`: nhóm `concurrency` chung `scan` cho `scan-trending` và `scan-niche`, các job khác giữ `job-<tên>` (P9).
   - Kiểm tra: đọc lại biểu thức, chạy `pnpm lint` (Prettier kiểm YAML).
   - Commit: `ci: serialize the two scan jobs (spec 004)`
+  - Ghi chú khi làm (2026-12-25):
+    - Nhóm là `scan` cho `scan-trending` và `scan-niche`, `job-send-digest` và `job-cleanup` cho hai job còn lại (như cũ). Thử biểu thức bằng một đoạn JavaScript tương đương cho cả bốn tên job.
+    - Không trái ADR-002 ("một job không chạy hai bản cùng lúc"): điều đó vẫn đúng, chỉ thêm việc hai job quét không chạy chồng nhau.
+    - Giới hạn của GitHub: mỗi nhóm chỉ giữ một lượt đang chờ. Lượt thứ ba xếp hàng sẽ thay lượt đang chờ (lượt đang chờ bị hủy). Với lịch hiện tại (phút 17 mỗi 2 giờ và phút 37 mỗi 12 giờ, mỗi lượt khoảng 15 giây) điều này gần như không xảy ra. Đã ghi trong comment của `jobs.yml`.
+    - Chưa kiểm được trên GitHub: lịch đang tắt, và workflow chỉ chạy biểu thức này khi có lượt chạy tay. T8.3 chạy job trên máy nên không thử được biểu thức này. Kiểm khi người dùng chạy tay workflow `Scheduled jobs` lần đầu sau khi merge: tên nhóm hiện trong trang của lượt chạy.
 
 ## Bước 7 — Tài liệu (R11)
 

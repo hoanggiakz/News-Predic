@@ -59,8 +59,11 @@ jobs:
     # ADR-002: aim for under 3 minutes per job; the limit only stops runaway runs.
     timeout-minutes: 10
     # One run per job name at a time; a new run waits instead of cancelling the current one.
+    # Spec 004 Q10 (plan P9): the two scan jobs share one group, since both assign items to topics
+    # and two overlapping runs could put the same item in two topics. GitHub keeps at most one
+    # waiting run per group, so a third run queued behind them replaces the waiting one.
     concurrency:
-      group: job-${{ needs.resolve.outputs.job }}
+      group: ${{ startsWith(needs.resolve.outputs.job, 'scan-') && 'scan' || format('job-{0}', needs.resolve.outputs.job) }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
