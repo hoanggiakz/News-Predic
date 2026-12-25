@@ -144,9 +144,16 @@
 
 ## Bước 5 — `packages/db` (R4)
 
-- [ ] **T5.1** Migration `…_spec004_topics.sql`: `topics`, `topic_items`, `topic_scores` cùng ràng buộc, index, RLS và grant của §3.3. Sửa tay `database.types.ts` cho ba bảng. `migrations.test.ts` kiểm ba bảng mới.
+- [x] **T5.1** Migration `…_spec004_topics.sql`: `topics`, `topic_items`, `topic_scores` cùng ràng buộc, index, RLS và grant của §3.3. Sửa tay `database.types.ts` cho ba bảng. `migrations.test.ts` kiểm ba bảng mới.
   - Test: ba bảng có RLS; có PK, FK cascade, `topic_items.item_id` unique, `matched_item_id on delete set null`; check của `hot_score`, `hot_level`, `similarity`.
   - Commit: `feat(db): add topics tables (spec 004, BR-207)`
+  - Ghi chú khi làm (2026-12-25):
+    - Migration `20261225130000_spec004_topics.sql`. Chưa chạy lên project (T8.1).
+    - **Thêm ngoài bảng R4 của spec:**
+      - `topics.updated_at` kèm trigger `set_updated_at`. Theo quy ước của `data-model.md`, "bảng sửa được có thêm `updated_at`", mà `topics` được ghi lại ở mỗi lượt quét. `topic_scores` giữ đúng dạng `item_scores` (dùng `computed_at`); `topic_items` không bị sửa nên không cần cột này.
+      - Check `first_seen_at <= last_updated_at` trên `topics`.
+      - Index `topic_items (matched_item_id)`, để xóa một tin không phải quét cả bảng khi đặt `matched_item_id` về `null`.
+    - `database.types.ts` sửa tay theo định dạng CLI. `topic_items_item_id_fkey` có `isOneToOne: true` vì `item_id` unique, giống cách CLI sinh. So lại khi chạy được `pnpm db:types`.
 - [ ] **T5.2** `repositories.ts`: kiểu `ClusteringInputs`, `TopicRecord`, `TopicAssignment`, interface `ClusteringRepository`, `Repositories.clustering` (§3.3). Bản trong bộ nhớ `testing/in-memory-clustering.ts`, thêm `store.topics`, `store.topicItems`, `store.topicScores`.
   - Test:
     - `loadClusteringInputs` chỉ lấy tin từ `corpusSince`, kèm `topicId` và ngách ứng viên; chủ đề từ `topicsSince`, kèm mọi thành viên, kể cả thành viên cũ hơn `corpusSince`;

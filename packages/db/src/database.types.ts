@@ -229,6 +229,84 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"topic_items": {
+                  Row: {
+                    "created_at": string,"item_id": string,"matched_item_id": string | null,"similarity": number | null,"topic_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"item_id": string,"matched_item_id"?: string | null,"similarity"?: number | null,"topic_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"item_id"?: string,"matched_item_id"?: string | null,"similarity"?: number | null,"topic_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "topic_items_item_id_fkey"
+      columns: ["item_id"]
+isOneToOne: true
+      referencedRelation: "items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "topic_items_matched_item_id_fkey"
+      columns: ["matched_item_id"]
+isOneToOne: false
+      referencedRelation: "items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "topic_items_topic_id_fkey"
+      columns: ["topic_id"]
+isOneToOne: false
+      referencedRelation: "topics"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"topic_scores": {
+                  Row: {
+                    "computed_at": string,"created_at": string,"hot_level": string,"hot_score": number,"niche_id": string,"scan_id": string,"score_breakdown": Json,"topic_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "computed_at": string,"created_at"?: string,"hot_level": string,"hot_score": number,"niche_id": string,"scan_id": string,"score_breakdown": Json,"topic_id": string
+                  }
+                  Update: {
+                    "computed_at"?: string,"created_at"?: string,"hot_level"?: string,"hot_score"?: number,"niche_id"?: string,"scan_id"?: string,"score_breakdown"?: Json,"topic_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "topic_scores_niche_id_fkey"
+      columns: ["niche_id"]
+isOneToOne: false
+      referencedRelation: "niches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "topic_scores_scan_id_fkey"
+      columns: ["scan_id"]
+isOneToOne: false
+      referencedRelation: "scans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "topic_scores_topic_id_fkey"
+      columns: ["topic_id"]
+isOneToOne: false
+      referencedRelation: "topics"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"topics": {
+                  Row: {
+                    "created_at": string,"first_seen_at": string,"id": string,"item_count": number,"last_updated_at": string,"source_coverage": number,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"first_seen_at": string,"id"?: string,"item_count": number,"last_updated_at": string,"source_coverage": number,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"first_seen_at"?: string,"id"?: string,"item_count"?: number,"last_updated_at"?: string,"source_coverage"?: number,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {

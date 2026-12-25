@@ -69,6 +69,55 @@ describe('migrations', () => {
     expect(table).toContain("check (hot_level in ('instant', 'digest', 'ignore'))");
   });
 
+  it('creates the spec 004 topic tables, each with created_at', () => {
+    expect(createdTables(sql)).toEqual(
+      expect.arrayContaining(['topics', 'topic_items', 'topic_scores']),
+    );
+    for (const table of ['topics', 'topic_items', 'topic_scores']) {
+      expect(tableDefinition(sql, table)).toContain(
+        'created_at timestamptz not null default now()',
+      );
+    }
+    // data-model.md: topics is rewritten on every scan, so it keeps updated_at current.
+    expect(tableDefinition(sql, 'topics')).toContain(
+      'updated_at timestamptz not null default now()',
+    );
+    expect(sql).toContain('create trigger topics_set_updated_at before update on public.topics');
+  });
+
+  it('BR-207: puts each item in exactly one topic, and drops it with the topic or the item', () => {
+    const table = tableDefinition(sql, 'topic_items');
+    expect(table).toContain('primary key (topic_id, item_id)');
+    expect(table).toContain(
+      'topic_id uuid not null references public.topics (id) on delete cascade',
+    );
+    expect(table).toContain(
+      'item_id uuid not null unique references public.items (id) on delete cascade',
+    );
+    expect(table).toContain('matched_item_id uuid references public.items (id) on delete set null');
+    expect(table).toContain('check (similarity between 0 and 1)');
+  });
+
+  it('BR-204, BR-205: keeps one topic score per topic and niche, 0-100, three hot levels', () => {
+    const table = tableDefinition(sql, 'topic_scores');
+    expect(table).toContain('primary key (topic_id, niche_id)');
+    expect(table).toContain(
+      'topic_id uuid not null references public.topics (id) on delete cascade',
+    );
+    expect(table).toContain(
+      'niche_id uuid not null references public.niches (id) on delete cascade',
+    );
+    expect(table).toContain('check (hot_score between 0 and 100)');
+    expect(table).toContain("check (hot_level in ('instant', 'digest', 'ignore'))");
+  });
+
+  it('keeps topic counts positive and its time span in order', () => {
+    const table = tableDefinition(sql, 'topics');
+    expect(table).toContain('check (source_coverage >= 1)');
+    expect(table).toContain('check (item_count >= 1)');
+    expect(table).toContain('check (first_seen_at <= last_updated_at)');
+  });
+
   it('BR-202: keeps one item per source', () => {
     expect(sql).toContain('unique (source_type, source_id)');
   });
