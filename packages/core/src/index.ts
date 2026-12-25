@@ -9,4 +9,5 @@ export * from './quota';
 export * from './scan-status';
 export * from './score-items';
 export * from './source-health';
+export * from './topic-clustering';
 export * from './url';

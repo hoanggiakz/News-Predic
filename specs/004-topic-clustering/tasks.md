@@ -122,7 +122,7 @@
 
 ## Bước 4 — `packages/config` (R3, R7)
 
-- [ ] **T4.1** `src/clustering-settings.ts`: `DEFAULT_CLUSTERING_SETTINGS`, `clusteringSettingsSchema` (`satisfies ClusteringSettings`), `ClusteringSettingsError`, `resolveClusteringSettings(override)` (§3.2). Export từ `@htr/config`.
+- [x] **T4.1** `src/clustering-settings.ts`: `DEFAULT_CLUSTERING_SETTINGS`, `clusteringSettingsSchema` (`satisfies ClusteringSettings`), `ClusteringSettingsError`, `resolveClusteringSettings(override)` (§3.2). Export từ `@htr/config`.
   - Nếu làm trước T2.2: tạm đặt `similarityThreshold` mặc định là 0,4 (giá trị trong spec mục 7), ghi rõ trong ghi chú task. T2.2 sửa lại giá trị này (P10).
   - Test:
     - mặc định đúng bảng R3;
@@ -131,6 +131,10 @@
     - số âm hay bằng 0 bị từ chối;
     - khóa lạ bị từ chối.
   - Commit: `feat(config): add clustering settings (spec 004, BR-206, BR-207)`
+  - Ghi chú khi làm (2026-12-25):
+    - Làm trước T2.2 theo plan mục 8, nên `similarityThreshold` mặc định tạm là 0,4. **T2.2 phải sửa giá trị này** và test mặc định đi kèm (P10).
+    - Kiểu `ClusteringSettings` đặt sớm trong `packages/core/src/topic-clustering.ts` để config `satisfies` được kiểu của core như plan §3.2. File mới chỉ có kiểu, chưa có logic gom; T3.1 thêm các hàm vào đây sau khi ADR-003 được chấp nhận.
+    - Ngưỡng nhận cả 0 và 1 (spec R3 ghi "từ 0 tới 1"). `windowHours` và `idfWindowDays` phải là số nguyên dương; `mentionWindowHours` và `mentionFullScore` là số dương bất kỳ.
 - [ ] **T4.2** `src/topic-pairs.test.ts`: đọc `pairs.json` và `idf-titles.json`, validate bằng Zod, đo `sameEvent` ở `DEFAULT_CLUSTERING_SETTINGS.similarityThreshold` (§3.6 bước 5).
   - Test:
     - `BR-207`: độ chính xác ≥ 85% trên bộ gán nhãn (US-2.4);

@@ -1,3 +1,4 @@
+export * from './clustering-settings';
 export * from './env';
 export * from './hot-thresholds';
 export * from './niche-config';
