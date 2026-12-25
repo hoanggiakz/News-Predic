@@ -1,9 +1,11 @@
 # Plan — Spec 004 Gom chủ đề
 
 - **Spec:** [spec.md](./spec.md) (đã duyệt 2026-12-25)
-- **Trạng thái plan:** Bản nháp, chờ người dùng duyệt (gồm các đề xuất P1–P10 ở mục 7)
+- **Trạng thái plan:** Đã duyệt (2026-12-25)
 - **Nhánh:** `feat/004-topic-clustering` (tách từ `main` sau PR #14)
 - **Người viết:** Claude Code, 2026-12-25
+
+Người dùng đã duyệt plan, gồm các đề xuất P1–P10, ngày 2026-12-25. Danh sách task ở [tasks.md](./tasks.md).
 
 ## 1. Điều kiện trước khi bắt đầu
 
